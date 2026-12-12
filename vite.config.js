@@ -13,6 +13,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       workbox: {
+        // public/piano/ la trang Thay Piano doc lap (khong phai React). Khong
+        // cho service worker tra ve index.html cua Panda khi mo /piano/.
+        navigateFallbackDenylist: [/\/piano(\/|$)/],
+        globIgnores: ['**/node_modules/**/*', 'piano/**'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,webmanifest}'],
         // Goi JS chinh chua toan bo du lieu tu vung/ngu phap/truyen nen da vuot 2 MiB mac dinh
         // cua workbox, vuot thi build bao loi va file khong duoc precache (mat offline).
