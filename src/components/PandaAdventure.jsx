@@ -23,7 +23,18 @@ const SKIES = {
 // Cho giong doc cau cua gau xong roi nhan vat moi dap, neu khong hai cau de len nhau
 const replyDelay = (hanzi) => 700 + hanzi.length * 220
 
+// So noi ke tiep cho xem truoc. Bay ca danh sach dai nhung o khoa thi vua dai vua mat bat ngo.
+const PREVIEW = 4
+
 function TripMap({ pet, dailyXp, onPick, onExit }) {
+  const nextRef = useRef(null)
+  // Phai co ngoac nhon: trinh duyet moi cho scrollIntoView tra ve Promise, React se tuong do la ham don dep
+  useEffect(() => {
+    nextRef.current?.scrollIntoView({ block: 'center' })
+  }, [])
+  const found = ADVENTURES.findIndex((a) => pet.trips?.[a.key] === undefined)
+  const nextIndex = found === -1 ? ADVENTURES.length : found
+  const hidden = Math.max(0, ADVENTURES.length - nextIndex - 1 - PREVIEW)
   const doneCount = ADVENTURES.filter((a) => pet.trips?.[a.key] !== undefined).length
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -31,16 +42,16 @@ function TripMap({ pet, dailyXp, onPick, onExit }) {
         <button onClick={onExit} aria-label="Đóng bản đồ" className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-2xl text-gray-600">
           ✕
         </button>
-        <h2 className="flex-1 text-xl text-brand-800">Bản đồ phiêu lưu</h2>
+        <h2 className="flex-1 whitespace-nowrap text-lg text-brand-800">Bản đồ phiêu lưu</h2>
         <span className="text-sm text-gray-600">{doneCount}/{ADVENTURES.length} nơi</span>
       </div>
       <p className="px-4 pb-2 text-sm text-gray-600">Mỗi ngày mở một nơi mới, học đủ {TRIP_MILESTONE} XP thì mở thêm nơi nữa. Nơi đã đi thì lúc nào cũng quay lại được.</p>
       <ol className="flex-1 space-y-2 overflow-y-auto px-4 pb-8">
-        {ADVENTURES.map((a, i) => {
+        {ADVENTURES.slice(0, ADVENTURES.length - hidden).map((a, i) => {
           const state = tripState(pet, i, ADVENTURES, dailyXp)
           const shut = state !== 'done' && state !== 'open'
           return (
-            <li key={a.key}>
+            <li key={a.key} ref={i === nextIndex ? nextRef : undefined}>
               <button
                 onClick={() => onPick(a)}
                 disabled={shut}
@@ -70,6 +81,11 @@ function TripMap({ pet, dailyXp, onPick, onExit }) {
             </li>
           )
         })}
+        {hidden > 0 && (
+          <li className="rounded-2xl border-2 border-dashed border-brand-200 p-4 text-center text-base text-brand-700">
+            ❓ Còn {hidden} nơi bí mật phía trước
+          </li>
+        )}
       </ol>
     </div>
   )
@@ -179,7 +195,7 @@ function Trip({ trip, stage, worn, onFinish, onExit }) {
         <span className="w-9 text-sm text-gray-600">⭐ {stars}</span>
       </div>
 
-      <div className={`relative min-h-[13rem] flex-1 overflow-hidden bg-gradient-to-b ${look.sky}`}>
+      <div className={`relative min-h-[11rem] flex-1 overflow-hidden bg-gradient-to-b ${look.sky}`}>
         <div className="absolute inset-x-0 bottom-0 h-20" style={{ background: look.ground }} />
         {/* Gau dung yen, canh vat truot lui: re hon va muot hon la cho gau chay ngang man hinh */}
         <div
@@ -211,7 +227,7 @@ function Trip({ trip, stage, worn, onFinish, onExit }) {
               title="Chạm để nghe lại và xem nghĩa"
               className="animate-pop-in absolute inset-x-2 top-2 z-10 rounded-2xl bg-white/95 px-2 py-2 text-center shadow-md"
             >
-              <span className="block text-xs text-gray-500">{scene.who.hanzi} {scene.who.pinyin} · {scene.who.meaning}{!showMeaning && !answered && <span className="text-brand-600"> 🔊</span>}</span>
+              <span className={`block text-xs text-gray-500 ${answered ? '[@media(max-height:620px)]:hidden' : ''}`}>{scene.who.hanzi} {scene.who.pinyin} · {scene.who.meaning}{!showMeaning && !answered && <span className="text-brand-600"> 🔊</span>}</span>
               <span className="block text-xl leading-snug text-gray-800 [@media(max-height:620px)]:text-lg [@media(max-height:620px)]:leading-tight">{speech.hanzi}</span>
               <span className="block text-sm leading-snug text-brand-600 [@media(max-height:620px)]:text-xs">{speech.pinyin}</span>
               {(showMeaning || answered) && <span className="block text-sm leading-snug text-gray-600 [@media(max-height:620px)]:text-xs">{speech.meaning}</span>}
@@ -231,7 +247,7 @@ function Trip({ trip, stage, worn, onFinish, onExit }) {
         )}
       </div>
 
-      <div className="min-h-[14.5rem] space-y-2 bg-canvas px-4 pb-[calc(12px_+_env(safe-area-inset-bottom))] pt-3">
+      <div className="min-h-[14.5rem] space-y-2 bg-canvas [@media(max-height:620px)]:min-h-[12.5rem] [@media(max-height:620px)]:space-y-1.5 px-4 pb-[calc(12px_+_env(safe-area-inset-bottom))] pt-3">
         {index === -1 && (
           <>
             <button onClick={() => walkTo(0)} className="w-full rounded-2xl bg-brand-700 py-4 text-lg text-white">
@@ -264,7 +280,7 @@ function Trip({ trip, stage, worn, onFinish, onExit }) {
                 key={i}
                 onClick={() => choose(i)}
                 disabled={wrong}
-                className={`w-full rounded-2xl border-2 px-4 py-1.5 text-left transition ${
+                className={`w-full rounded-2xl border-2 px-4 py-1.5 text-left transition [@media(max-height:620px)]:px-3 [@media(max-height:620px)]:py-1 ${
                   wrong
                     ? 'border-red-200 bg-red-50 text-gray-500'
                     : chosen === i && turn === 'talking'
@@ -272,10 +288,10 @@ function Trip({ trip, stage, worn, onFinish, onExit }) {
                       : 'border-brand-200 bg-white text-gray-800'
                 }`}
               >
-                <span className="block text-lg leading-tight">{option.hanzi}</span>
+                <span className="block text-lg leading-tight [@media(max-height:620px)]:text-base">{option.hanzi}</span>
                 <span className="block text-xs text-brand-600">
-                  {option.pinyin}
-                  {wrong && <span className="text-gray-600"> · {option.meaning}</span>}
+                  {/* Sai roi thi doi phien am lay nghia, hien ca hai se dai them dong va day nut khoi man hinh */}
+                  {wrong ? <span className="text-gray-600">{option.meaning}</span> : option.pinyin}
                 </span>
               </button>
             )

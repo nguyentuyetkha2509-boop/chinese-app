@@ -6,6 +6,11 @@
 // Hai lua chon sai phai sai ro rang theo nghia cua cau hoi, khong duoc cung hop ly.
 import { ADVENTURES_A } from './adventuresA'
 import { ADVENTURES_B } from './adventuresB'
+import { ADVENTURES_C } from './adventuresC'
+import { ADVENTURES_D } from './adventuresD'
+import { ADVENTURES_E } from './adventuresE'
+import { ADVENTURES_F } from './adventuresF'
+import { ADVENTURES_G } from './adventuresG'
 
 const PARK = {
   key: 'park',
@@ -67,4 +72,17 @@ const PARK = {
   souvenir: { emoji: '🌷', hanzi: '花', pinyin: 'huā', meaning: 'bông hoa' }
 }
 
-export const ADVENTURES = [PARK, ...ADVENTURES_A, ...ADVENTURES_B]
+// Xen ke hai nhom cung cap do de cac noi lien nhau khong cung mot kieu
+const weave = (a, b) => a.flatMap((trip, i) => [trip, b[i]])
+
+const BASE = [PARK, ...ADVENTURES_A, ...ADVENTURES_B]
+
+// Mo khoa theo thu tu nay, cap do tang dan. Thanh Do la ve que nen luon o cuoi.
+// Them noi moi thi chen truoc Thanh Do; noi da di luu theo key nen doi thu tu khong mat tien do.
+export const ADVENTURES = [
+  ...BASE.filter((a) => a.key !== 'chengdu'),
+  ...ADVENTURES_C,
+  ...weave(ADVENTURES_D, ADVENTURES_E),
+  ...weave(ADVENTURES_F, ADVENTURES_G),
+  ...BASE.filter((a) => a.key === 'chengdu')
+]

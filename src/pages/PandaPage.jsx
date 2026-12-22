@@ -458,10 +458,10 @@ export default function PandaPage() {
       {souvenirs.length > 0 && (
         <section className="mt-3 rounded-2xl bg-white p-3 shadow-sm">
           <p className="mb-2 text-xs text-gray-600">Kệ kỷ niệm ({souvenirs.length}/{ADVENTURES.length})</p>
-          <div className="flex flex-wrap gap-2">
-            {souvenirs.map((s) => (
+          <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto">
+            {souvenirs.map((s, i) => (
               <button
-                key={s.hanzi}
+                key={i}
                 onClick={() => say({ hanzi: s.hanzi, pinyin: s.pinyin, meaning: s.meaning })}
                 aria-label={`${s.hanzi} ${s.meaning}`}
                 className="h-12 w-12 rounded-xl bg-gold-100 text-3xl"
