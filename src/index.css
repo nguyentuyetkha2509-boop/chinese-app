@@ -62,3 +62,54 @@ a img,
 .animate-card-in {
   animation: card-in 0.3s ease-out both;
 }
+
+/* Nuoi gau truc */
+.pet-breathe, .pet-blink, .pet-chew, .pet-ears, .pet-arm-l, .pet-arm-r, .pet-cape {
+  transform-box: fill-box;
+}
+@keyframes pet-breathe { 50% { transform: scale(1.015, 0.98); } }
+.pet-breathe { transform-origin: 50% 100%; animation: pet-breathe 2.8s ease-in-out infinite; }
+@keyframes pet-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+.pet-blink { transform-origin: 50% 55%; animation: pet-blink 3.6s infinite; }
+@keyframes pet-chew { 50% { transform: scale(0.7, 0.35); } }
+.pet-chew { transform-origin: center; animation: pet-chew 0.28s ease-in-out infinite; }
+@keyframes pet-ears { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-3deg); } 96% { transform: rotate(3deg); } }
+.pet-ears { transform-origin: 50% 100%; animation: pet-ears 5s infinite; }
+@keyframes pet-arm { 50% { transform: rotate(8deg); } }
+.pet-arm-l { transform-origin: 80% 0; animation: pet-arm 2.8s ease-in-out infinite; }
+.pet-arm-r { transform-origin: 20% 0; animation: pet-arm 2.8s ease-in-out infinite reverse; }
+@keyframes pet-cape { 50% { transform: skewX(4deg); } }
+.pet-cape { transform-origin: 50% 0; animation: pet-cape 2.2s ease-in-out infinite; }
+
+@keyframes pet-jump { 0%, 100% { transform: translateY(0) scale(1); } 20% { transform: scale(1.08, 0.9); } 50% { transform: translateY(-34px) scale(0.96, 1.05); } 80% { transform: scale(1.06, 0.93); } }
+.pet-jump { transform-origin: 50% 100%; animation: pet-jump 0.6s ease-out; }
+@keyframes pet-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+.pet-wiggle { transform-origin: 50% 100%; animation: pet-wiggle 0.3s ease-in-out 2; }
+@keyframes pet-spin { to { transform: rotateY(360deg); } }
+.pet-spin { animation: pet-spin 0.7s ease-in-out; }
+
+@keyframes pet-float { from { opacity: 1; transform: translateY(0) scale(0.6); } to { opacity: 0; transform: translateY(-110px) scale(1.25); } }
+.pet-float { animation: pet-float 1.3s ease-out both; }
+@keyframes pet-food { 0% { transform: translate(-50%, 130px) scale(1.5); opacity: 0; } 25% { opacity: 1; } 55%, 100% { transform: translate(-50%, 0) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 0) scale(0.2); } }
+.pet-food { animation: pet-food 1.6s ease-in both; }
+@keyframes pet-bubble { 50% { transform: translateY(-6px) scale(1.06); } }
+.pet-bubble { animation: pet-bubble 1.8s ease-in-out infinite; }
+@keyframes pet-gift { 0%, 70%, 100% { transform: rotate(0); } 76%, 88% { transform: rotate(-9deg); } 82%, 94% { transform: rotate(9deg); } }
+.pet-gift { animation: pet-gift 1.8s infinite; }
+
+@keyframes pet-sway { 50% { transform: translateX(5px); } }
+.pet-sway { animation: pet-sway 4.5s ease-in-out infinite; }
+@keyframes pet-drift { 50% { transform: translateX(26px); } }
+.pet-drift { animation: pet-drift 9s ease-in-out infinite; }
+@keyframes pet-snow { to { transform: translate(24px, 360px); } }
+.pet-snow { animation: pet-snow 9s linear infinite; }
+@keyframes pet-twinkle { 50% { opacity: 0.25; } }
+.pet-twinkle { animation: pet-twinkle 2.6s infinite; }
+
+@keyframes catch-fall { from { top: -5rem; } to { top: 100%; } }
+.catch-fall { animation: catch-fall linear forwards; }
+
+/* Chi tat chuyen dong trang tri. catch-fall giu lai vi no la luat choi. */
+@media (prefers-reduced-motion: reduce) {
+  [class*='pet-']:not(.pet-float):not(.pet-food) { animation: none; }
+}

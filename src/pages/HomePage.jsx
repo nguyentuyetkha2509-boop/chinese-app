@@ -34,6 +34,7 @@ import { BADGES, getEarnedBadgeIds } from '../lib/badges'
 import { buildSessionSteps, getCurrentStep } from '../lib/sessionPlan'
 import { todayKey } from '../lib/date'
 import { useScrollRestoration } from '../lib/useScrollRestoration'
+import HomePetCard from '../components/HomePetCard'
 import CelebrationBadge from '../components/CelebrationBadge'
 
 const STAT_STYLES = [
@@ -310,6 +311,8 @@ export default function HomePage() {
         </div>
         <ArrowRightIcon width={32} height={32} />
       </Link>
+
+      <HomePetCard />
 
       <p className="mb-2 mt-5 text-sm font-semibold text-gray-500">Lộ trình chính</p>
       <section className="mb-6 grid grid-cols-2 gap-3">

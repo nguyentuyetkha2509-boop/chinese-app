@@ -1,0 +1,504 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import BackButton from '../components/BackButton'
+import PandaPet from '../components/PandaPet'
+import PetScene from '../components/PetScene'
+import PandaCatchGame from '../components/PandaCatchGame'
+import { ALL_WORDS, getLevel } from '../data/levels'
+import { FOODS, ITEMS, LINES, STAGES } from '../data/pet'
+import { useProgress } from '../store/ProgressContext'
+import { DAILY_GOAL_XP } from '../lib/gamification'
+import { shuffle } from '../lib/quiz'
+import { playCelebrate, playMunch, playPop, playWrong } from '../lib/sfx'
+import { speakChinese } from '../lib/tts'
+import { todayKey } from '../lib/date'
+import {
+  GAME_LEAVES_PER_DAY,
+  adoptPet,
+  applyItem,
+  bathe,
+  cravingOf,
+  cuddle,
+  feed,
+  giftState,
+  isNight,
+  leavesOf,
+  openGift,
+  rewardGame,
+  stageIndex,
+  topNeed,
+  usePet
+} from '../lib/pet'
+
+const NEEDS = [
+  { key: 'food', label: 'No bụng', icon: '🍚', bar: 'bg-sun-500' },
+  { key: 'joy', label: 'Vui vẻ', icon: '🎈', bar: 'bg-candy-500' },
+  { key: 'clean', label: 'Sạch sẽ', icon: '🫧', bar: 'bg-sky-500' }
+]
+const NEED_LINE = { food: 'hungry', clean: 'dirty', joy: 'bored' }
+const TRICKS = ['pet-jump', 'pet-wiggle', 'pet-spin']
+const NAMES = ['Trúc Trúc', 'Bánh Bao', 'Mập Mập', 'Đậu Đậu']
+const ITEM_EMOJI = {
+  bow: '🎀', strawhat: '👒', helmet: '⛑️', crown: '👑', glasses: '👓', sunglasses: '🕶️',
+  scarf: '🧣', tie: '👔', forest: '🎍', beach: '🏖️', snow: '❄️', shanghai: '🌃'
+}
+const BUBBLES = [
+  [22, 30], [50, 18], [74, 32], [30, 54], [66, 56], [18, 74], [48, 72], [78, 76]
+]
+const MIN_GAME_WORDS = 20
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)]
+
+// Uu tien tu da hoc de tro choi cung la on tap; nguoi moi hoc thi bu bang tu HSK1.
+function gameWords(srsState) {
+  const fits = (w) => w.hanzi.length <= 3 && w.meaning.length <= 24
+  const learned = ALL_WORDS.filter((w) => srsState[w.id] && fits(w))
+  if (learned.length >= MIN_GAME_WORDS) return learned
+  const ids = new Set(learned.map((w) => w.id))
+  const extra = shuffle(getLevel('hsk1').words.filter((w) => fits(w) && !ids.has(w.id)))
+  return [...learned, ...extra.slice(0, MIN_GAME_WORDS - learned.length)]
+}
+
+function TrayCard({ entry, emoji, note, on = false, dim = false, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={on}
+      className={`w-28 shrink-0 rounded-2xl border-2 bg-white p-2 text-center shadow-sm transition active:scale-95 ${
+        on ? 'border-brand-500' : 'border-transparent'
+      } ${dim ? 'opacity-60' : ''}`}
+    >
+      <span className="block text-2xl">{emoji}</span>
+      <span className="block text-lg leading-tight text-gray-800">{entry.hanzi}</span>
+      <span className="block truncate text-xs text-brand-600">{entry.pinyin}</span>
+      <span className="block truncate text-xs text-gray-600">{entry.meaning}</span>
+      <span className="block text-xs text-teal-700">{note}</span>
+    </button>
+  )
+}
+
+function Adopt({ onAdopt }) {
+  const [name, setName] = useState('')
+  const finalName = name.trim() || NAMES[0]
+  return (
+    <div className="px-4 pt-6">
+      <div className="mb-3 flex items-center gap-2">
+        <BackButton />
+        <h1 className="text-xl text-brand-800">Nuôi gấu trúc</h1>
+      </div>
+      <div className="relative overflow-hidden rounded-3xl shadow-lg">
+        <PetScene room="forest" />
+        <PandaPet className="pet-jump relative mx-auto h-64" />
+      </div>
+      <p className="mt-4 text-center text-lg text-gray-800">Bé gấu này muốn về nhà với bạn. Đặt tên cho bé nhé!</p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          onAdopt(finalName)
+        }}
+      >
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={14}
+          placeholder={NAMES[0]}
+          aria-label="Tên gấu trúc"
+          className="mt-3 w-full rounded-2xl border-2 border-brand-200 bg-white p-3 text-center text-lg text-gray-800 outline-none focus:border-brand-500"
+        />
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {NAMES.map((n) => (
+            <button key={n} type="button" onClick={() => setName(n)} className="rounded-full bg-white px-4 py-2 text-sm text-brand-700 shadow-sm">
+              {n}
+            </button>
+          ))}
+        </div>
+        <button className="mt-5 w-full rounded-2xl bg-brand-700 py-3 text-lg text-white">Đón {finalName} về nhà</button>
+      </form>
+      <p className="mt-4 text-center text-sm text-gray-500">Học bài để kiếm lá trúc nuôi bé: cứ 5 XP được 1 lá.</p>
+    </div>
+  )
+}
+
+export default function PandaPage() {
+  const { xp, dailyXp, srsState } = useProgress()
+  const [pet, save] = usePet()
+  const [tab, setTab] = useState('food') // food | closet
+  const [line, setLine] = useState(null)
+  const [act, setAct] = useState(null) // { mood, trick, emoji }
+  const [hearts, setHearts] = useState([])
+  const [bath, setBath] = useState(null) // cac bong bong con lai, null = khong tam
+  const [game, setGame] = useState(null) // danh sach tu khi dang choi
+  const [notice, setNotice] = useState(null)
+  const [grown, setGrown] = useState(null)
+  const actTimer = useRef(null)
+  const heartId = useRef(0)
+  const craving = useMemo(() => cravingOf(), [])
+
+  useEffect(() => () => clearTimeout(actTimer.current), [])
+
+  if (!pet) {
+    return (
+      <Adopt
+        onAdopt={(name) => {
+          save(adoptPet(name, xp))
+          window.scrollTo(0, 0)
+          setLine(LINES.hello[0])
+          speakChinese(LINES.hello[0].hanzi)
+          playCelebrate()
+        }}
+      />
+    )
+  }
+
+  const leaves = leavesOf(pet, xp)
+  const stage = stageIndex(pet.love)
+  const nextStage = STAGES[stage + 1]
+  const need = topNeed(pet.needs)
+  const night = isNight()
+  const gift = giftState(pet, dailyXp)
+  const idleMood = need ? 'sad' : night ? 'sleep' : 'happy'
+  const gameLeft = GAME_LEAVES_PER_DAY - (pet.played.date === todayKey() ? pet.played.leaves : 0)
+
+  function say(next) {
+    setLine(next)
+    speakChinese(next.hanzi)
+  }
+
+  function perform(next, ms = 1600) {
+    clearTimeout(actTimer.current)
+    setAct({ ...next, id: Date.now() })
+    actTimer.current = setTimeout(() => setAct(null), ms)
+  }
+
+  function burst(emoji, count = 5) {
+    const items = Array.from({ length: count }, () => ({
+      id: (heartId.current += 1),
+      emoji,
+      left: 25 + Math.random() * 50,
+      delay: Math.random() * 0.4
+    }))
+    setHearts((h) => [...h.slice(-10), ...items])
+  }
+
+  // Moi thay doi di qua day de khong bo sot luc gau lon len
+  function commit(next) {
+    if (stageIndex(next.love) > stage) {
+      setGrown(stageIndex(next.love))
+      playCelebrate()
+    }
+    save(next)
+  }
+
+  function handlePet() {
+    if (bath) return
+    commit(cuddle(pet))
+    perform({ mood: 'love', trick: pick(TRICKS) }, 1100)
+    burst('💗', 3)
+    playPop()
+    say(need ? LINES[NEED_LINE[need]][0] : pick(night ? LINES.sleepy : LINES.happy))
+  }
+
+  function handleFeed(food) {
+    setNotice(null)
+    const { pet: next, result } = feed(pet, food, xp)
+    if (result === 'full') {
+      perform({ mood: 'love', trick: 'pet-wiggle' }, 900)
+      say(LINES.full[0])
+      return
+    }
+    if (result === 'poor') {
+      playWrong()
+      setNotice(`Còn thiếu ${food.cost - leaves} lá trúc để mua ${food.meaning}.`)
+      return
+    }
+    commit(next)
+    perform({ mood: 'eat', emoji: food.emoji }, 1900)
+    playMunch()
+    burst(result === 'favorite' ? '💖' : '💗', result === 'favorite' ? 9 : 4)
+    // Doc ten mon an chu khong doc loi cam on: day la luc nho tu tot nhat
+    setLine(result === 'favorite' ? LINES.favorite[0] : pick(LINES.eat))
+    speakChinese(food.hanzi)
+  }
+
+  function startBath() {
+    if (bath) return
+    setNotice(null)
+    setBath(BUBBLES.map((_, i) => i))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function popBubble(i) {
+    playPop()
+    const rest = bath.filter((b) => b !== i)
+    if (rest.length > 0) {
+      setBath(rest)
+      return
+    }
+    setBath(null)
+    commit(bathe(pet))
+    perform({ mood: 'love', trick: 'pet-spin' }, 1500)
+    burst('✨', 7)
+    say(LINES.bath[0])
+  }
+
+  function handleGift() {
+    const { pet: next, leaves: got } = openGift(pet)
+    commit(next)
+    setNotice(`Hộp quà có ${got} lá trúc!`)
+    perform({ mood: 'love', trick: 'pet-jump' })
+    burst('🎋', 9)
+    playCelebrate()
+    say(LINES.gift[0])
+  }
+
+  function handleItem(item) {
+    setNotice(null)
+    const { pet: next, result } = applyItem(pet, item, xp)
+    if (result === 'poor') {
+      playWrong()
+      setNotice(`Còn thiếu ${item.cost - leaves} lá trúc để mua ${item.meaning}.`)
+      return
+    }
+    commit(next)
+    if (result === 'off') {
+      playPop()
+      return
+    }
+    perform({ mood: 'love', trick: 'pet-spin' }, 1200)
+    if (result === 'bought') {
+      burst('✨', 7)
+      playCelebrate()
+    } else playPop()
+    setLine(LINES.wear[0])
+    speakChinese(item.hanzi)
+  }
+
+  function endGame(correct) {
+    setGame(null)
+    if (correct === 0) return
+    const { pet: next, leaves: got } = rewardGame(pet, correct)
+    commit(next)
+    setNotice(got > 0 ? `Mang về ${got} lá trúc!` : 'Hôm nay đã hứng đủ trúc rồi, chơi thêm cho vui thôi nhé!')
+    perform({ mood: 'love', trick: 'pet-jump' })
+    burst('🎋', 6)
+    say(LINES.play[0])
+  }
+
+  const cravingLine = { hanzi: `我想吃${craving.hanzi}！`, pinyin: `Wǒ xiǎng chī ${craving.pinyin}!`, meaning: null }
+  const shown = line || (need ? LINES[NEED_LINE[need]][0] : night ? LINES.sleepy[0] : cravingLine)
+
+  return (
+    <div className="px-4 pt-6">
+      <div className="mb-3 flex items-center gap-2">
+        <BackButton />
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl leading-tight text-brand-800">{pet.name}</h1>
+          <p className="text-xs text-gray-500">{STAGES[stage].name}</p>
+        </div>
+        <span className="rounded-full bg-teal-100 px-4 py-2 text-base text-teal-700" aria-label={`${leaves} lá trúc`}>
+          🎋 {leaves}
+        </span>
+      </div>
+
+      <div className="relative h-64 overflow-hidden rounded-3xl shadow-lg">
+        <PetScene room={pet.worn.room} />
+        {night && <div className="absolute inset-0 bg-brand-800/25" />}
+
+        <button
+          onClick={() => say(shown)}
+          className="absolute left-1/2 top-2 z-10 max-w-[70%] -translate-x-1/2 rounded-2xl bg-white/95 px-4 py-1.5 text-center shadow-md"
+        >
+          <span className="block whitespace-nowrap text-lg leading-tight text-gray-800">{shown.hanzi}</span>
+          <span className="block text-xs text-brand-600">{shown.pinyin}</span>
+          {shown.meaning && <span className="block text-xs text-gray-600">{shown.meaning}</span>}
+        </button>
+
+        <button onClick={handlePet} aria-label={`Vuốt ve ${pet.name}`} className="absolute inset-x-0 bottom-1 mx-auto h-44 w-48">
+          <span key={act?.id} className={`block h-full ${act?.trick || ''}`}>
+            <PandaPet
+              mood={act?.mood || idleMood}
+              stage={stage}
+              worn={pet.worn}
+              dirty={pet.needs.clean < 45}
+              className="mx-auto h-full"
+            />
+          </span>
+          {act?.emoji && (
+            <span className="pet-food pointer-events-none absolute left-1/2 top-[48%] text-4xl" aria-hidden="true">
+              {act.emoji}
+            </span>
+          )}
+          {!act && idleMood === 'sleep' && (
+            <span className="pet-bubble pointer-events-none absolute right-4 top-2 text-3xl" aria-hidden="true">💤</span>
+          )}
+        </button>
+
+        {hearts.map((h) => (
+          <span
+            key={h.id}
+            onAnimationEnd={() => setHearts((list) => list.filter((x) => x.id !== h.id))}
+            className="pet-float pointer-events-none absolute bottom-24 text-2xl"
+            style={{ left: `${h.left}%`, animationDelay: `${h.delay}s` }}
+            aria-hidden="true"
+          >
+            {h.emoji}
+          </span>
+        ))}
+
+        {bath &&
+          bath.map((i) => (
+            <button
+              key={i}
+              onClick={() => popBubble(i)}
+              aria-label="Bong bóng"
+              className="absolute z-20 h-16 w-16 -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${BUBBLES[i][0]}%`, top: `${BUBBLES[i][1]}%` }}
+            >
+              <span
+                className="pet-bubble block h-full w-full rounded-full border-2 border-white bg-sky-200/70 shadow-md"
+                style={{ animationDelay: `${i * -0.3}s` }}
+              />
+            </button>
+          ))}
+
+        {gift === 'ready' && !bath && (
+          <button onClick={handleGift} aria-label="Mở hộp quà hôm nay" className="absolute bottom-3 right-3 z-10 h-16 w-16 text-5xl">
+            <span className="pet-gift block">🎁</span>
+          </button>
+        )}
+      </div>
+
+      {notice && (
+        <p role="status" className="animate-pop-in mt-3 rounded-2xl bg-sun-100 p-3 text-center text-sm text-sun-700">
+          {notice}
+        </p>
+      )}
+
+      {/* Khay nam ngay duoi gau va truot ngang, de cho an hay thay do xong thay gau phan ung
+          ngay ma khong phai cuon len. */}
+      <div className="mt-3 grid grid-cols-4 gap-2">
+        {[
+          { key: 'food', icon: '🍚', label: 'Cho ăn', on: tab === 'food', run: () => setTab('food') },
+          { key: 'closet', icon: '👕', label: 'Tủ đồ', on: tab === 'closet', run: () => setTab('closet') },
+          { key: 'bath', icon: '🛁', label: 'Tắm', on: !!bath, run: startBath },
+          { key: 'game', icon: '🎋', label: 'Hứng trúc', on: false, run: () => setGame(gameWords(srsState)) }
+        ].map((b) => (
+          <button
+            key={b.key}
+            onClick={b.run}
+            aria-pressed={b.on}
+            className={`rounded-2xl py-1.5 text-center shadow-sm transition active:scale-95 ${
+              b.on ? 'bg-brand-700 text-white' : 'bg-white text-gray-700'
+            }`}
+          >
+            <span className="block text-2xl">{b.icon}</span>
+            <span className="block whitespace-nowrap text-xs">{b.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <div key={tab} className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2">
+        {tab === 'food' &&
+          FOODS.map((f) => (
+            <TrayCard
+              key={f.key}
+              entry={f}
+              emoji={f.emoji}
+              dim={leaves < f.cost}
+              note={f.cost ? `🎋 ${f.cost}` : 'Miễn phí'}
+              onClick={() => handleFeed(f)}
+            />
+          ))}
+        {tab === 'closet' &&
+          ITEMS.map((it) => {
+            const owned = pet.owned.includes(it.key)
+            const on = pet.worn[it.slot] === it.key
+            return (
+              <TrayCard
+                key={it.key}
+                entry={it}
+                emoji={ITEM_EMOJI[it.key]}
+                on={on}
+                dim={!owned && leaves < it.cost}
+                note={on ? 'Đang dùng' : owned ? 'Đã có' : `🎋 ${it.cost}`}
+                onClick={() => handleItem(it)}
+              />
+            )
+          })}
+      </div>
+
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {NEEDS.map((n) => (
+          <div key={n.key} className="rounded-2xl bg-white p-2.5 text-center shadow-sm">
+            <p className="text-xs text-gray-600">
+              {n.icon} {n.label}
+            </p>
+            <div
+              role="progressbar"
+              aria-label={n.label}
+              aria-valuenow={Math.round(pet.needs[n.key])}
+              className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-gray-100"
+            >
+              <div className={`h-full rounded-full transition-all duration-500 ${n.bar}`} style={{ width: `${pet.needs[n.key]}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-2 rounded-2xl bg-white p-3 shadow-sm">
+        <p className="flex justify-between text-xs text-gray-600">
+          <span>💗 Thân thiết {pet.love}</span>
+          <span>{nextStage ? `Còn ${nextStage.min - pet.love} nữa là lớn` : 'Đã lớn hết cỡ!'}</span>
+        </p>
+        <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-gray-100">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-candy-400 to-brand-500 transition-all duration-500"
+            style={{
+              width: nextStage ? `${((pet.love - STAGES[stage].min) / (nextStage.min - STAGES[stage].min)) * 100}%` : '100%'
+            }}
+          />
+        </div>
+      </div>
+
+      <button onClick={() => say(cravingLine)} className="mt-3 w-full rounded-2xl bg-candy-100 p-3 text-center text-sm text-candy-700">
+        Hôm nay {pet.name} nói: <span className="text-lg">{cravingLine.hanzi}</span>
+        <span className="block text-xs">Cho đúng món được gấp đôi thân thiết</span>
+      </button>
+      <p className="mt-3 text-center text-xs text-gray-500">
+        Đã nếm {pet.tasted.length}/{FOODS.length} món ·{' '}
+        {gameLeft > 0 ? `Hứng trúc còn kiếm được ${gameLeft} lá hôm nay` : 'Đã hứng đủ trúc hôm nay'}
+      </p>
+
+      <Link to="/hoc-hom-nay" className="mt-4 block rounded-2xl bg-brand-100 p-4 text-center text-brand-800">
+        <span className="block text-base">Học để kiếm thêm lá trúc →</span>
+        <span className="block text-xs">
+          {gift === 'locked' ? `Đạt ${DAILY_GOAL_XP} XP hôm nay để mở hộp quà 🎁` : 'Cứ 5 XP được 1 lá'}
+        </span>
+      </Link>
+
+      {game && <PandaCatchGame words={game} stage={stage} worn={pet.worn} onEnd={endGame} />}
+
+      {grown !== null && (
+        <div className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col items-center justify-center bg-gradient-to-br from-brand-600 via-candy-500 to-sky-500 px-6 text-center text-white" role="dialog" aria-modal="true" aria-label="Gấu lớn lên">
+          <div className="pet-jump">
+            <PandaPet mood="love" stage={grown} worn={pet.worn} className="mx-auto h-64" />
+          </div>
+          <p className="mt-3 text-2xl">{LINES.grow[0].hanzi}</p>
+          <p className="text-sm text-white/90">{LINES.grow[0].pinyin}</p>
+          <p className="mt-3 text-lg">
+            {pet.name} đã thành {STAGES[grown].name}!
+          </p>
+          <button
+            onClick={() => {
+              setGrown(null)
+              say(LINES.grow[0])
+            }}
+            className="mt-6 w-full rounded-2xl bg-white py-3 text-lg text-brand-700"
+          >
+            Ôm một cái 💗
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

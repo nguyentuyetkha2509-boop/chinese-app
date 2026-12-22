@@ -1,0 +1,68 @@
+// Noi dung tro choi Nuoi gau truc: mon an, do dung, cau noi. Ten nao cung co chu Han va
+// phien am vi muc dich la hoc tu qua viec cham gau.
+
+export const FOODS = [
+  { key: 'zhuzi', emoji: '🎋', hanzi: '竹子', pinyin: 'zhúzi', meaning: 'cây trúc', cost: 0, fill: 15, love: 1 },
+  { key: 'pingguo', emoji: '🍎', hanzi: '苹果', pinyin: 'píngguǒ', meaning: 'quả táo', cost: 3, fill: 20, love: 3 },
+  { key: 'jidan', emoji: '🥚', hanzi: '鸡蛋', pinyin: 'jīdàn', meaning: 'trứng gà', cost: 3, fill: 20, love: 3 },
+  { key: 'xigua', emoji: '🍉', hanzi: '西瓜', pinyin: 'xīguā', meaning: 'dưa hấu', cost: 4, fill: 22, love: 4 },
+  { key: 'mifan', emoji: '🍚', hanzi: '米饭', pinyin: 'mǐfàn', meaning: 'cơm trắng', cost: 4, fill: 30, love: 3 },
+  { key: 'miantiao', emoji: '🍜', hanzi: '面条', pinyin: 'miàntiáo', meaning: 'mì sợi', cost: 6, fill: 35, love: 5 },
+  { key: 'jiaozi', emoji: '🥟', hanzi: '饺子', pinyin: 'jiǎozi', meaning: 'sủi cảo', cost: 6, fill: 35, love: 5 },
+  { key: 'bingqilin', emoji: '🍦', hanzi: '冰淇淋', pinyin: 'bīngqílín', meaning: 'kem', cost: 6, fill: 12, love: 7 },
+  { key: 'naicha', emoji: '🧋', hanzi: '奶茶', pinyin: 'nǎichá', meaning: 'trà sữa', cost: 8, fill: 15, love: 9 },
+  { key: 'dangao', emoji: '🍰', hanzi: '蛋糕', pinyin: 'dàngāo', meaning: 'bánh kem', cost: 8, fill: 25, love: 8 },
+  { key: 'yuebing', emoji: '🥮', hanzi: '月饼', pinyin: 'yuèbing', meaning: 'bánh trung thu', cost: 10, fill: 30, love: 10 },
+  { key: 'huoguo', emoji: '🍲', hanzi: '火锅', pinyin: 'huǒguō', meaning: 'lẩu', cost: 12, fill: 50, love: 11 }
+]
+
+// slot: moi vi tri chi deo mot mon. 'room' la khung canh phia sau.
+export const ITEMS = [
+  { key: 'bow', slot: 'head', hanzi: '蝴蝶结', pinyin: 'húdiéjié', meaning: 'nơ bướm', cost: 25 },
+  { key: 'strawhat', slot: 'head', hanzi: '草帽', pinyin: 'cǎomào', meaning: 'mũ rơm', cost: 40 },
+  { key: 'helmet', slot: 'head', hanzi: '安全帽', pinyin: 'ānquánmào', meaning: 'mũ bảo hộ', cost: 60 },
+  { key: 'crown', slot: 'head', hanzi: '皇冠', pinyin: 'huángguān', meaning: 'vương miện', cost: 150 },
+  { key: 'glasses', slot: 'face', hanzi: '眼镜', pinyin: 'yǎnjìng', meaning: 'kính mắt', cost: 30 },
+  { key: 'sunglasses', slot: 'face', hanzi: '墨镜', pinyin: 'mòjìng', meaning: 'kính râm', cost: 50 },
+  { key: 'scarf', slot: 'neck', hanzi: '围巾', pinyin: 'wéijīn', meaning: 'khăn quàng', cost: 35 },
+  { key: 'tie', slot: 'neck', hanzi: '领带', pinyin: 'lǐngdài', meaning: 'cà vạt', cost: 45 },
+  { key: 'forest', slot: 'room', hanzi: '竹林', pinyin: 'zhúlín', meaning: 'rừng trúc', cost: 0 },
+  { key: 'beach', slot: 'room', hanzi: '海边', pinyin: 'hǎibiān', meaning: 'bờ biển', cost: 60 },
+  { key: 'snow', slot: 'room', hanzi: '雪地', pinyin: 'xuědì', meaning: 'bãi tuyết', cost: 80 },
+  { key: 'shanghai', slot: 'room', hanzi: '上海', pinyin: 'Shànghǎi', meaning: 'Thượng Hải về đêm', cost: 120 }
+]
+
+export const STAGES = [
+  { min: 0, name: 'Gấu sơ sinh' },
+  { min: 40, name: 'Gấu nhí' },
+  { min: 130, name: 'Gấu thiếu niên' },
+  { min: 300, name: 'Gấu trưởng thành' },
+  { min: 600, name: 'Đại hiệp gấu trúc' }
+]
+
+export const LINES = {
+  hungry: [{ hanzi: '我饿了！', pinyin: 'Wǒ è le!', meaning: 'Mình đói rồi!' }],
+  dirty: [{ hanzi: '我想洗澡。', pinyin: 'Wǒ xiǎng xǐzǎo.', meaning: 'Mình muốn tắm.' }],
+  bored: [{ hanzi: '陪我玩吧！', pinyin: 'Péi wǒ wán ba!', meaning: 'Chơi với mình đi!' }],
+  happy: [
+    { hanzi: '我很开心！', pinyin: 'Wǒ hěn kāixīn!', meaning: 'Mình vui lắm!' },
+    { hanzi: '我喜欢你！', pinyin: 'Wǒ xǐhuan nǐ!', meaning: 'Mình thích bạn!' },
+    { hanzi: '你真好！', pinyin: 'Nǐ zhēn hǎo!', meaning: 'Bạn thật tốt!' },
+    { hanzi: '我们一起加油！', pinyin: 'Wǒmen yìqǐ jiāyóu!', meaning: 'Mình cùng cố gắng nhé!' },
+    { hanzi: '今天你学习了吗？', pinyin: 'Jīntiān nǐ xuéxí le ma?', meaning: 'Hôm nay bạn học chưa?' },
+    { hanzi: '哈哈，好痒！', pinyin: 'Hāhā, hǎo yǎng!', meaning: 'Haha, nhột quá!' }
+  ],
+  sleepy: [{ hanzi: '晚安！', pinyin: "Wǎn'ān!", meaning: 'Chúc ngủ ngon!' }],
+  full: [{ hanzi: '我吃饱了！', pinyin: 'Wǒ chībǎo le!', meaning: 'Mình no rồi!' }],
+  eat: [
+    { hanzi: '真好吃！', pinyin: 'Zhēn hǎochī!', meaning: 'Ngon thật!' },
+    { hanzi: '谢谢你！', pinyin: 'Xièxie nǐ!', meaning: 'Cảm ơn bạn!' }
+  ],
+  favorite: [{ hanzi: '这是我最想吃的！', pinyin: 'Zhè shì wǒ zuì xiǎng chī de!', meaning: 'Đúng món mình thèm nhất!' }],
+  bath: [{ hanzi: '好舒服！', pinyin: 'Hǎo shūfu!', meaning: 'Dễ chịu quá!' }],
+  gift: [{ hanzi: '你太棒了！', pinyin: 'Nǐ tài bàng le!', meaning: 'Bạn giỏi quá!' }],
+  wear: [{ hanzi: '好看吗？', pinyin: 'Hǎokàn ma?', meaning: 'Đẹp không?' }],
+  play: [{ hanzi: '太好玩了！', pinyin: 'Tài hǎowán le!', meaning: 'Vui quá đi!' }],
+  hello: [{ hanzi: '你好，我来了！', pinyin: 'Nǐ hǎo, wǒ lái le!', meaning: 'Xin chào, mình đến rồi đây!' }],
+  grow: [{ hanzi: '我长大了！', pinyin: 'Wǒ zhǎngdà le!', meaning: 'Mình lớn rồi!' }]
+}

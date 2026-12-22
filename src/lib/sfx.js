@@ -130,3 +130,15 @@ export function playFlip() {
     tone(audioCtx, 600, now, 0.06, { level: BASE_LEVEL * 0.6 })
   })
 }
+
+export function playPop() {
+  playScheduled((audioCtx, now) => {
+    tone(audioCtx, 520 + Math.random() * 380, now, 0.08, { level: BASE_LEVEL * 0.8 })
+  })
+}
+
+export function playMunch() {
+  playScheduled((audioCtx, now) => {
+    for (let i = 0; i < 4; i++) tone(audioCtx, i % 2 ? 260 : 330, now + i * 0.17, 0.07, { type: 'triangle' })
+  })
+}

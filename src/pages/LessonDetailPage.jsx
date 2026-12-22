@@ -205,6 +205,9 @@ function LessonDetailPageInner() {
               <Link to={`/viet-chu/${levelId}/${unit.id}`} className="underline">
                 Viết chữ
               </Link>
+              <Link to="/nuoi-gau-truc" className="underline">
+                🎋 Thăm gấu trúc
+              </Link>
               <Link to="/bai-hoc" className="underline">
                 Danh sách bài
               </Link>

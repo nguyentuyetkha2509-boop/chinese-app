@@ -1,0 +1,179 @@
+// Trang thai gau truc. Toan ham thuan nhan `now` de kiem tra duoc bang script.
+//
+// La truc (tien trong tro choi) KHONG luu thanh so du ma suy tu XP: cu 5 XP hoc duoc ke tu
+// ngay nhan nuoi la 1 la. Nho vay moi phan hoc trong app tu dong nuoi duoc gau, khong
+// phai gan them ma vao tung trang.
+//
+// Chi so giam cham va dung o MIN_NEED: gau chi buon chu khong bao gio chet hay bo di,
+// de nguoi hoc nghi vai ngay quay lai thay nho nhau chu khong thay co loi.
+import { useCallback, useEffect, useState } from 'react'
+import { FOODS, STAGES } from '../data/pet'
+import { loadJSON, saveJSON } from './storage'
+import { DAILY_GOAL_XP } from './gamification'
+import { todayKey } from './date'
+
+export const PET_KEY = 'pandaPet'
+const HOUR_MS = 60 * 60 * 1000
+const START_LEAVES = 30
+const XP_PER_LEAF = 5
+const MIN_NEED = 15
+const DECAY_PER_HOUR = { food: 2.5, joy: 2, clean: 1.2 }
+const PET_LOVE_PER_DAY = 10
+export const GAME_LEAVES_PER_DAY = 15
+const LOW = 45
+
+const clamp = (n) => Math.max(0, Math.min(100, n))
+
+export function adoptPet(name, xp, now = Date.now()) {
+  return {
+    name,
+    startXp: xp,
+    spent: 0,
+    bonus: 0,
+    love: 0,
+    needs: { food: 60, joy: 70, clean: 80 },
+    at: now,
+    owned: ['forest'],
+    worn: { room: 'forest' },
+    giftDate: null,
+    petted: { date: null, count: 0 },
+    played: { date: null, leaves: 0 },
+    tasted: []
+  }
+}
+
+export function leavesOf(pet, xp) {
+  return Math.max(0, START_LEAVES + Math.floor(Math.max(0, xp - pet.startXp) / XP_PER_LEAF) + pet.bonus - pet.spent)
+}
+
+export function settle(pet, now = Date.now()) {
+  const hours = Math.max(0, now - pet.at) / HOUR_MS
+  const needs = {}
+  for (const k of Object.keys(DECAY_PER_HOUR)) {
+    needs[k] = Math.max(Math.min(pet.needs[k], MIN_NEED), pet.needs[k] - hours * DECAY_PER_HOUR[k])
+  }
+  return { ...pet, needs, at: now }
+}
+
+export function stageIndex(love) {
+  let i = 0
+  while (i + 1 < STAGES.length && love >= STAGES[i + 1].min) i += 1
+  return i
+}
+
+// Nhu cau dang can nhat, null neu gau dang on.
+export function topNeed({ food, joy, clean }) {
+  const [key, value] = [['food', food], ['clean', clean], ['joy', joy]].sort((a, b) => a[1] - b[1])[0]
+  return value < LOW ? key : null
+}
+
+// Mon them trong ngay: doi theo ngay, giong nhau tren moi may, khong lay truc mien phi.
+export function cravingOf(day = todayKey()) {
+  const paid = FOODS.filter((f) => f.cost > 0)
+  const n = [...day].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 9973, 7)
+  return paid[n % paid.length]
+}
+
+// Tra ve { pet, result } trong do result: 'ok' | 'favorite' | 'full' | 'poor'
+export function feed(raw, food, xp, now = Date.now()) {
+  const pet = settle(raw, now)
+  if (pet.needs.food >= 95) return { pet, result: 'full' }
+  if (leavesOf(pet, xp) < food.cost) return { pet, result: 'poor' }
+  const favorite = cravingOf(todayKey(new Date(now))).key === food.key
+  return {
+    result: favorite ? 'favorite' : 'ok',
+    pet: {
+      ...pet,
+      spent: pet.spent + food.cost,
+      love: pet.love + food.love * (favorite ? 2 : 1),
+      needs: { ...pet.needs, food: clamp(pet.needs.food + food.fill), joy: clamp(pet.needs.joy + food.love) },
+      tasted: pet.tasted.includes(food.key) ? pet.tasted : [...pet.tasted, food.key]
+    }
+  }
+}
+
+export function cuddle(raw, now = Date.now()) {
+  const pet = settle(raw, now)
+  const day = todayKey(new Date(now))
+  const count = pet.petted.date === day ? pet.petted.count : 0
+  return {
+    ...pet,
+    love: pet.love + (count < PET_LOVE_PER_DAY ? 1 : 0),
+    petted: { date: day, count: count + 1 },
+    needs: { ...pet.needs, joy: clamp(pet.needs.joy + 2) }
+  }
+}
+
+export function bathe(raw, now = Date.now()) {
+  const pet = settle(raw, now)
+  return { ...pet, love: pet.love + (pet.needs.clean < 80 ? 3 : 0), needs: { ...pet.needs, clean: 100 } }
+}
+
+export function rewardGame(raw, correct, now = Date.now()) {
+  const pet = settle(raw, now)
+  const day = todayKey(new Date(now))
+  const got = pet.played.date === day ? pet.played.leaves : 0
+  const leaves = Math.min(correct, GAME_LEAVES_PER_DAY - got)
+  return {
+    leaves,
+    pet: {
+      ...pet,
+      bonus: pet.bonus + leaves,
+      love: pet.love + Math.floor(leaves / 3),
+      played: { date: day, leaves: got + leaves },
+      needs: { ...pet.needs, joy: clamp(pet.needs.joy + correct * 4) }
+    }
+  }
+}
+
+// Hop qua moi ngay mot lan, chi mo duoc khi da dat muc tieu hoc cua ngay.
+export function giftState(pet, dailyXp, day = todayKey()) {
+  if (pet.giftDate === day) return 'opened'
+  return dailyXp?.date === day && dailyXp.amount >= DAILY_GOAL_XP ? 'ready' : 'locked'
+}
+
+export function openGift(raw, now = Date.now(), random = Math.random) {
+  const leaves = 15 + Math.floor(random() * 16)
+  const pet = settle(raw, now)
+  return { leaves, pet: { ...pet, bonus: pet.bonus + leaves, giftDate: todayKey(new Date(now)) } }
+}
+
+// Cham mon chua co: mua va mac luon. Cham mon da co: mac hoac cat di (khung canh thi luon co mot).
+export function applyItem(raw, item, xp, now = Date.now()) {
+  const pet = settle(raw, now)
+  const owned = pet.owned.includes(item.key)
+  if (!owned && leavesOf(pet, xp) < item.cost) return { pet, result: 'poor' }
+  const takeOff = owned && pet.worn[item.slot] === item.key && item.slot !== 'room'
+  return {
+    result: owned ? (takeOff ? 'off' : 'on') : 'bought',
+    pet: {
+      ...pet,
+      spent: pet.spent + (owned ? 0 : item.cost),
+      love: pet.love + (owned ? 0 : 5),
+      owned: owned ? pet.owned : [...pet.owned, item.key],
+      worn: { ...pet.worn, [item.slot]: takeOff ? null : item.key }
+    }
+  }
+}
+
+export function isNight(now = new Date()) {
+  const h = now.getHours()
+  return h >= 22 || h < 6
+}
+
+export function usePet() {
+  const [pet, setPet] = useState(() => {
+    const saved = loadJSON(PET_KEY, null)
+    return saved ? settle(saved) : null
+  })
+  const save = useCallback((next) => {
+    saveJSON(PET_KEY, next)
+    setPet(next)
+  }, [])
+  // De trang mo lau thi chi so van tut dan
+  useEffect(() => {
+    const id = setInterval(() => setPet((p) => (p ? settle(p) : p)), 60 * 1000)
+    return () => clearInterval(id)
+  }, [])
+  return [pet, save]
+}
