@@ -174,3 +174,9 @@ export function playQuack() {
     tone(audioCtx, 350, now + 0.13, 0.16, { type: 'sawtooth' })
   })
 }
+
+export function playNote(freq) {
+  playScheduled((audioCtx, now) => {
+    tone(audioCtx, freq, now, 0.32, { type: 'triangle' })
+  })
+}

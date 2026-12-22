@@ -5,22 +5,23 @@ import PandaPet from '../components/PandaPet'
 import PetScene from '../components/PetScene'
 import PandaBath from '../components/PandaBath'
 import PandaCatchGame from '../components/PandaCatchGame'
+import PandaDanceGame from '../components/PandaDanceGame'
+import PandaHideGame from '../components/PandaHideGame'
 import { ALL_WORDS, getLevel } from '../data/levels'
-import { FOODS, ITEMS, LINES, STAGES } from '../data/pet'
+import { FOODS, GAMES, ITEMS, LINES, STAGES } from '../data/pet'
 import { useProgress } from '../store/ProgressContext'
 import { DAILY_GOAL_XP } from '../lib/gamification'
 import { shuffle } from '../lib/quiz'
 import { playCelebrate, playMunch, playPop, playWrong } from '../lib/sfx'
 import { speakChinese } from '../lib/tts'
-import { todayKey } from '../lib/date'
 import {
-  GAME_LEAVES_PER_DAY,
   adoptPet,
   applyItem,
   bathe,
   cravingOf,
   cuddle,
   feed,
+  gameLeavesLeft,
   giftState,
   isNight,
   leavesOf,
@@ -39,6 +40,7 @@ const NEEDS = [
 const NEED_LINE = { food: 'hungry', clean: 'dirty', joy: 'bored' }
 const TRICKS = ['pet-jump', 'pet-wiggle', 'pet-spin']
 const NAMES = ['Trúc Trúc', 'Bánh Bao', 'Mập Mập', 'Đậu Đậu']
+const GAME_COMPONENTS = { catch: PandaCatchGame, hide: PandaHideGame, dance: PandaDanceGame }
 const ITEM_EMOJI = {
   bow: '🎀', strawhat: '👒', helmet: '⛑️', crown: '👑', glasses: '👓', sunglasses: '🕶️',
   scarf: '🧣', tie: '👔', forest: '🎍', beach: '🏖️', snow: '❄️', shanghai: '🌃'
@@ -120,12 +122,12 @@ function Adopt({ onAdopt }) {
 export default function PandaPage() {
   const { xp, dailyXp, srsState } = useProgress()
   const [pet, save] = usePet()
-  const [tab, setTab] = useState('food') // food | closet
+  const [tab, setTab] = useState('food') // food | play | closet
   const [line, setLine] = useState(null)
   const [act, setAct] = useState(null) // { mood, trick, emoji }
   const [hearts, setHearts] = useState([])
   const [bath, setBath] = useState(false)
-  const [game, setGame] = useState(null) // danh sach tu khi dang choi
+  const [game, setGame] = useState(null) // { key, id, words } khi dang choi
   const [notice, setNotice] = useState(null)
   const [grown, setGrown] = useState(null)
   const actTimer = useRef(null)
@@ -155,7 +157,6 @@ export default function PandaPage() {
   const night = isNight()
   const gift = giftState(pet, dailyXp)
   const idleMood = need ? 'sad' : night ? 'sleep' : 'happy'
-  const gameLeft = GAME_LEAVES_PER_DAY - (pet.played.date === todayKey() ? pet.played.leaves : 0)
 
   function say(next) {
     setLine(next)
@@ -257,18 +258,36 @@ export default function PandaPage() {
     speakChinese(item.hanzi)
   }
 
-  function endGame(correct) {
-    setGame(null)
-    if (correct === 0) return
-    const { pet: next, leaves: got } = rewardGame(pet, correct)
+  function startGame(key) {
+    setNotice(null)
+    // id doi moi van de React dung lai tro choi tu dau khi bam Choi lai
+    setGame((g) => ({ key, id: (g?.id ?? 0) + 1, words: key === 'catch' ? gameWords(srsState) : null }))
+  }
+
+  function claimGame(score) {
+    if (score === 0) return 0
+    const { pet: next, leaves: got } = rewardGame(pet, game.key, score)
     commit(next)
-    setNotice(got > 0 ? `Mang về ${got} lá trúc!` : 'Hôm nay đã hứng đủ trúc rồi, chơi thêm cho vui thôi nhé!')
+    return got
+  }
+
+  function playAgain(score) {
+    claimGame(score)
+    startGame(game.key)
+  }
+
+  function endGame(score) {
+    const got = claimGame(score)
+    setGame(null)
+    if (score === 0) return
+    setNotice(got > 0 ? `Mang về ${got} lá trúc!` : 'Trò này hôm nay đã đủ lá trúc, chơi thêm cho vui thôi nhé!')
     perform({ mood: 'love', trick: 'pet-jump' })
     burst('🎋', 6)
     say(LINES.play[0])
   }
 
   const cravingLine = { hanzi: `我想吃${craving.hanzi}！`, pinyin: `Wǒ xiǎng chī ${craving.pinyin}!`, meaning: null }
+  const Game = game && GAME_COMPONENTS[game.key]
   const shown = line || (need ? LINES[NEED_LINE[need]][0] : night ? LINES.sleepy[0] : cravingLine)
 
   return (
@@ -347,9 +366,9 @@ export default function PandaPage() {
       <div className="mt-3 grid grid-cols-4 gap-2">
         {[
           { key: 'food', icon: '🍚', label: 'Cho ăn', on: tab === 'food', run: () => setTab('food') },
+          { key: 'play', icon: '🎮', label: 'Chơi', on: tab === 'play', run: () => setTab('play') },
           { key: 'closet', icon: '👕', label: 'Tủ đồ', on: tab === 'closet', run: () => setTab('closet') },
-          { key: 'bath', icon: '🛁', label: 'Tắm', on: false, run: () => setBath(true) },
-          { key: 'game', icon: '🎋', label: 'Hứng trúc', on: false, run: () => setGame(gameWords(srsState)) }
+          { key: 'bath', icon: '🛁', label: 'Tắm', on: false, run: () => setBath(true) }
         ].map((b) => (
           <button
             key={b.key}
@@ -375,6 +394,16 @@ export default function PandaPage() {
               dim={leaves < f.cost}
               note={f.cost ? `🎋 ${f.cost}` : 'Miễn phí'}
               onClick={() => handleFeed(f)}
+            />
+          ))}
+        {tab === 'play' &&
+          GAMES.map((g) => (
+            <TrayCard
+              key={g.key}
+              entry={g}
+              emoji={g.emoji}
+              note={pet.best?.[g.key] ? `🏆 ${pet.best[g.key]} ${g.unit}` : 'Chơi thử'}
+              onClick={() => startGame(g.key)}
             />
           ))}
         {tab === 'closet' &&
@@ -433,8 +462,8 @@ export default function PandaPage() {
         <span className="block text-xs">Cho đúng món được gấp đôi thân thiết</span>
       </button>
       <p className="mt-3 text-center text-xs text-gray-500">
-        Đã nếm {pet.tasted.length}/{FOODS.length} món ·{' '}
-        {gameLeft > 0 ? `Hứng trúc còn kiếm được ${gameLeft} lá hôm nay` : 'Đã hứng đủ trúc hôm nay'}
+        Đã nếm {pet.tasted.length}/{FOODS.length} món · Chơi trò chơi hôm nay còn
+        kiếm được {GAMES.reduce((sum, g) => sum + gameLeavesLeft(pet, g.key), 0)} lá
       </p>
 
       <Link to="/hoc-hom-nay" className="mt-4 block rounded-2xl bg-brand-100 p-4 text-center text-brand-800">
@@ -447,7 +476,17 @@ export default function PandaPage() {
       {bath && (
         <PandaBath stage={stage} dirty={pet.needs.clean < 45} onDone={endBath} onExit={() => setBath(false)} />
       )}
-      {game && <PandaCatchGame words={game} stage={stage} worn={pet.worn} onEnd={endGame} />}
+      {game && (
+        <Game
+          key={game.id}
+          words={game.words}
+          stage={stage}
+          worn={pet.worn}
+          best={pet.best?.[game.key] ?? 0}
+          onAgain={playAgain}
+          onEnd={endGame}
+        />
+      )}
 
       {grown !== null && (
         <div className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col items-center justify-center bg-gradient-to-br from-brand-600 via-candy-500 to-sky-500 px-6 text-center text-white" role="dialog" aria-modal="true" aria-label="Gấu lớn lên">

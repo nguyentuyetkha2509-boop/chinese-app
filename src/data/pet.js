@@ -84,3 +84,49 @@ export const BATH_LINES = {
   clean: { hanzi: '我香香的！', pinyin: 'Wǒ xiāngxiāng de!', meaning: 'Mình thơm phức rồi!' },
   duck: { hanzi: '小鸭子！', pinyin: 'Xiǎo yāzi!', meaning: 'Vịt con!' }
 }
+
+// Cac tro choi cung gau. leaves: so la toi da kiem duoc moi ngay o tro do; het van choi tiep duoc.
+export const GAMES = [
+  { key: 'catch', emoji: '🎋', hanzi: '接竹子', pinyin: 'jiē zhúzi', meaning: 'Hứng trúc', leaves: 15, unit: 'cây' },
+  { key: 'hide', emoji: '🙈', hanzi: '捉迷藏', pinyin: 'zhuōmícáng', meaning: 'Trốn tìm', leaves: 10, unit: 'lần' },
+  { key: 'dance', emoji: '💃', hanzi: '跳舞', pinyin: 'tiàowǔ', meaning: 'Nhảy múa', leaves: 10, unit: 'nhịp' }
+]
+
+// Cho tron. at la phan vi tri di kem de cau mach nghe tu nhien (sau cay, duoi ghe...).
+const BEHIND = { hanzi: '后面', pinyin: 'hòumiàn', meaning: 'sau' }
+const INSIDE = { hanzi: '里面', pinyin: 'lǐmiàn', meaning: 'trong' }
+const UNDER = { hanzi: '下面', pinyin: 'xiàmiàn', meaning: 'dưới' }
+export const HIDE_SPOTS = [
+  { emoji: '🌳', hanzi: '树', pinyin: 'shù', meaning: 'cái cây', at: BEHIND },
+  { emoji: '🏠', hanzi: '房子', pinyin: 'fángzi', meaning: 'ngôi nhà', at: BEHIND },
+  { emoji: '🚗', hanzi: '汽车', pinyin: 'qìchē', meaning: 'ô tô', at: BEHIND },
+  { emoji: '🚪', hanzi: '门', pinyin: 'mén', meaning: 'cánh cửa', at: BEHIND },
+  { emoji: '🛋️', hanzi: '沙发', pinyin: 'shāfā', meaning: 'ghế sofa', at: BEHIND },
+  { emoji: '📺', hanzi: '电视', pinyin: 'diànshì', meaning: 'tivi', at: BEHIND },
+  { emoji: '🌻', hanzi: '花', pinyin: 'huā', meaning: 'bông hoa', at: BEHIND },
+  { emoji: '📦', hanzi: '箱子', pinyin: 'xiāngzi', meaning: 'cái thùng', at: INSIDE },
+  { emoji: '🎒', hanzi: '书包', pinyin: 'shūbāo', meaning: 'cặp sách', at: INSIDE },
+  { emoji: '🚌', hanzi: '公共汽车', pinyin: 'gōnggòng qìchē', meaning: 'xe buýt', at: INSIDE },
+  { emoji: '🪑', hanzi: '椅子', pinyin: 'yǐzi', meaning: 'cái ghế', at: UNDER },
+  { emoji: '🛏️', hanzi: '床', pinyin: 'chuáng', meaning: 'cái giường', at: UNDER },
+  { emoji: '☂️', hanzi: '雨伞', pinyin: 'yǔsǎn', meaning: 'cái ô', at: UNDER }
+]
+
+// Ai do nhay ra khi mo nham cho
+export const SURPRISES = [
+  { emoji: '🐸', hanzi: '青蛙', pinyin: 'qīngwā', meaning: 'con ếch' },
+  { emoji: '🐱', hanzi: '小猫', pinyin: 'xiǎomāo', meaning: 'mèo con' },
+  { emoji: '🐶', hanzi: '小狗', pinyin: 'xiǎogǒu', meaning: 'cún con' },
+  { emoji: '🐦', hanzi: '小鸟', pinyin: 'xiǎoniǎo', meaning: 'chim non' },
+  { emoji: '🐭', hanzi: '老鼠', pinyin: 'lǎoshǔ', meaning: 'con chuột' },
+  { emoji: '🐰', hanzi: '兔子', pinyin: 'tùzi', meaning: 'con thỏ' },
+  { emoji: '🦋', hanzi: '蝴蝶', pinyin: 'húdié', meaning: 'con bướm' },
+  { emoji: '👻', hanzi: '鬼', pinyin: 'guǐ', meaning: 'con ma' }
+]
+
+export const DANCE_PADS = [
+  { key: 'red', hanzi: '红', pinyin: 'hóng', meaning: 'đỏ', note: 523.25, trick: 'pet-jump', color: 'bg-red-500' },
+  { key: 'yellow', hanzi: '黄', pinyin: 'huáng', meaning: 'vàng', note: 659.25, trick: 'pet-wiggle', color: 'bg-gold-400' },
+  { key: 'blue', hanzi: '蓝', pinyin: 'lán', meaning: 'xanh dương', note: 783.99, trick: 'pet-spin', color: 'bg-sky-500' },
+  { key: 'green', hanzi: '绿', pinyin: 'lǜ', meaning: 'xanh lá', note: 1046.5, trick: 'pet-shake', color: 'bg-emerald-500' }
+]

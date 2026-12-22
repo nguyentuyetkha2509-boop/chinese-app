@@ -3,6 +3,7 @@ import { shuffle } from '../lib/quiz'
 import { playCelebrate, playCorrect, playWrong } from '../lib/sfx'
 import { speakChinese } from '../lib/tts'
 import PandaPet from './PandaPet'
+import PetGameOver from './PetGameOver'
 
 const ROUNDS = 15
 const LIVES = 3
@@ -24,7 +25,7 @@ function buildRounds(words) {
 
 // Hung truc: ba la bua chu Han roi xuong, cham dung chu theo nghia de gau hung duoc truc.
 // words phai co it nhat ROUNDS tu (trang goi da bu tu HSK1 neu nguoi hoc moi bat dau).
-export default function PandaCatchGame({ words, stage, worn, onEnd }) {
+export default function PandaCatchGame({ words, stage, worn, best, onAgain, onEnd }) {
   const rounds = useMemo(() => buildRounds(words), [words])
   const [index, setIndex] = useState(0)
   const [lives, setLives] = useState(LIVES)
@@ -144,11 +145,14 @@ export default function PandaCatchGame({ words, stage, worn, onEnd }) {
       )}
 
       {over && (
-        <div className="flex-1 overflow-y-auto px-4 pb-8 text-center">
-          <div className="pet-jump">
-            <PandaPet mood="love" stage={stage} worn={worn} className="mx-auto h-56" />
-          </div>
-          <p className="mt-2 text-2xl text-brand-800">Hứng được {correct} cây trúc!</p>
+        <PetGameOver
+          title={`Hứng được ${correct} cây trúc!`}
+          record={correct > best}
+          stage={stage}
+          worn={worn}
+          onAgain={() => onAgain(correct)}
+          onEnd={() => onEnd(correct)}
+        >
           {missed.current.length > 0 && (
             <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
               <p className="mb-2 text-sm text-gray-500">Mấy từ này khó, chạm để nghe lại nhé</p>
@@ -162,10 +166,7 @@ export default function PandaCatchGame({ words, stage, worn, onEnd }) {
               </div>
             </div>
           )}
-          <button onClick={() => onEnd(correct)} className="mt-5 w-full rounded-2xl bg-brand-700 py-3 text-lg text-white">
-            Mang trúc về
-          </button>
-        </div>
+        </PetGameOver>
       )}
     </div>
   )

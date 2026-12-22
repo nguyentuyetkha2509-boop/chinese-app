@@ -7,7 +7,7 @@
 // Chi so giam cham va dung o MIN_NEED: gau chi buon chu khong bao gio chet hay bo di,
 // de nguoi hoc nghi vai ngay quay lai thay nho nhau chu khong thay co loi.
 import { useCallback, useEffect, useState } from 'react'
-import { FOODS, STAGES } from '../data/pet'
+import { FOODS, GAMES, STAGES } from '../data/pet'
 import { loadJSON, saveJSON } from './storage'
 import { DAILY_GOAL_XP } from './gamification'
 import { todayKey } from './date'
@@ -19,7 +19,6 @@ const XP_PER_LEAF = 5
 const MIN_NEED = 15
 const DECAY_PER_HOUR = { food: 2.5, joy: 2, clean: 1.2 }
 const PET_LOVE_PER_DAY = 10
-export const GAME_LEAVES_PER_DAY = 15
 const LOW = 45
 
 const clamp = (n) => Math.max(0, Math.min(100, n))
@@ -37,7 +36,8 @@ export function adoptPet(name, xp, now = Date.now()) {
     worn: { room: 'forest' },
     giftDate: null,
     petted: { date: null, count: 0 },
-    played: { date: null, leaves: 0 },
+    played: { date: null, byGame: {} },
+    best: {},
     tasted: []
   }
 }
@@ -109,19 +109,31 @@ export function bathe(raw, now = Date.now()) {
   return { ...pet, love: pet.love + (pet.needs.clean < 80 ? 3 : 0), needs: { ...pet.needs, clean: 100 } }
 }
 
-export function rewardGame(raw, correct, now = Date.now()) {
+// Ban dau chi co tro Hung truc nen luu mot so `leaves` chung; doc lai no nhu cua 'catch'.
+function playedToday(pet, day) {
+  if (pet.played.date !== day) return {}
+  return pet.played.byGame ?? { catch: pet.played.leaves }
+}
+
+export function gameLeavesLeft(pet, gameKey, day = todayKey()) {
+  const game = GAMES.find((g) => g.key === gameKey)
+  return Math.max(0, game.leaves - (playedToday(pet, day)[gameKey] ?? 0))
+}
+
+export function rewardGame(raw, gameKey, score, now = Date.now()) {
   const pet = settle(raw, now)
   const day = todayKey(new Date(now))
-  const got = pet.played.date === day ? pet.played.leaves : 0
-  const leaves = Math.min(correct, GAME_LEAVES_PER_DAY - got)
+  const leaves = Math.min(score, gameLeavesLeft(pet, gameKey, day))
+  const today = playedToday(pet, day)
   return {
     leaves,
     pet: {
       ...pet,
       bonus: pet.bonus + leaves,
       love: pet.love + Math.floor(leaves / 3),
-      played: { date: day, leaves: got + leaves },
-      needs: { ...pet.needs, joy: clamp(pet.needs.joy + correct * 4) }
+      played: { date: day, byGame: { ...today, [gameKey]: (today[gameKey] ?? 0) + leaves } },
+      best: { ...pet.best, [gameKey]: Math.max(pet.best?.[gameKey] ?? 0, score) },
+      needs: { ...pet.needs, joy: clamp(pet.needs.joy + score * 4) }
     }
   }
 }
