@@ -1,9 +1,11 @@
 import { BODY_SCALE, headShift } from '../lib/petShape'
 
 const INK = '#33284a'
+const AHEAD = { x: 0, y: 0 }
+const TINTS = { hot: '#ef4444', cold: '#38bdf8' }
 const LINE = { fill: 'none', stroke: INK, strokeWidth: 4, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
-function Eyes({ mood }) {
+function Eyes({ mood, look }) {
   if (mood === 'love' || mood === 'eat') {
     return <path d="M66 90 q9 -12 18 0 M116 90 q9 -12 18 0" {...LINE} stroke="#fff" />
   }
@@ -13,9 +15,11 @@ function Eyes({ mood }) {
       {[76, 124].map((x) => (
         <g key={x}>
           <circle cx={x} cy="87" r="10" fill="#fff" />
-          <circle cx={x} cy="88" r="7.5" fill={INK} />
-          <circle cx={x + 3} cy="84.5" r="3" fill="#fff" />
-          <circle cx={x - 3} cy="91" r="1.6" fill="#fff" />
+          <g transform={`translate(${look.x * 3} ${look.y * 3})`}>
+            <circle cx={x} cy="88" r="7.5" fill={INK} />
+            <circle cx={x + 3} cy="84.5" r="3" fill="#fff" />
+            <circle cx={x - 3} cy="91" r="1.6" fill="#fff" />
+          </g>
         </g>
       ))}
       {mood === 'sad' && <path d="M60 64 l16 -5 M140 64 l-16 -5" {...LINE} />}
@@ -25,6 +29,7 @@ function Eyes({ mood }) {
 
 function Mouth({ mood }) {
   if (mood === 'eat') return <ellipse className="pet-chew" cx="100" cy="119" rx="9" ry="8" fill="#e0567a" stroke={INK} strokeWidth="3" />
+  if (mood === 'open') return <ellipse cx="100" cy="121" rx="13" ry="12" fill="#e0567a" stroke={INK} strokeWidth="3" />
   if (mood === 'love') {
     return <path d="M88 113 q12 5 24 0 q-2 17 -12 17 q-10 0 -12 -17z" fill="#e0567a" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
   }
@@ -97,8 +102,9 @@ const NECK_ITEMS = {
 }
 
 // Gau truc ve bang SVG de doi net mat, mac do va lon len duoc (anh tinh khong lam duoc).
-// mood: happy | love | eat | sad | sleep. stage 0-4: be thi dau to than nho.
-export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty = false, className = '' }) {
+// mood: happy | love | eat | open | sad | sleep. look: huong mat nhin, moi truc -1 den 1.
+// tint: hot (mat do vi cay, nong) | cold (mat xanh vi lanh). stage 0-4: be thi dau to than nho.
+export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty = false, look = AHEAD, tint = null, className = '' }) {
   const body = BODY_SCALE[stage]
   return (
     <svg viewBox="0 -8 200 232" className={className} role="img" aria-label="Gấu trúc">
@@ -131,9 +137,10 @@ export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty =
             ))}
           </g>
           <ellipse cx="100" cy="88" rx="66" ry="56" fill="#fff" stroke={INK} strokeWidth="4" />
+          {tint && <ellipse className="animate-pop-in" cx="100" cy="88" rx="64" ry="54" fill={TINTS[tint]} opacity="0.45" />}
           <ellipse cx="74" cy="88" rx="17" ry="21" transform="rotate(24 74 88)" fill={INK} />
           <ellipse cx="126" cy="88" rx="17" ry="21" transform="rotate(-24 126 88)" fill={INK} />
-          <Eyes mood={mood} />
+          <Eyes mood={mood} look={look} />
           <ellipse cx="54" cy="110" rx="10" ry="6.5" fill="#f9a8d4" opacity="0.85" />
           <ellipse cx="146" cy="110" rx="10" ry="6.5" fill="#f9a8d4" opacity="0.85" />
           <path d="M92 103 q8 -5 16 0 q-1 8 -8 9 q-7 -1 -8 -9z" fill={INK} />

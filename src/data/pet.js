@@ -130,3 +130,24 @@ export const DANCE_PADS = [
   { key: 'blue', hanzi: '蓝', pinyin: 'lán', meaning: 'xanh dương', note: 783.99, trick: 'pet-spin', color: 'bg-sky-500' },
   { key: 'green', hanzi: '绿', pinyin: 'lǜ', meaning: 'xanh lá', note: 1046.5, trick: 'pet-shake', color: 'bg-emerald-500' }
 ]
+
+// Phan ung rieng cua tung mon, de moi bua deu co cai de cho xem. tint: mat do len hay tai xanh.
+export const FOOD_REACTIONS = {
+  zhuzi: { fx: '🎋', hanzi: '真脆！', pinyin: 'Zhēn cuì!', meaning: 'Giòn thật!' },
+  pingguo: { fx: '🍎', hanzi: '好甜！', pinyin: 'Hǎo tián!', meaning: 'Ngọt quá!' },
+  jidan: { fx: '🐣', hanzi: '真香！', pinyin: 'Zhēn xiāng!', meaning: 'Thơm thật!' },
+  xigua: { fx: '💦', hanzi: '水真多！', pinyin: 'Shuǐ zhēn duō!', meaning: 'Nhiều nước ghê!' },
+  mifan: { fx: '🍚', hanzi: '再来一碗！', pinyin: 'Zài lái yì wǎn!', meaning: 'Cho thêm bát nữa!' },
+  miantiao: { fx: '🍜', hanzi: '好长啊！', pinyin: 'Hǎo cháng a!', meaning: 'Sợi mì dài quá!' },
+  jiaozi: { fx: '♨️', hanzi: '好烫！', pinyin: 'Hǎo tàng!', meaning: 'Nóng quá!', tint: 'hot' },
+  bingqilin: { fx: '❄️', hanzi: '好冰！', pinyin: 'Hǎo bīng!', meaning: 'Lạnh buốt!', tint: 'cold' },
+  naicha: { fx: '🧋', hanzi: '真好喝！', pinyin: 'Zhēn hǎohē!', meaning: 'Uống ngon ghê!' },
+  dangao: { fx: '🎂', hanzi: '太好吃了！', pinyin: 'Tài hǎochī le!', meaning: 'Ngon quá đi mất!' },
+  yuebing: { fx: '🌕', hanzi: '分你一半！', pinyin: 'Fēn nǐ yíbàn!', meaning: 'Chia bạn một nửa nè!' },
+  huoguo: { fx: '🔥', hanzi: '好辣！', pinyin: 'Hǎo là!', meaning: 'Cay quá!', tint: 'hot' }
+}
+
+export const MEAL_LINES = {
+  tease: { hanzi: '别走，给我吧！', pinyin: 'Bié zǒu, gěi wǒ ba!', meaning: 'Đừng đi, cho mình đi mà!' },
+  burp: { hanzi: '嗝～不好意思！', pinyin: 'Gé~ Bù hǎoyìsi!', meaning: 'Ợ~ Ngại quá!' }
+}

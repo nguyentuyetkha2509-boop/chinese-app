@@ -38,7 +38,9 @@ export function adoptPet(name, xp, now = Date.now()) {
     petted: { date: null, count: 0 },
     played: { date: null, byGame: {} },
     best: {},
-    tasted: []
+    tasted: [],
+    trips: {},
+    tripDate: null
   }
 }
 
@@ -74,12 +76,15 @@ export function cravingOf(day = todayKey()) {
   return paid[n % paid.length]
 }
 
+export const isFull = (pet) => pet.needs.food >= 95
+
 // Tra ve { pet, result } trong do result: 'ok' | 'favorite' | 'full' | 'poor'
-export function feed(raw, food, xp, now = Date.now()) {
+// wishKey: mon gau dang doi. Mac dinh la mon them cua ngay.
+export function feed(raw, food, xp, now = Date.now(), wishKey = cravingOf(todayKey(new Date(now))).key) {
   const pet = settle(raw, now)
-  if (pet.needs.food >= 95) return { pet, result: 'full' }
+  if (isFull(pet)) return { pet, result: 'full' }
   if (leavesOf(pet, xp) < food.cost) return { pet, result: 'poor' }
-  const favorite = cravingOf(todayKey(new Date(now))).key === food.key
+  const favorite = wishKey === food.key
   return {
     result: favorite ? 'favorite' : 'ok',
     pet: {
@@ -134,6 +139,34 @@ export function rewardGame(raw, gameKey, score, now = Date.now()) {
       played: { date: day, byGame: { ...today, [gameKey]: (today[gameKey] ?? 0) + leaves } },
       best: { ...pet.best, [gameKey]: Math.max(pet.best?.[gameKey] ?? 0, score) },
       needs: { ...pet.needs, joy: clamp(pet.needs.joy + score * 4) }
+    }
+  }
+}
+
+// Moi ngay mo mot chuyen MOI theo thu tu. Chuyen da di thi luc nao cung di lai duoc.
+export function tripState(pet, index, adventures, day = todayKey()) {
+  const trips = pet.trips ?? {}
+  if (trips[adventures[index].key] !== undefined) return 'done'
+  const next = adventures.findIndex((a) => trips[a.key] === undefined)
+  if (index !== next) return 'locked'
+  return pet.tripDate === day ? 'tomorrow' : 'open'
+}
+
+export function finishTrip(raw, key, stars, now = Date.now()) {
+  const pet = settle(raw, now)
+  const trips = pet.trips ?? {}
+  const first = trips[key] === undefined
+  const leaves = first ? 5 + stars : 0
+  return {
+    leaves,
+    first,
+    pet: {
+      ...pet,
+      bonus: pet.bonus + leaves,
+      love: pet.love + (first ? 6 : 0),
+      needs: { ...pet.needs, joy: clamp(pet.needs.joy + 30) },
+      trips: { ...trips, [key]: Math.max(trips[key] ?? 0, stars) },
+      tripDate: first ? todayKey(new Date(now)) : pet.tripDate
     }
   }
 }

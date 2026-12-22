@@ -180,3 +180,9 @@ export function playNote(freq) {
     tone(audioCtx, freq, now, 0.32, { type: 'triangle' })
   })
 }
+
+export function playBurp() {
+  playScheduled((audioCtx, now) => {
+    ;[150, 130, 118, 105].forEach((f, i) => tone(audioCtx, f, now + i * 0.07, 0.1, { type: 'sawtooth', level: WRONG_LEVEL }))
+  })
+}
