@@ -12,6 +12,11 @@ export function getLevelInfo(xp) {
 // chon nen giu 150 thi xong phien van bi bao chua dat muc tieu.
 export const DAILY_GOAL_XP = 60
 
+// Moc thuong trong ngay: moc dau la muc tieu, cac moc sau de nguoi hoc nhieu van co cai de
+// huong toi. Moi moc mot hop qua cho gau, moc TRIP_MILESTONE mo them mot noi phieu luu.
+export const DAILY_MILESTONES = [DAILY_GOAL_XP, 150, 300, 500]
+export const TRIP_MILESTONE = 150
+
 export const XP_REWARDS = {
   quizCorrect: 5,
   unitComplete: 30,

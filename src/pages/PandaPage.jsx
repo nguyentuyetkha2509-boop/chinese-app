@@ -13,7 +13,8 @@ import { ALL_WORDS, getLevel } from '../data/levels'
 import { ADVENTURES } from '../data/adventures'
 import { FOODS, GAMES, ITEMS, LINES, STAGES } from '../data/pet'
 import { useProgress } from '../store/ProgressContext'
-import { DAILY_GOAL_XP } from '../lib/gamification'
+import { todayKey } from '../lib/date'
+import { DAILY_MILESTONES } from '../lib/gamification'
 import { shuffle } from '../lib/quiz'
 import { playCelebrate, playPop, playWrong } from '../lib/sfx'
 import { speakChinese } from '../lib/tts'
@@ -26,7 +27,7 @@ import {
   feed,
   finishTrip,
   gameLeavesLeft,
-  giftState,
+  giftsReady,
   isNight,
   leavesOf,
   openGift,
@@ -163,7 +164,9 @@ export default function PandaPage() {
   const nextStage = STAGES[stage + 1]
   const need = topNeed(pet.needs)
   const night = isNight()
-  const gift = giftState(pet, dailyXp)
+  const gifts = giftsReady(pet, dailyXp)
+  const todayXp = dailyXp.date === todayKey() ? dailyXp.amount : 0
+  const nextMilestone = DAILY_MILESTONES.find((m) => todayXp < m)
   const idleMood = need ? 'sad' : night ? 'sleep' : 'happy'
 
   function say(next) {
@@ -284,7 +287,7 @@ export default function PandaPage() {
   }
 
   const cravingLine = { hanzi: `我想吃${craving.hanzi}！`, pinyin: `Wǒ xiǎng chī ${craving.pinyin}!`, meaning: null }
-  const openTrip = ADVENTURES.find((_, i) => tripState(pet, i, ADVENTURES) === 'open')
+  const openTrip = ADVENTURES.find((_, i) => tripState(pet, i, ADVENTURES, dailyXp) === 'open')
   const souvenirs = ADVENTURES.filter((a) => pet.trips?.[a.key] !== undefined).map((a) => a.souvenir)
   const Game = game && GAME_COMPONENTS[game.key]
   const shown = line || (need ? LINES[NEED_LINE[need]][0] : night ? LINES.sleepy[0] : cravingLine)
@@ -342,9 +345,12 @@ export default function PandaPage() {
           </span>
         ))}
 
-        {gift === 'ready' && (
-          <button onClick={handleGift} aria-label="Mở hộp quà hôm nay" className="absolute bottom-3 right-3 z-10 h-16 w-16 text-5xl">
+        {gifts > 0 && (
+          <button onClick={handleGift} aria-label={`Mở hộp quà, còn ${gifts} hộp`} className="absolute bottom-3 right-3 z-10 h-16 w-16 text-5xl">
             <span className="pet-gift block">🎁</span>
+            {gifts > 1 && (
+              <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-candy-500 text-sm text-white">{gifts}</span>
+            )}
           </button>
         )}
       </div>
@@ -479,7 +485,7 @@ export default function PandaPage() {
       <Link to="/hoc-hom-nay" className="mt-4 block rounded-2xl bg-brand-100 p-4 text-center text-brand-800">
         <span className="block text-base">Học để kiếm thêm lá trúc →</span>
         <span className="block text-xs">
-          {gift === 'locked' ? `Đạt ${DAILY_GOAL_XP} XP hôm nay để mở hộp quà 🎁` : 'Cứ 5 XP được 1 lá'}
+          {nextMilestone ? `Còn ${nextMilestone - todayXp} XP nữa là có hộp quà 🎁` : 'Đã đạt hết mốc quà hôm nay, cứ 5 XP vẫn được 1 lá'}
         </span>
       </Link>
 
@@ -487,7 +493,7 @@ export default function PandaPage() {
         <PandaMeal pet={pet} leaves={leaves} stage={stage} worn={pet.worn} onFeed={handleFeed} onExit={() => setMeal(false)} />
       )}
       {adventure && (
-        <PandaAdventure pet={pet} stage={stage} worn={pet.worn} onFinish={handleTrip} onExit={() => setAdventure(false)} />
+        <PandaAdventure pet={pet} dailyXp={dailyXp} stage={stage} worn={pet.worn} onFinish={handleTrip} onExit={() => setAdventure(false)} />
       )}
       {bath && (
         <PandaBath stage={stage} dirty={pet.needs.clean < 45} onDone={endBath} onExit={() => setBath(false)} />

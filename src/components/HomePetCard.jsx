@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useProgress } from '../store/ProgressContext'
-import { giftState, isNight, leavesOf, stageIndex, topNeed, usePet } from '../lib/pet'
+import { giftsReady, isNight, leavesOf, stageIndex, topNeed, usePet } from '../lib/pet'
 import PandaPet from './PandaPet'
 import PetScene from './PetScene'
 
@@ -14,7 +14,8 @@ export default function HomePetCard() {
 
   let text = 'Có một bé gấu đang chờ bạn đón về'
   if (pet) {
-    if (giftState(pet, dailyXp) === 'ready') text = 'Có hộp quà chờ bạn mở!'
+    const gifts = giftsReady(pet, dailyXp)
+    if (gifts > 0) text = `Có ${gifts} hộp quà chờ bạn mở!`
     else if (need) text = `${pet.name} ${NEED_TEXT[need]}`
     else text = night ? `${pet.name} đang ngủ ngon` : `${pet.name} đang rất vui`
   }

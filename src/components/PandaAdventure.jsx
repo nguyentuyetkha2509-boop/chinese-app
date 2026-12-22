@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ADVENTURES } from '../data/adventures'
+import { TRIP_MILESTONE } from '../lib/gamification'
 import { tripState } from '../lib/pet'
 import { shuffle } from '../lib/quiz'
 import { playCelebrate, playCorrect, playPop, playWrong } from '../lib/sfx'
@@ -22,7 +23,7 @@ const SKIES = {
 // Cho giong doc cau cua gau xong roi nhan vat moi dap, neu khong hai cau de len nhau
 const replyDelay = (hanzi) => 700 + hanzi.length * 220
 
-function TripMap({ pet, onPick, onExit }) {
+function TripMap({ pet, dailyXp, onPick, onExit }) {
   const doneCount = ADVENTURES.filter((a) => pet.trips?.[a.key] !== undefined).length
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -33,11 +34,11 @@ function TripMap({ pet, onPick, onExit }) {
         <h2 className="flex-1 text-xl text-brand-800">Bản đồ phiêu lưu</h2>
         <span className="text-sm text-gray-600">{doneCount}/{ADVENTURES.length} nơi</span>
       </div>
-      <p className="px-4 pb-2 text-sm text-gray-600">Mỗi ngày mở một nơi mới. Nơi đã đi thì lúc nào cũng quay lại được.</p>
+      <p className="px-4 pb-2 text-sm text-gray-600">Mỗi ngày mở một nơi mới, học đủ {TRIP_MILESTONE} XP thì mở thêm nơi nữa. Nơi đã đi thì lúc nào cũng quay lại được.</p>
       <ol className="flex-1 space-y-2 overflow-y-auto px-4 pb-8">
         {ADVENTURES.map((a, i) => {
-          const state = tripState(pet, i, ADVENTURES)
-          const shut = state === 'locked' || state === 'tomorrow'
+          const state = tripState(pet, i, ADVENTURES, dailyXp)
+          const shut = state !== 'done' && state !== 'open'
           return (
             <li key={a.key}>
               <button
@@ -62,6 +63,7 @@ function TripMap({ pet, onPick, onExit }) {
                   )}
                   {state === 'open' && 'Đi thôi →'}
                   {state === 'tomorrow' && 'Mai mở'}
+                  {state === 'earn' && <>Học đủ<br />{TRIP_MILESTONE} XP</>}
                   {state === 'locked' && '🔒'}
                 </span>
               </button>
@@ -283,7 +285,7 @@ function Trip({ trip, stage, worn, onFinish, onExit }) {
   )
 }
 
-export default function PandaAdventure({ pet, stage, worn, onFinish, onExit }) {
+export default function PandaAdventure({ pet, dailyXp, stage, worn, onFinish, onExit }) {
   const [trip, setTrip] = useState(null)
   return (
     <div
@@ -295,7 +297,7 @@ export default function PandaAdventure({ pet, stage, worn, onFinish, onExit }) {
       {trip ? (
         <Trip trip={trip} stage={stage} worn={worn} onFinish={onFinish} onExit={() => setTrip(null)} />
       ) : (
-        <TripMap pet={pet} onPick={setTrip} onExit={onExit} />
+        <TripMap pet={pet} dailyXp={dailyXp} onPick={setTrip} onExit={onExit} />
       )}
     </div>
   )

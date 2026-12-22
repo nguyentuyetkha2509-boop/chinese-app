@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { FOODS, GAMES, STAGES } from '../data/pet'
 import { loadJSON, saveJSON } from './storage'
-import { DAILY_GOAL_XP } from './gamification'
+import { DAILY_MILESTONES, TRIP_MILESTONE } from './gamification'
 import { todayKey } from './date'
 
 export const PET_KEY = 'pandaPet'
@@ -34,13 +34,13 @@ export function adoptPet(name, xp, now = Date.now()) {
     at: now,
     owned: ['forest'],
     worn: { room: 'forest' },
-    giftDate: null,
+    giftCount: null,
     petted: { date: null, count: 0 },
     played: { date: null, byGame: {} },
     best: {},
     tasted: [],
     trips: {},
-    tripDate: null
+    tripCount: null
   }
 }
 
@@ -143,19 +143,29 @@ export function rewardGame(raw, gameKey, score, now = Date.now()) {
   }
 }
 
-// Moi ngay mo mot chuyen MOI theo thu tu. Chuyen da di thi luc nao cung di lai duoc.
-export function tripState(pet, index, adventures, day = todayKey()) {
+const xpOn = (dailyXp, day) => (dailyXp?.date === day ? dailyXp.amount : 0)
+
+// Ban truoc chi luu ngay (tripDate, giftDate) vi moi ngay co mot lan; doc lai nhu da dung mot lan.
+const countOn = (counter, oldDate, day) => (counter?.date === day ? counter.count : oldDate === day ? 1 : 0)
+
+// Moi ngay mo mot chuyen MOI theo thu tu, dat TRIP_MILESTONE thi them mot chuyen nua.
+// Chuyen da di thi luc nao cung di lai duoc. 'earn': con chuyen thu hai neu hoc them.
+export function tripState(pet, index, adventures, dailyXp, day = todayKey()) {
   const trips = pet.trips ?? {}
   if (trips[adventures[index].key] !== undefined) return 'done'
   const next = adventures.findIndex((a) => trips[a.key] === undefined)
   if (index !== next) return 'locked'
-  return pet.tripDate === day ? 'tomorrow' : 'open'
+  const used = countOn(pet.tripCount, pet.tripDate, day)
+  const bonus = xpOn(dailyXp, day) >= TRIP_MILESTONE
+  if (used < (bonus ? 2 : 1)) return 'open'
+  return bonus ? 'tomorrow' : 'earn'
 }
 
 export function finishTrip(raw, key, stars, now = Date.now()) {
   const pet = settle(raw, now)
   const trips = pet.trips ?? {}
   const first = trips[key] === undefined
+  const day = todayKey(new Date(now))
   const leaves = first ? 5 + stars : 0
   return {
     leaves,
@@ -166,21 +176,24 @@ export function finishTrip(raw, key, stars, now = Date.now()) {
       love: pet.love + (first ? 6 : 0),
       needs: { ...pet.needs, joy: clamp(pet.needs.joy + 30) },
       trips: { ...trips, [key]: Math.max(trips[key] ?? 0, stars) },
-      tripDate: first ? todayKey(new Date(now)) : pet.tripDate
+      tripCount: first ? { date: day, count: countOn(pet.tripCount, pet.tripDate, day) + 1 } : pet.tripCount ?? null
     }
   }
 }
 
-// Hop qua moi ngay mot lan, chi mo duoc khi da dat muc tieu hoc cua ngay.
-export function giftState(pet, dailyXp, day = todayKey()) {
-  if (pet.giftDate === day) return 'opened'
-  return dailyXp?.date === day && dailyXp.amount >= DAILY_GOAL_XP ? 'ready' : 'locked'
+// So hop qua dang cho mo: moi moc XP trong ngay mot hop.
+export function giftsReady(pet, dailyXp, day = todayKey()) {
+  const reached = DAILY_MILESTONES.filter((m) => xpOn(dailyXp, day) >= m).length
+  return Math.max(0, reached - countOn(pet.giftCount, pet.giftDate, day))
 }
 
+// Hop cua moc cao thi nhieu la hon.
 export function openGift(raw, now = Date.now(), random = Math.random) {
-  const leaves = 15 + Math.floor(random() * 16)
   const pet = settle(raw, now)
-  return { leaves, pet: { ...pet, bonus: pet.bonus + leaves, giftDate: todayKey(new Date(now)) } }
+  const day = todayKey(new Date(now))
+  const opened = countOn(pet.giftCount, pet.giftDate, day)
+  const leaves = 15 + opened * 5 + Math.floor(random() * 16)
+  return { leaves, pet: { ...pet, bonus: pet.bonus + leaves, giftCount: { date: day, count: opened + 1 } } }
 }
 
 // Cham mon chua co: mua va mac luon. Cham mon da co: mac hoac cat di (khung canh thi luon co mot).

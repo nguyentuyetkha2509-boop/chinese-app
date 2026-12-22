@@ -28,7 +28,8 @@ import PandaHero from '../components/PandaHero'
 import achievementPanda from '../assets/panda/achievement_panda.png'
 import headerPanda from '../assets/icons-gemini/header_panda.webp'
 import goalPanda from '../assets/panda/goal_panda.png'
-import { getLevelInfo, DAILY_GOAL_XP } from '../lib/gamification'
+import DailyMilestones from '../components/DailyMilestones'
+import { getLevelInfo, DAILY_GOAL_XP, DAILY_MILESTONES } from '../lib/gamification'
 import { getNextVocabCombo, getComboByUnitKey } from '../lib/curriculum'
 import { BADGES, getEarnedBadgeIds } from '../lib/badges'
 import { buildSessionSteps, getCurrentStep } from '../lib/sessionPlan'
@@ -240,7 +241,7 @@ export default function HomePage() {
 
   const { level, xpInLevel, xpForNext } = getLevelInfo(xp)
   const todayXp = dailyXp.date === todayKey() ? dailyXp.amount : 0
-  const dailyGoalPercent = Math.min(100, Math.round((todayXp / DAILY_GOAL_XP) * 100))
+  const nextMilestone = DAILY_MILESTONES.find((m) => todayXp < m)
   const dailyGoalDone = todayXp >= DAILY_GOAL_XP
 
   const earnedBadgeIds = getEarnedBadgeIds({
@@ -322,8 +323,8 @@ export default function HomePage() {
       </section>
 
       <div className="mb-4 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-candy-500 text-sm font-bold text-white">
-          Lv{level}
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-candy-500 text-lg font-bold text-white">
+          {level}
         </span>
         <div className="flex-1">
           <div className="flex items-center justify-between text-xs text-gray-500">
@@ -354,14 +355,12 @@ export default function HomePage() {
               </>
             )}
           </p>
-          <span className="text-xs text-gray-500">{todayXp}/{DAILY_GOAL_XP} XP</span>
+          <span className="shrink-0 whitespace-nowrap pl-2 text-xs text-gray-500">{todayXp} XP</span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100">
-          <div
-            className={`h-full rounded-full ${dailyGoalDone ? 'bg-teal-500' : 'bg-gradient-to-r from-sun-400 to-candy-500'}`}
-            style={{ width: `${dailyGoalPercent}%` }}
-          />
-        </div>
+        <DailyMilestones xp={todayXp} />
+        <p className="mt-2 text-center text-xs text-gray-600">
+          {nextMilestone ? `Còn ${nextMilestone - todayXp} XP nữa là có quà cho gấu` : 'Tuyệt vời, bạn đã đạt hết mốc quà hôm nay!'}
+        </p>
       </div>
 
       <section className="mb-5 grid grid-cols-2 gap-3">
