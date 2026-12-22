@@ -1,0 +1,27 @@
+// Hinh ve cua tung mon nam o src/components/petArt, tra theo key.
+export const BODY_WARDROBE = [
+  { key: 'tshirt', slot: 'body', hanzi: 'T恤', pinyin: 'T xù', meaning: 'áo thun', cost: 30 },
+  { key: 'sweater', slot: 'body', hanzi: '毛衣', pinyin: 'máoyī', meaning: 'áo len', cost: 45 },
+  { key: 'overalls', slot: 'body', hanzi: '背带裤', pinyin: 'bēidàikù', meaning: 'quần yếm', cost: 55 },
+  { key: 'raincoat', slot: 'body', hanzi: '雨衣', pinyin: 'yǔyī', meaning: 'áo mưa', cost: 60 },
+  { key: 'jersey', slot: 'body', hanzi: '足球服', pinyin: 'zúqiúfú', meaning: 'áo bóng đá', cost: 75 },
+  { key: 'suit', slot: 'body', hanzi: '西装', pinyin: 'xīzhuāng', meaning: 'bộ vest', cost: 90 },
+  { key: 'tangjacket', slot: 'body', hanzi: '唐装', pinyin: 'tángzhuāng', meaning: 'áo Đường trang', cost: 130 },
+  { key: 'aodai', slot: 'body', hanzi: '奥黛', pinyin: 'àodài', meaning: 'áo dài Việt Nam', cost: 160 },
+  { key: 'dragonrobe', slot: 'body', hanzi: '龙袍', pinyin: 'lóngpáo', meaning: 'áo long bào', cost: 320 },
+  { key: 'lollipop', slot: 'hand', hanzi: '棒棒糖', pinyin: 'bàngbàngtáng', meaning: 'kẹo mút', cost: 25 },
+  { key: 'fan', slot: 'hand', hanzi: '扇子', pinyin: 'shànzi', meaning: 'quạt xếp', cost: 35 },
+  { key: 'tanghulu', slot: 'hand', hanzi: '冰糖葫芦', pinyin: 'bīngtáng húlu', meaning: 'kẹo hồ lô', cost: 40 },
+  { key: 'bouquet', slot: 'hand', hanzi: '花', pinyin: 'huā', meaning: 'bó hoa', cost: 50 },
+  { key: 'umbrella', slot: 'hand', hanzi: '雨伞', pinyin: 'yǔsǎn', meaning: 'ô che mưa', cost: 60 },
+  { key: 'microphone', slot: 'hand', hanzi: '麦克风', pinyin: 'màikèfēng', meaning: 'micro', cost: 75 },
+  { key: 'lantern', slot: 'hand', hanzi: '灯笼', pinyin: 'dēnglong', meaning: 'đèn lồng', cost: 90 },
+  { key: 'housekey', slot: 'hand', hanzi: '房子钥匙', pinyin: 'fángzi yàoshi', meaning: 'chìa khóa nhà', cost: 150 },
+  { key: 'goldstaff', slot: 'hand', hanzi: '金箍棒', pinyin: 'jīngūbàng', meaning: 'gậy Như Ý', cost: 300 },
+  { key: 'duckling', slot: 'pal', hanzi: '小鸭子', pinyin: 'xiǎo yāzi', meaning: 'vịt con', cost: 60 },
+  { key: 'bunny', slot: 'pal', hanzi: '小兔子', pinyin: 'xiǎo tùzi', meaning: 'thỏ con', cost: 75 },
+  { key: 'kitten', slot: 'pal', hanzi: '小猫', pinyin: 'xiǎo māo', meaning: 'mèo con', cost: 90 },
+  { key: 'penguin', slot: 'pal', hanzi: '小企鹅', pinyin: "xiǎo qǐ'é", meaning: 'chim cánh cụt con', cost: 130 },
+  { key: 'robot', slot: 'pal', hanzi: '小机器人', pinyin: 'xiǎo jīqìrén', meaning: 'rô-bốt nhỏ', cost: 180 },
+  { key: 'babydragon', slot: 'pal', hanzi: '小龙', pinyin: 'xiǎo lóng', meaning: 'rồng con', cost: 380 }
+]

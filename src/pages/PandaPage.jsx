@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import PandaPet from '../components/PandaPet'
+import PetCloset from '../components/PetCloset'
 import PetScene from '../components/PetScene'
 import PandaAdventure from '../components/PandaAdventure'
 import PandaBath from '../components/PandaBath'
@@ -11,12 +12,12 @@ import PandaDanceGame from '../components/PandaDanceGame'
 import PandaHideGame from '../components/PandaHideGame'
 import { ALL_WORDS, getLevel } from '../data/levels'
 import { ADVENTURES } from '../data/adventures'
-import { FOODS, GAMES, ITEMS, LINES, STAGES } from '../data/pet'
+import { FOODS, GAMES, LINES, STAGES } from '../data/pet'
 import { useProgress } from '../store/ProgressContext'
 import { todayKey } from '../lib/date'
 import { DAILY_MILESTONES } from '../lib/gamification'
 import { shuffle } from '../lib/quiz'
-import { playCelebrate, playPop, playWrong } from '../lib/sfx'
+import { playCelebrate, playPop } from '../lib/sfx'
 import { speakChinese } from '../lib/tts'
 import {
   adoptPet,
@@ -48,10 +49,6 @@ const TRICKS = ['pet-jump', 'pet-wiggle', 'pet-spin']
 const NAMES = ['Trúc Trúc', 'Bánh Bao', 'Mập Mập', 'Đậu Đậu']
 const ADVENTURE_CARD = { hanzi: '去冒险', pinyin: 'qù màoxiǎn', meaning: 'Phiêu lưu' }
 const GAME_COMPONENTS = { catch: PandaCatchGame, hide: PandaHideGame, dance: PandaDanceGame }
-const ITEM_EMOJI = {
-  bow: '🎀', strawhat: '👒', helmet: '⛑️', crown: '👑', glasses: '👓', sunglasses: '🕶️',
-  scarf: '🧣', tie: '👔', forest: '🎍', beach: '🏖️', snow: '❄️', shanghai: '🌃'
-}
 const MIN_GAME_WORDS = 20
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
@@ -66,14 +63,14 @@ function gameWords(srsState) {
   return [...learned, ...extra.slice(0, MIN_GAME_WORDS - learned.length)]
 }
 
-function TrayCard({ entry, emoji, note, on = false, dim = false, onClick }) {
+function TrayCard({ entry, emoji, note, on = false, onClick }) {
   return (
     <button
       onClick={onClick}
       aria-pressed={on}
       className={`w-28 shrink-0 rounded-2xl border-2 bg-white p-2 text-center shadow-sm transition active:scale-95 ${
         on ? 'border-brand-500' : 'border-transparent'
-      } ${dim ? 'opacity-60' : ''}`}
+      }`}
     >
       <span className="block text-2xl">{emoji}</span>
       <span className="block text-lg leading-tight text-gray-800">{entry.hanzi}</span>
@@ -138,6 +135,7 @@ export default function PandaPage() {
   const [adventure, setAdventure] = useState(false)
   const [game, setGame] = useState(null) // { key, id, words } khi dang choi
   const [notice, setNotice] = useState(null)
+  const [fitting, setFitting] = useState(null) // mon dang mac thu, chua mua
   const [grown, setGrown] = useState(null)
   const actTimer = useRef(null)
   const heartId = useRef(0)
@@ -199,6 +197,11 @@ export default function PandaPage() {
     save(next)
   }
 
+  function openTab(next) {
+    setTab(next)
+    setFitting(null)
+  }
+
   function handlePet() {
     commit(cuddle(pet))
     perform({ mood: 'love', trick: pick(TRICKS) }, 1100)
@@ -236,26 +239,37 @@ export default function PandaPage() {
     say(LINES.gift[0])
   }
 
-  function handleItem(item) {
+  // Do chua co thi mac thu truoc, mua la mot nut rieng: cham nham mon dat khong mat la.
+  function handlePick(item) {
     setNotice(null)
-    const { pet: next, result } = applyItem(pet, item, xp)
-    if (result === 'poor') {
-      playWrong()
-      setNotice(`Còn thiếu ${item.cost - leaves} lá trúc để mua ${item.meaning}.`)
-      return
-    }
-    commit(next)
-    if (result === 'off') {
-      playPop()
-      return
-    }
-    perform({ mood: 'love', trick: 'pet-spin' }, 1200)
-    if (result === 'bought') {
-      burst('✨', 7)
-      playCelebrate()
-    } else playPop()
-    setLine(LINES.wear[0])
     speakChinese(item.hanzi)
+    if (pet.owned.includes(item.key)) {
+      setFitting(null)
+      const { pet: next, result } = applyItem(pet, item, xp)
+      commit(next)
+      playPop()
+      if (result === 'on') {
+        perform({ mood: 'love', trick: 'pet-spin' }, 1200)
+        setLine(LINES.wear[0])
+      }
+      return
+    }
+    setFitting(item)
+    playPop()
+    perform({ mood: 'love', trick: 'pet-jump' }, 1100)
+    setLine({ hanzi: item.hanzi, pinyin: item.pinyin, meaning: item.meaning })
+  }
+
+  function handleBuy() {
+    const { pet: next, result } = applyItem(pet, fitting, xp)
+    if (result !== 'bought') return
+    commit(next)
+    setFitting(null)
+    perform({ mood: 'love', trick: 'pet-spin' }, 1200)
+    burst('✨', 7)
+    playCelebrate()
+    setLine(LINES.wear[0])
+    speakChinese(LINES.wear[0].hanzi)
   }
 
   function startGame(key) {
@@ -289,6 +303,7 @@ export default function PandaPage() {
   const cravingLine = { hanzi: `我想吃${craving.hanzi}！`, pinyin: `Wǒ xiǎng chī ${craving.pinyin}!`, meaning: null }
   const openTrip = ADVENTURES.find((_, i) => tripState(pet, i, ADVENTURES, dailyXp) === 'open')
   const souvenirs = ADVENTURES.filter((a) => pet.trips?.[a.key] !== undefined).map((a) => a.souvenir)
+  const dressed = fitting ? { ...pet.worn, [fitting.slot]: fitting.key } : pet.worn
   const Game = game && GAME_COMPONENTS[game.key]
   const shown = line || (need ? LINES[NEED_LINE[need]][0] : night ? LINES.sleepy[0] : cravingLine)
 
@@ -306,12 +321,14 @@ export default function PandaPage() {
       </div>
 
       <div className="relative h-64 overflow-hidden rounded-3xl shadow-lg">
-        <PetScene room={pet.worn.room} />
+        <PetScene room={dressed.room} />
         {night && <div className="absolute inset-0 bg-brand-800/25" />}
 
         <button
           onClick={() => say(shown)}
-          className="absolute left-1/2 top-2 z-10 max-w-[70%] -translate-x-1/2 rounded-2xl bg-white/95 px-4 py-1.5 text-center shadow-md"
+          className={`absolute top-2 z-10 rounded-2xl bg-white/95 py-1.5 text-center shadow-md ${
+            fitting ? 'left-2 max-w-[34%] px-2' : 'left-1/2 max-w-[70%] -translate-x-1/2 px-4'
+          }`}
         >
           <span className="block whitespace-nowrap text-lg leading-tight text-gray-800">{shown.hanzi}</span>
           <span className="block text-xs text-brand-600">{shown.pinyin}</span>
@@ -323,7 +340,7 @@ export default function PandaPage() {
             <PandaPet
               mood={act?.mood || idleMood}
               stage={stage}
-              worn={pet.worn}
+              worn={dressed}
               dirty={pet.needs.clean < 45}
               className="mx-auto h-full"
             />
@@ -361,13 +378,29 @@ export default function PandaPage() {
         </p>
       )}
 
+      {fitting && (
+        <div className="animate-pop-in mt-3 flex items-center gap-2 rounded-2xl bg-sun-100 p-2 pl-4">
+          <p className="min-w-0 flex-1 text-sm text-sun-700">
+            {leaves >= fitting.cost ? 'Đang mặc thử' : `Mặc thử, còn thiếu ${fitting.cost - leaves} lá`}
+          </p>
+          <button onClick={() => setFitting(null)} className="shrink-0 rounded-full bg-white px-3 py-2 text-sm text-gray-700">
+            Thôi
+          </button>
+          {leaves >= fitting.cost && (
+            <button onClick={handleBuy} className="shrink-0 rounded-full bg-brand-700 px-4 py-2 text-sm text-white">
+              Mua 🎋 {fitting.cost}
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Khay nam ngay duoi gau va truot ngang, de thay do xong thay gau phan ung
           ngay ma khong phai cuon len. */}
       <div className="mt-3 grid grid-cols-4 gap-2">
         {[
           { key: 'food', icon: '🍚', label: 'Cho ăn', on: false, run: () => setMeal(true) },
-          { key: 'play', icon: '🎮', label: 'Chơi', on: tab === 'play', run: () => setTab('play') },
-          { key: 'closet', icon: '👕', label: 'Tủ đồ', on: tab === 'closet', run: () => setTab('closet') },
+          { key: 'play', icon: '🎮', label: 'Chơi', on: tab === 'play', run: () => openTab('play') },
+          { key: 'closet', icon: '👕', label: 'Tủ đồ', on: tab === 'closet', run: () => openTab('closet') },
           { key: 'bath', icon: '🛁', label: 'Tắm', on: false, run: () => setBath(true) }
         ].map((b) => (
           <button
@@ -384,8 +417,9 @@ export default function PandaPage() {
         ))}
       </div>
 
-      <div key={tab} className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2">
-        {tab === 'play' && (
+      {tab === 'closet' && <PetCloset pet={pet} stage={stage} leaves={leaves} fitting={fitting} onPick={handlePick} />}
+      {tab === 'play' && (
+        <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2">
           <TrayCard
             entry={ADVENTURE_CARD}
             emoji={openTrip?.emoji ?? '🗺️'}
@@ -393,9 +427,7 @@ export default function PandaPage() {
             note={openTrip ? 'Có nơi mới!' : 'Đi lại nơi cũ'}
             onClick={() => setAdventure(true)}
           />
-        )}
-        {tab === 'play' &&
-          GAMES.map((g) => (
+          {GAMES.map((g) => (
             <TrayCard
               key={g.key}
               entry={g}
@@ -404,23 +436,8 @@ export default function PandaPage() {
               onClick={() => startGame(g.key)}
             />
           ))}
-        {tab === 'closet' &&
-          ITEMS.map((it) => {
-            const owned = pet.owned.includes(it.key)
-            const on = pet.worn[it.slot] === it.key
-            return (
-              <TrayCard
-                key={it.key}
-                entry={it}
-                emoji={ITEM_EMOJI[it.key]}
-                on={on}
-                dim={!owned && leaves < it.cost}
-                note={on ? 'Đang dùng' : owned ? 'Đã có' : `🎋 ${it.cost}`}
-                onClick={() => handleItem(it)}
-              />
-            )
-          })}
-      </div>
+        </div>
+      )}
 
       <div className="mt-2 grid grid-cols-3 gap-2">
         {NEEDS.map((n) => (

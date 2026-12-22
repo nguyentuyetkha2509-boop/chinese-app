@@ -1,3 +1,8 @@
+import { BODY_WARDROBE } from './wardrobeBody'
+import { HEAD_WARDROBE } from './wardrobeHead'
+import { ROOM_WARDROBE } from './wardrobeRooms'
+import { WEAR_WARDROBE } from './wardrobeWear'
+
 // Noi dung tro choi Nuoi gau truc: mon an, do dung, cau noi. Ten nao cung co chu Han va
 // phien am vi muc dich la hoc tu qua viec cham gau.
 
@@ -16,21 +21,18 @@ export const FOODS = [
   { key: 'huoguo', emoji: '🍲', hanzi: '火锅', pinyin: 'huǒguō', meaning: 'lẩu', cost: 12, fill: 50, love: 11 }
 ]
 
-// slot: moi vi tri chi deo mot mon. 'room' la khung canh phia sau.
-export const ITEMS = [
-  { key: 'bow', slot: 'head', hanzi: '蝴蝶结', pinyin: 'húdiéjié', meaning: 'nơ bướm', cost: 25 },
-  { key: 'strawhat', slot: 'head', hanzi: '草帽', pinyin: 'cǎomào', meaning: 'mũ rơm', cost: 40 },
-  { key: 'helmet', slot: 'head', hanzi: '安全帽', pinyin: 'ānquánmào', meaning: 'mũ bảo hộ', cost: 60 },
-  { key: 'crown', slot: 'head', hanzi: '皇冠', pinyin: 'huángguān', meaning: 'vương miện', cost: 150 },
-  { key: 'glasses', slot: 'face', hanzi: '眼镜', pinyin: 'yǎnjìng', meaning: 'kính mắt', cost: 30 },
-  { key: 'sunglasses', slot: 'face', hanzi: '墨镜', pinyin: 'mòjìng', meaning: 'kính râm', cost: 50 },
-  { key: 'scarf', slot: 'neck', hanzi: '围巾', pinyin: 'wéijīn', meaning: 'khăn quàng', cost: 35 },
-  { key: 'tie', slot: 'neck', hanzi: '领带', pinyin: 'lǐngdài', meaning: 'cà vạt', cost: 45 },
-  { key: 'forest', slot: 'room', hanzi: '竹林', pinyin: 'zhúlín', meaning: 'rừng trúc', cost: 0 },
-  { key: 'beach', slot: 'room', hanzi: '海边', pinyin: 'hǎibiān', meaning: 'bờ biển', cost: 60 },
-  { key: 'snow', slot: 'room', hanzi: '雪地', pinyin: 'xuědì', meaning: 'bãi tuyết', cost: 80 },
-  { key: 'shanghai', slot: 'room', hanzi: '上海', pinyin: 'Shànghǎi', meaning: 'Thượng Hải về đêm', cost: 120 }
+// slot: moi vi tri chi deo mot mon. 'room' la khung canh phia sau, 'pal' la ban nho dung canh.
+export const SLOTS = [
+  { key: 'head', label: 'Mũ', hanzi: '帽子' },
+  { key: 'face', label: 'Kính', hanzi: '眼镜' },
+  { key: 'neck', label: 'Cổ', hanzi: '脖子' },
+  { key: 'body', label: 'Áo', hanzi: '衣服' },
+  { key: 'back', label: 'Lưng', hanzi: '后背' },
+  { key: 'hand', label: 'Cầm tay', hanzi: '手里' },
+  { key: 'pal', label: 'Bạn nhỏ', hanzi: '朋友' },
+  { key: 'room', label: 'Khung cảnh', hanzi: '地方' }
 ]
+export const ITEMS = [...HEAD_WARDROBE, ...WEAR_WARDROBE, ...BODY_WARDROBE, ...ROOM_WARDROBE]
 
 export const STAGES = [
   { min: 0, name: 'Gấu sơ sinh' },

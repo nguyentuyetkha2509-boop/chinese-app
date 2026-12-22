@@ -1,0 +1,27 @@
+// Hinh ve cua tung mon nam o src/components/petArt, tra theo key.
+export const WEAR_WARDROBE = [
+  { key: 'glasses', slot: 'face', hanzi: '眼镜', pinyin: 'yǎnjìng', meaning: 'kính mắt', cost: 30 },
+  { key: 'sunglasses', slot: 'face', hanzi: '墨镜', pinyin: 'mòjìng', meaning: 'kính râm', cost: 50 },
+  { key: 'scarf', slot: 'neck', hanzi: '围巾', pinyin: 'wéijīn', meaning: 'khăn quàng', cost: 35 },
+  { key: 'tie', slot: 'neck', hanzi: '领带', pinyin: 'lǐngdài', meaning: 'cà vạt', cost: 45 },
+  { key: 'whiskers', slot: 'face', hanzi: '猫胡子', pinyin: 'māo húzi', meaning: 'râu mèo', cost: 25 },
+  { key: 'heartglasses', slot: 'face', hanzi: '爱心眼镜', pinyin: 'àixīn yǎnjìng', meaning: 'kính trái tim', cost: 45 },
+  { key: 'starglasses', slot: 'face', hanzi: '星星眼镜', pinyin: 'xīngxing yǎnjìng', meaning: 'kính ngôi sao', cost: 60 },
+  { key: 'monocle', slot: 'face', hanzi: '单片眼镜', pinyin: 'dānpiàn yǎnjìng', meaning: 'kính một mắt', cost: 80 },
+  { key: 'goggles', slot: 'face', hanzi: '潜水镜', pinyin: 'qiánshuǐjìng', meaning: 'kính lặn', cost: 130 },
+  { key: 'operamask', slot: 'face', hanzi: '京剧脸谱', pinyin: 'Jīngjù liǎnpǔ', meaning: 'mặt nạ kinh kịch', cost: 300 },
+  { key: 'bell', slot: 'neck', hanzi: '铃铛', pinyin: 'língdang', meaning: 'vòng cổ chuông', cost: 30 },
+  { key: 'bowtie', slot: 'neck', hanzi: '领结', pinyin: 'lǐngjié', meaning: 'nơ đeo cổ', cost: 40 },
+  { key: 'lei', slot: 'neck', hanzi: '花环项链', pinyin: 'huāhuán xiàngliàn', meaning: 'vòng hoa đeo cổ', cost: 60 },
+  { key: 'pearls', slot: 'neck', hanzi: '珍珠项链', pinyin: 'zhēnzhū xiàngliàn', meaning: 'vòng ngọc trai', cost: 90 },
+  { key: 'medal', slot: 'neck', hanzi: '金牌', pinyin: 'jīnpái', meaning: 'huy chương vàng', cost: 150 },
+  { key: 'longevitylock', slot: 'neck', hanzi: '长命锁', pinyin: 'chángmìngsuǒ', meaning: 'khóa trường mệnh', cost: 280 },
+  { key: 'schoolbag', slot: 'back', hanzi: '小书包', pinyin: 'xiǎo shūbāo', meaning: 'cặp sách nhỏ', cost: 40 },
+  { key: 'basket', slot: 'back', hanzi: '竹篓', pinyin: 'zhúlǒu', meaning: 'gùi tre', cost: 55 },
+  { key: 'balloons', slot: 'back', hanzi: '气球', pinyin: 'qìqiú', meaning: 'chùm bóng bay', cost: 70 },
+  { key: 'cape', slot: 'back', hanzi: '披风', pinyin: 'pīfēng', meaning: 'áo choàng', cost: 85 },
+  { key: 'butterflywings', slot: 'back', hanzi: '蝴蝶翅膀', pinyin: 'húdié chìbǎng', meaning: 'cánh bướm', cost: 120 },
+  { key: 'angelwings', slot: 'back', hanzi: '天使翅膀', pinyin: 'tiānshǐ chìbǎng', meaning: 'cánh thiên thần', cost: 160 },
+  { key: 'dragonwings', slot: 'back', hanzi: '龙翅膀', pinyin: 'lóng chìbǎng', meaning: 'cánh rồng', cost: 200 },
+  { key: 'peacocktail', slot: 'back', hanzi: '孔雀尾巴', pinyin: 'kǒngquè wěiba', meaning: 'đuôi công', cost: 380 }
+]

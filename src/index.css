@@ -78,6 +78,9 @@ a img,
 @keyframes pet-arm { 50% { transform: rotate(8deg); } }
 .pet-arm-l { transform-origin: 80% 0; animation: pet-arm 2.8s ease-in-out infinite; }
 .pet-arm-r { transform-origin: 20% 0; animation: pet-arm 2.8s ease-in-out infinite reverse; }
+/* Dang cam do: mon do lam khung bao to ra nen phai chot truc xoay o vai, va vay nhe hon keo do dai bi cat o mep hinh */
+@keyframes pet-arm-hold { 50% { transform: rotate(4deg); } }
+.pet-arm-r.pet-arm-hold { transform-box: view-box; transform-origin: 134px 150px; animation-name: pet-arm-hold; }
 @keyframes pet-cape { 50% { transform: skewX(4deg); } }
 .pet-cape { transform-origin: 50% 0; animation: pet-cape 2.2s ease-in-out infinite; }
 
