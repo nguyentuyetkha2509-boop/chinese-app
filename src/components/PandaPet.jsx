@@ -1,3 +1,5 @@
+import { BODY_SCALE, headShift } from '../lib/petShape'
+
 const INK = '#33284a'
 const LINE = { fill: 'none', stroke: INK, strokeWidth: 4, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
@@ -97,7 +99,7 @@ const NECK_ITEMS = {
 // Gau truc ve bang SVG de doi net mat, mac do va lon len duoc (anh tinh khong lam duoc).
 // mood: happy | love | eat | sad | sleep. stage 0-4: be thi dau to than nho.
 export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty = false, className = '' }) {
-  const body = [0.72, 0.82, 0.92, 1, 1][stage]
+  const body = BODY_SCALE[stage]
   return (
     <svg viewBox="0 -8 200 232" className={className} role="img" aria-label="Gấu trúc">
       <ellipse cx="100" cy="214" rx={62 * body} ry="7" fill={INK} opacity="0.15" />
@@ -118,7 +120,7 @@ export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty =
             </g>
           ))}
         </g>
-        <g transform={`translate(0 ${Math.round((1 - body) * 76)})`}>
+        <g transform={`translate(0 ${headShift(stage)})`}>
           <g transform="translate(0 0)">{NECK_ITEMS[worn.neck]}</g>
           <g className="pet-ears">
             {[50, 150].map((x) => (

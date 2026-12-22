@@ -66,3 +66,21 @@ export const LINES = {
   hello: [{ hanzi: '你好，我来了！', pinyin: 'Nǐ hǎo, wǒ lái le!', meaning: 'Xin chào, mình đến rồi đây!' }],
   grow: [{ hanzi: '我长大了！', pinyin: 'Wǒ zhǎngdà le!', meaning: 'Mình lớn rồi!' }]
 }
+
+// Cho gau nho ky khi tam. Nguoi choi phai hieu ten bo phan moi ky dung cho.
+export const BATH_PARTS = [
+  { key: 'head', hanzi: '洗洗头！', pinyin: 'Xǐxi tóu!', meaning: 'Gội đầu nào!' },
+  { key: 'face', hanzi: '洗洗脸！', pinyin: 'Xǐxi liǎn!', meaning: 'Rửa mặt nào!' },
+  { key: 'ear', hanzi: '洗洗耳朵！', pinyin: 'Xǐxi ěrduo!', meaning: 'Rửa tai nào!' },
+  { key: 'hand', hanzi: '洗洗手！', pinyin: 'Xǐxi shǒu!', meaning: 'Rửa tay nào!' },
+  { key: 'belly', hanzi: '洗洗肚子！', pinyin: 'Xǐxi dùzi!', meaning: 'Rửa bụng nào!' }
+]
+
+export const BATH_LINES = {
+  tickle: { hanzi: '哈哈，不是这里！', pinyin: 'Hāhā, bú shì zhèlǐ!', meaning: 'Haha, không phải chỗ này!' },
+  praise: { hanzi: '真舒服！', pinyin: 'Zhēn shūfu!', meaning: 'Dễ chịu thật!' },
+  rinse: { hanzi: '冲冲水！', pinyin: 'Chōngchong shuǐ!', meaning: 'Xả nước nào!' },
+  shake: { hanzi: '摇一摇！', pinyin: 'Yáo yi yáo!', meaning: 'Lắc lắc nào!' },
+  clean: { hanzi: '我香香的！', pinyin: 'Wǒ xiāngxiāng de!', meaning: 'Mình thơm phức rồi!' },
+  duck: { hanzi: '小鸭子！', pinyin: 'Xiǎo yāzi!', meaning: 'Vịt con!' }
+}

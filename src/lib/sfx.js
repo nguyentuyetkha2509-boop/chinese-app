@@ -142,3 +142,35 @@ export function playMunch() {
     for (let i = 0; i < 4; i++) tone(audioCtx, i % 2 ? 260 : 330, now + i * 0.17, 0.07, { type: 'triangle' })
   })
 }
+
+// Tieng nuoc va tieng ky co: tieng on trang loc qua mot dai tan, not nhac khong gia duoc.
+function noise(duration, freq, level) {
+  playScheduled((audioCtx, now) => {
+    const buffer = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * duration), audioCtx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    const src = audioCtx.createBufferSource()
+    const filter = audioCtx.createBiquadFilter()
+    const g = audioCtx.createGain()
+    src.buffer = buffer
+    filter.type = 'bandpass'
+    filter.frequency.value = freq
+    g.gain.setValueAtTime(0, now)
+    g.gain.linearRampToValueAtTime(level, now + duration * 0.2)
+    g.gain.linearRampToValueAtTime(0, now + duration)
+    src.connect(filter)
+    filter.connect(g)
+    g.connect(getBus(audioCtx))
+    src.start(now)
+  })
+}
+
+export const playScrub = () => noise(0.12, 2600, 0.25)
+export const playWater = () => noise(0.35, 1200, 0.3)
+
+export function playQuack() {
+  playScheduled((audioCtx, now) => {
+    tone(audioCtx, 420, now, 0.1, { type: 'sawtooth' })
+    tone(audioCtx, 350, now + 0.13, 0.16, { type: 'sawtooth' })
+  })
+}

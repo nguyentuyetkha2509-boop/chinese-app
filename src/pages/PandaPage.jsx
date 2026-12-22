@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import PandaPet from '../components/PandaPet'
 import PetScene from '../components/PetScene'
+import PandaBath from '../components/PandaBath'
 import PandaCatchGame from '../components/PandaCatchGame'
 import { ALL_WORDS, getLevel } from '../data/levels'
 import { FOODS, ITEMS, LINES, STAGES } from '../data/pet'
@@ -42,9 +43,6 @@ const ITEM_EMOJI = {
   bow: '🎀', strawhat: '👒', helmet: '⛑️', crown: '👑', glasses: '👓', sunglasses: '🕶️',
   scarf: '🧣', tie: '👔', forest: '🎍', beach: '🏖️', snow: '❄️', shanghai: '🌃'
 }
-const BUBBLES = [
-  [22, 30], [50, 18], [74, 32], [30, 54], [66, 56], [18, 74], [48, 72], [78, 76]
-]
 const MIN_GAME_WORDS = 20
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
@@ -126,7 +124,7 @@ export default function PandaPage() {
   const [line, setLine] = useState(null)
   const [act, setAct] = useState(null) // { mood, trick, emoji }
   const [hearts, setHearts] = useState([])
-  const [bath, setBath] = useState(null) // cac bong bong con lai, null = khong tam
+  const [bath, setBath] = useState(false)
   const [game, setGame] = useState(null) // danh sach tu khi dang choi
   const [notice, setNotice] = useState(null)
   const [grown, setGrown] = useState(null)
@@ -190,7 +188,6 @@ export default function PandaPage() {
   }
 
   function handlePet() {
-    if (bath) return
     commit(cuddle(pet))
     perform({ mood: 'love', trick: pick(TRICKS) }, 1100)
     burst('💗', 3)
@@ -220,25 +217,12 @@ export default function PandaPage() {
     speakChinese(food.hanzi)
   }
 
-  function startBath() {
-    if (bath) return
-    setNotice(null)
-    setBath(BUBBLES.map((_, i) => i))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  function popBubble(i) {
-    playPop()
-    const rest = bath.filter((b) => b !== i)
-    if (rest.length > 0) {
-      setBath(rest)
-      return
-    }
-    setBath(null)
+  function endBath() {
+    setBath(false)
     commit(bathe(pet))
     perform({ mood: 'love', trick: 'pet-spin' }, 1500)
-    burst('✨', 7)
-    say(LINES.bath[0])
+    burst('✨', 9)
+    setLine(LINES.bath[0])
   }
 
   function handleGift() {
@@ -345,23 +329,7 @@ export default function PandaPage() {
           </span>
         ))}
 
-        {bath &&
-          bath.map((i) => (
-            <button
-              key={i}
-              onClick={() => popBubble(i)}
-              aria-label="Bong bóng"
-              className="absolute z-20 h-16 w-16 -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${BUBBLES[i][0]}%`, top: `${BUBBLES[i][1]}%` }}
-            >
-              <span
-                className="pet-bubble block h-full w-full rounded-full border-2 border-white bg-sky-200/70 shadow-md"
-                style={{ animationDelay: `${i * -0.3}s` }}
-              />
-            </button>
-          ))}
-
-        {gift === 'ready' && !bath && (
+        {gift === 'ready' && (
           <button onClick={handleGift} aria-label="Mở hộp quà hôm nay" className="absolute bottom-3 right-3 z-10 h-16 w-16 text-5xl">
             <span className="pet-gift block">🎁</span>
           </button>
@@ -380,7 +348,7 @@ export default function PandaPage() {
         {[
           { key: 'food', icon: '🍚', label: 'Cho ăn', on: tab === 'food', run: () => setTab('food') },
           { key: 'closet', icon: '👕', label: 'Tủ đồ', on: tab === 'closet', run: () => setTab('closet') },
-          { key: 'bath', icon: '🛁', label: 'Tắm', on: !!bath, run: startBath },
+          { key: 'bath', icon: '🛁', label: 'Tắm', on: false, run: () => setBath(true) },
           { key: 'game', icon: '🎋', label: 'Hứng trúc', on: false, run: () => setGame(gameWords(srsState)) }
         ].map((b) => (
           <button
@@ -476,6 +444,9 @@ export default function PandaPage() {
         </span>
       </Link>
 
+      {bath && (
+        <PandaBath stage={stage} dirty={pet.needs.clean < 45} onDone={endBath} onExit={() => setBath(false)} />
+      )}
       {game && <PandaCatchGame words={game} stage={stage} worn={pet.worn} onEnd={endGame} />}
 
       {grown !== null && (

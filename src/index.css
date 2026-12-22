@@ -94,6 +94,16 @@ a img,
 .pet-food { animation: pet-food 1.6s ease-in both; }
 @keyframes pet-bubble { 50% { transform: translateY(-6px) scale(1.06); } }
 .pet-bubble { animation: pet-bubble 1.8s ease-in-out infinite; }
+@keyframes pet-hint { 50% { opacity: 0.35; } }
+.pet-hint { animation: pet-hint 1s infinite; }
+@keyframes pet-shake { 0%, 100% { transform: rotate(0); } 15%, 45%, 75% { transform: rotate(-11deg) scale(1.04, 0.97); } 30%, 60%, 90% { transform: rotate(11deg) scale(1.04, 0.97); } }
+.pet-shake { transform-origin: 50% 90%; animation: pet-shake 0.55s ease-in-out; }
+@keyframes pet-fluff { 0% { transform: scale(1); } 35% { transform: scale(0.88); } 60% { transform: scale(1.14); } 100% { transform: scale(1.06); } }
+.pet-fluff { transform-origin: 50% 90%; animation: pet-fluff 0.7s ease-out both; }
+@keyframes bath-drop { from { opacity: 1; transform: translate(-50%, -50%); } to { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.bath-drop { animation: bath-drop 0.7s ease-out both; }
+@keyframes bath-water { to { stroke-dashoffset: -17; } }
+.bath-water { animation: bath-water 0.3s linear infinite; }
 @keyframes pet-gift { 0%, 70%, 100% { transform: rotate(0); } 76%, 88% { transform: rotate(-9deg); } 82%, 94% { transform: rotate(9deg); } }
 .pet-gift { animation: pet-gift 1.8s infinite; }
 
