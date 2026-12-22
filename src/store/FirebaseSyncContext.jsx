@@ -4,7 +4,7 @@ import { auth, googleProvider } from '../lib/firebase'
 import { useProgress } from './ProgressContext'
 import { pushToFirestore, pullFromFirestore, checkRemote } from '../lib/firebaseSync'
 import { getMyEntry, setNickname as saveNickname, updateMyStats } from '../lib/leaderboard'
-import { getLevelInfo } from '../lib/gamification'
+import { oldLevelOf } from '../lib/gamification'
 import { friendlyError } from '../lib/friendlyError'
 
 const FirebaseSyncContext = createContext(null)
@@ -143,7 +143,9 @@ export function FirebaseSyncProvider({ children }) {
 
   async function pushLeaderboardStats() {
     if (!user) return
-    const { level } = getLevelInfo(progress.xp)
+    // firestore.rules bat level khop cong thuc cu (100 XP moi cap), gui cap moi se bi tu choi
+    // ca ban ghi. Noi hien thi tu tinh cap tu xp nen truong nay chi de qua luat.
+    const level = oldLevelOf(progress.xp)
     await updateMyStats(user.uid, {
       xp: progress.xp,
       level,

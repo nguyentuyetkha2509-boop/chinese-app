@@ -1,11 +1,23 @@
-// He thong XP/cap do don gian: 100 XP moi cap.
-const XP_PER_LEVEL = 100
+// Cap do: cap 1 can 100 XP, moi cap sau can them 5 XP nua. Truoc day cap nao cung 100 XP nen
+// nguoi hoc nhieu len 4 cap mot ngay, len cap khong con dang mung.
+const BASE_XP = 100
+const XP_STEP = 5
 
 export function getLevelInfo(xp) {
-  const level = Math.floor(xp / XP_PER_LEVEL) + 1
-  const xpInLevel = xp % XP_PER_LEVEL
-  return { level, xpInLevel, xpForNext: XP_PER_LEVEL }
+  let level = 1
+  let xpInLevel = Math.max(0, xp)
+  let xpForNext = BASE_XP
+  while (xpInLevel >= xpForNext) {
+    xpInLevel -= xpForNext
+    level += 1
+    xpForNext += XP_STEP
+  }
+  return { level, xpInLevel, xpForNext }
 }
+
+// Cap theo cach tinh cu: de bao cho nguoi hoc biet vi sao so cap doi, va de ghi bang xep hang
+// (firestore.rules con kiem tra theo cong thuc nay).
+export const oldLevelOf = (xp) => Math.floor(xp / BASE_XP) + 1
 
 // Dat vua bang mot phien ngan (mot chang tu moi, co hoac khong co the on). Truoc day
 // la 150, tuc phai lam ca ngu phap va viet chu moi dat; phien nay hai phan do la tuy

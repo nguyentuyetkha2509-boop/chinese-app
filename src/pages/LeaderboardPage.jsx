@@ -6,6 +6,7 @@ import { friendlyError } from '../lib/friendlyError'
 import { useFirebaseAuth } from '../store/FirebaseSyncContext'
 import { TrophyIcon } from '../components/Icons'
 import RankMedal from '../components/RankMedal'
+import { getLevelInfo } from '../lib/gamification'
 
 
 export default function LeaderboardPage() {
@@ -92,7 +93,7 @@ export default function LeaderboardPage() {
                   {e.nickname || 'Ẩn danh'} {isMe && '(bạn)'}
                 </p>
                 <p className={`text-xs ${isMe ? 'text-white/80' : 'text-gray-500'}`}>
-                  Cấp {e.level ?? 1} · 🔥 {e.streak ?? 0} ngày · {e.wordsLearned ?? 0} từ
+                  Cấp {getLevelInfo(e.xp ?? 0).level} · 🔥 {e.streak ?? 0} ngày · {e.wordsLearned ?? 0} từ
                 </p>
               </div>
               <div className="flex items-center gap-1 text-sm font-semibold">

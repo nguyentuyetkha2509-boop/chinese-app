@@ -5,6 +5,7 @@ import { fetchAllLeaderboard } from '../lib/leaderboard'
 import { friendlyError } from '../lib/friendlyError'
 import { useFirebaseAuth } from '../store/FirebaseSyncContext'
 import {  } from '../components/Icons'
+import { getLevelInfo } from '../lib/gamification'
 
 function formatTime(ts) {
   if (!ts) return '-'
@@ -79,7 +80,7 @@ export default function AdminPage() {
                   <p className="text-xs text-gray-500">{formatTime(e.updatedAt)}</p>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  Cấp {e.level ?? 1} · {e.xp ?? 0} XP · 🔥 {e.streak ?? 0} ngày · {e.wordsLearned ?? 0} từ
+                  Cấp {getLevelInfo(e.xp ?? 0).level} · {e.xp ?? 0} XP · 🔥 {e.streak ?? 0} ngày · {e.wordsLearned ?? 0} từ
                 </p>
                 <p className="mt-1 truncate text-[10px] text-gray-300">{e.uid}</p>
               </div>

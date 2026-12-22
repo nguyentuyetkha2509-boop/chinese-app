@@ -29,7 +29,8 @@ import achievementPanda from '../assets/panda/achievement_panda.png'
 import headerPanda from '../assets/icons-gemini/header_panda.webp'
 import goalPanda from '../assets/panda/goal_panda.png'
 import DailyMilestones from '../components/DailyMilestones'
-import { getLevelInfo, DAILY_GOAL_XP, DAILY_MILESTONES } from '../lib/gamification'
+import LevelCard from '../components/LevelCard'
+import { DAILY_GOAL_XP, DAILY_MILESTONES } from '../lib/gamification'
 import { getNextVocabCombo, getComboByUnitKey } from '../lib/curriculum'
 import { BADGES, getEarnedBadgeIds } from '../lib/badges'
 import { buildSessionSteps, getCurrentStep } from '../lib/sessionPlan'
@@ -239,7 +240,6 @@ export default function HomePage() {
 
   const statValues = { total: stats.total, learned: stats.learned, percent: `${percent}%`, due: dueCount }
 
-  const { level, xpInLevel, xpForNext } = getLevelInfo(xp)
   const todayXp = dailyXp.date === todayKey() ? dailyXp.amount : 0
   const nextMilestone = DAILY_MILESTONES.find((m) => todayXp < m)
   const dailyGoalDone = todayXp >= DAILY_GOAL_XP
@@ -322,23 +322,7 @@ export default function HomePage() {
         ))}
       </section>
 
-      <div className="mb-4 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-candy-500 text-lg font-bold text-white">
-          {level}
-        </span>
-        <div className="flex-1">
-          <div className="flex items-center justify-between text-xs text-gray-500">
-            <span>Cấp {level}</span>
-            <span>{xpInLevel}/{xpForNext} XP</span>
-          </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-gray-100">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-brand-500 to-candy-500"
-              style={{ width: `${xpInLevel}%` }}
-            />
-          </div>
-        </div>
-      </div>
+      <LevelCard xp={xp} />
 
       <div className={`mb-5 rounded-2xl p-4 shadow-sm ${dailyGoalDone ? 'bg-teal-100' : 'bg-white'}`}>
         <div className="flex items-center justify-between">
