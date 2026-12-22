@@ -74,10 +74,13 @@ function playScheduled(schedule) {
   else audioCtx.resume().then(run).catch(() => {})
 }
 
-export function playCorrect() {
+// combo: so cau dung lien tiep. Moi cau cao them nua cung (toi da 6) de tai nghe ra
+// minh dang co chuoi dung.
+export function playCorrect(combo = 0) {
+  const pitch = 2 ** (Math.min(Math.max(combo - 1, 0), 6) / 12)
   playScheduled((audioCtx, now) => {
-    tone(audioCtx, 880, now, 0.12)
-    tone(audioCtx, 1318.5, now + 0.09, 0.2)
+    tone(audioCtx, 880 * pitch, now, 0.12)
+    tone(audioCtx, 1318.5 * pitch, now + 0.09, 0.2)
   })
 }
 

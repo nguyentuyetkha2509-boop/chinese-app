@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { useProgress } from '../store/ProgressContext'
-import { ALL_WORDS, LEVELS } from '../data/levels'
-import { getCardStats } from '../lib/srs'
+import { LEVELS } from '../data/levels'
 import { getNextVocabCombo, getComboByUnitKey } from '../lib/curriculum'
+import { buildSessionSteps, getCurrentStep } from '../lib/sessionPlan'
 import { loadJSON, saveJSON } from '../lib/storage'
 import { todayKey } from '../lib/date'
 
@@ -34,7 +34,7 @@ async function fireNotification(title, options) {
 // da den gio nhac va nhiem vu hom nay (on tap + combo) da xong chua, giong
 // het logic o TodayPlanPage/HomePage de khong bao giờ nhac nham khi da xong roi.
 export default function DailyReminder() {
-  const { srsState, completedUnits, completedGrammar, writingStats, dailyCombo } = useProgress()
+  const { srsState, completedUnits, completedGrammar, writingStats, reviewsToday, lessonStages, dailyCombo } = useProgress()
 
   useEffect(() => {
     function check() {
@@ -50,10 +50,6 @@ export default function DailyReminder() {
       scheduled.setHours(settings.hour, settings.minute, 0, 0)
       if (now < scheduled) return
 
-      const allIds = ALL_WORDS.map((w) => w.id)
-      const dueCount = getCardStats(allIds, srsState).due
-      const reviewDone = dueCount === 0
-
       // getNextVocabCombo chu khong phai ban cu getCurrentCombo - xem ghi chu o
       // lib/curriculum.js: bai cu chi con sot phan viet chu khong duoc lay lam
       // bai cua hom nay.
@@ -61,16 +57,16 @@ export default function DailyReminder() {
       const freshUnitKey = freshCombo ? `${freshCombo.levelId}:${freshCombo.unit.id}` : null
       const lockedUnitKey = dailyCombo.date === today ? dailyCombo.unitKey : freshUnitKey
       const combo = getComboByUnitKey(LEVELS, lockedUnitKey, completedUnits, completedGrammar, writingStats)
-      const comboDone = !combo || (combo.vocabDone && combo.grammarDone && combo.writingDone)
+      const step = getCurrentStep(buildSessionSteps({ srsState, reviewsToday, lessonStages, combo }))
 
-      if (reviewDone && comboDone) {
+      if (!step) {
         // Da xong nhiem vu hom nay roi thi khong lam phien nua, nhung van
         // danh dau "da kiem tra hom nay" de khoi lap lai check moi phut.
         saveJSON('dailyReminder', { ...settings, lastNotifiedDate: today })
         return
       }
 
-      const body = dueCount > 0 ? `Còn ${dueCount} thẻ cần ôn tập hôm nay.` : `Bài "${combo.unit.title}" hôm nay chưa xong đâu nhé.`
+      const body = step.key === 'review' ? `${step.title}, vài phút là xong.` : `Chơi một chặng ngắn: ${combo.unit.title}.`
 
       fireNotification('Đến giờ học tiếng Trung rồi!', {
         body,
@@ -83,7 +79,7 @@ export default function DailyReminder() {
     check()
     const id = setInterval(check, CHECK_INTERVAL_MS)
     return () => clearInterval(id)
-  }, [srsState, completedUnits, completedGrammar, writingStats, dailyCombo])
+  }, [srsState, completedUnits, completedGrammar, writingStats, reviewsToday, lessonStages, dailyCombo])
 
   return null
 }

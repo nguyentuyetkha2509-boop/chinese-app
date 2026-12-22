@@ -1,5 +1,7 @@
-// "Phien hoc" - mot mach hoc lien tuc trong ngay: On tap (the den han) -> Tu
-// vung (bai moi) -> Ngu phap (diem lien quan) -> Viet chu (cac chu cua bai).
+// "Phien hoc" - mot mach hoc lien tuc trong ngay: On tap (toi da DAILY_REVIEW_GOAL
+// the) -> Tu vung (mot chang toi da 5 tu). Hai buoc nay la du de xong phien. Ngu phap
+// va Viet chu cua bai la phan them (optional): van nam trong danh sach nhung khong
+// chan viec chot phien, de ngay ban ron van giu duoc nhip hoc.
 //
 // Thu tu nay khong phai moi: no da duoc Tinh trong TodayPlanPage tu truoc, chi
 // co dieu truoc day moi buoc la mot <Link> roi khong co gi noi sang buoc sau -
@@ -15,8 +17,9 @@
 // gia dinh phien co dung 4 buoc.
 import { useSearchParams } from 'react-router-dom'
 import { ALL_WORDS, LEVELS } from '../data/levels'
-import { getCardStats } from './srs'
-import { getComboByUnitKey, getNextVocabCombo, getDailyNewWordLimit } from './curriculum'
+import { DAILY_REVIEW_GOAL, getCardStats } from './srs'
+import { getComboByUnitKey, getNextVocabCombo } from './curriculum'
+import { splitStages } from './lessonGame'
 import { todayKey } from './date'
 import { useProgress } from '../store/ProgressContext'
 import { BookIcon, CardsIcon, GrammarIcon, PencilIcon } from '../components/Icons'
@@ -51,12 +54,13 @@ export const SESSION_UNIT_PARAM = 'bai'
 // unitInPath: duong dan cua buoc nay da ghi ro cap do/bai hay chua. Buoc nao
 // chua ghi (/on-tap, /ngu-phap/<key>) thi phai mang them &bai=... trong link,
 // neu khong trang do khong biet hom nay dang hoc bai nao.
-export function buildSessionSteps({ srsState, newWordsToday, combo }) {
+export function buildSessionSteps({ srsState, reviewsToday, lessonStages, combo }) {
   const allIds = ALL_WORDS.map((w) => w.id)
   const dueCount = getCardStats(allIds, srsState).due
-  const dailyLimit = getDailyNewWordLimit()
-  const learnedToday = newWordsToday?.count || 0
-  const reviewDone = dueCount === 0
+  const today = todayKey()
+  const reviewed = reviewsToday?.date === today ? reviewsToday.count : 0
+  const reviewDone = dueCount === 0 || reviewed >= DAILY_REVIEW_GOAL
+  const reviewLeft = Math.max(0, Math.min(dueCount, DAILY_REVIEW_GOAL - reviewed))
   const unitKey = combo ? `${combo.levelId}:${combo.unit.id}` : null
 
   const steps = [
@@ -65,8 +69,9 @@ export function buildSessionSteps({ srsState, newWordsToday, combo }) {
       unitKey,
       unitInPath: false,
       done: reviewDone,
-      summary: reviewDone ? 'Không còn thẻ đến hạn' : `${dueCount} thẻ cần ôn lại`,
-      title: reviewDone ? 'Đã ôn xong, không còn thẻ đến hạn 🎉' : `${dueCount} thẻ cần ôn lại hôm nay`,
+      summary: !reviewDone ? `${reviewLeft} thẻ` : dueCount > 0 ? `Đủ hôm nay, còn ${dueCount} thẻ để dành` : 'Không còn thẻ đến hạn',
+      title: `Ôn ${reviewLeft} thẻ hôm nay`,
+      subtitle: dueCount > reviewLeft ? `Còn ${dueCount - reviewLeft} thẻ nữa, để ngày khác cũng được` : null,
       actionLabel: 'Ôn ngay',
       actionTo: '/on-tap'
     }
@@ -74,21 +79,26 @@ export function buildSessionSteps({ srsState, newWordsToday, combo }) {
 
   if (!combo) return steps
 
+  const stages = splitStages(combo.unit.words)
+  const stageInfo = lessonStages?.[unitKey]
+  const stagesDone = Math.min(stageInfo?.done ?? 0, stages.length - 1)
+
   steps.push({
     key: 'vocab',
     unitKey,
     unitInPath: true,
-    done: combo.vocabDone,
+    done: combo.vocabDone || stageInfo?.date === today,
     summary: combo.unit.title,
     title: `${combo.levelLabel} · ${combo.unit.title}`,
-    subtitle: !combo.vocabDone ? `Đã học ${learnedToday}/${dailyLimit} từ mới hôm nay` : null,
-    actionLabel: 'Học ngay',
+    subtitle: `${stages.length > 1 ? `Chặng ${stagesDone + 1}/${stages.length} · ` : ''}${stages[stagesDone].length} từ mới`,
+    actionLabel: 'Chơi ngay',
     actionTo: `/bai-hoc/${combo.levelId}/${combo.unit.id}`
   })
 
   if (combo.grammar) {
     steps.push({
       key: 'grammar',
+      optional: true,
       unitKey,
       unitInPath: false,
       done: combo.grammarDone,
@@ -101,6 +111,7 @@ export function buildSessionSteps({ srsState, newWordsToday, combo }) {
 
   steps.push({
     key: 'writing',
+    optional: true,
     unitKey,
     unitInPath: true,
     done: combo.writingDone,
@@ -113,9 +124,10 @@ export function buildSessionSteps({ srsState, newWordsToday, combo }) {
   return steps
 }
 
-// Buoc dang lam do: buoc CHUA XONG dau tien theo thu tu giao trinh.
+// Buoc dang lam do: buoc BAT BUOC chua xong dau tien. Null nghia la da xong phien, ke
+// ca khi con phan them.
 export function getCurrentStep(steps) {
-  return steps.find((s) => !s.done) || null
+  return steps.find((s) => !s.done && !s.optional) || null
 }
 
 // Buoc ke tiep sau buoc dang dung.
@@ -131,13 +143,17 @@ export function getCurrentStep(steps) {
 // nguoc ve. Cac buoc con lai (bai hoc / ngu phap / viet chu) la noi dung cua bai
 // dang hoc - bo do thi phien khong that su xong.
 //
+// Phan them (optional) chi duoc noi tiep khi nguoi hoc dang o mot phan them; tu bai hoc
+// thi phien ket thuc luon, khong keo dai ngoai y muon.
+//
 // Tra null khi moi buoc deu da xong, nghia la het phien.
 export function getNextStep(steps, currentKey) {
   const i = steps.findIndex((s) => s.key === currentKey)
   if (i === -1) return null
-  const unfinishedBehind = steps.slice(0, i).find((s) => !s.done && s.key !== 'review')
+  const unfinishedBehind = steps.slice(0, i).find((s) => !s.done && s.key !== 'review' && !s.optional)
   if (unfinishedBehind) return unfinishedBehind
-  return steps.slice(i + 1).find((s) => !s.done) || null
+  const allowOptional = steps[i].optional
+  return steps.slice(i + 1).find((s) => !s.done && (allowOptional || !s.optional)) || null
 }
 
 // Gan co "dang trong phien" vao mot duong dan. Dung query param thay vi context
@@ -182,7 +198,8 @@ export function resolveSessionUnitKey({ dailyCombo, completedUnits, completedGra
 // nhat con thieu.
 export function useSessionSteps(pathUnitKey = null) {
   const [searchParams] = useSearchParams()
-  const { srsState, completedUnits, completedGrammar, writingStats, newWordsToday, dailyCombo } = useProgress()
+  const { srsState, completedUnits, completedGrammar, writingStats, reviewsToday, lessonStages, dailyCombo } =
+    useProgress()
 
   const active = searchParams.get(SESSION_PARAM) === '1'
   const paramUnitKey = searchParams.get(SESSION_UNIT_PARAM)
@@ -190,7 +207,7 @@ export function useSessionSteps(pathUnitKey = null) {
     pathUnitKey || paramUnitKey || resolveSessionUnitKey({ dailyCombo, completedUnits, completedGrammar, writingStats })
 
   const combo = getComboByUnitKey(LEVELS, unitKey, completedUnits, completedGrammar, writingStats)
-  const steps = buildSessionSteps({ srsState, newWordsToday, combo })
+  const steps = buildSessionSteps({ srsState, reviewsToday, lessonStages, combo })
   return { active, steps, combo, unitKey }
 }
 

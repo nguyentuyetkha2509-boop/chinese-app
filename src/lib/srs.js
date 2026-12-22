@@ -60,6 +60,10 @@ export function saveSrsState(state) {
   saveJSON(KEY, state)
 }
 
+// So the on moi ngay de xong phien. Nghi vai ngay la the don dong, bat on het moi
+// duoc tinh xong thi de nan va bo han; phan con lai van on them duoc neu muon.
+export const DAILY_REVIEW_GOAL = 10
+
 export function getDueWordIds(allWordIds, srsState, limit = 20) {
   const now = Date.now()
   const due = []

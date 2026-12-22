@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ALL_WORDS, LEVELS, getWordById } from '../data/levels'
 import { useProgress } from '../store/ProgressContext'
-import { getDueWordIds, getLeechWordIds, isDue } from '../lib/srs'
+import { DAILY_REVIEW_GOAL, getDueWordIds, getLeechWordIds, isDue } from '../lib/srs'
 import { speakChinese } from '../lib/tts'
 import { playCorrect, playWrong, playCelebrate, playFlip } from '../lib/sfx'
 import { accentFor } from '../lib/colors'
@@ -12,6 +12,7 @@ import SessionBar from '../components/SessionBar'
 import SessionNextButton from '../components/SessionNextButton'
 import BackButton from '../components/BackButton'
 import { useSessionSteps } from '../lib/sessionPlan'
+import { todayKey } from '../lib/date'
 import flashcardPanda from '../assets/panda/flashcard_panda.webp'
 
 // Khung the gau truc: vung trang nam o 33%-79% ngang, 18%-82% doc. Gau truc de
@@ -81,7 +82,7 @@ function ScopeChips({ chips, scope, onChange }) {
 }
 
 export default function FlashcardsPage() {
-  const { srsState, rateCard, addXp } = useProgress()
+  const { srsState, reviewsToday, rateCard, addXp } = useProgress()
   // Trang nay khong co cap do/bai tren URL, nen bai muc tieu cua phien duoc
   // giai tu &bai= tren link "Tiep theo" hoac tu bai da khoa cho hom nay.
   const { active: inSession, steps } = useSessionSteps()
@@ -89,7 +90,12 @@ export default function FlashcardsPage() {
   const leechIds = useMemo(() => getLeechWordIds(allIds, srsState), [allIds, srsState])
 
   const [scope, setScope] = useState('all')
-  const [queue, setQueue] = useState(() => getDueWordIds(wordIdsForScope('all', srsState), srsState, SESSION_SIZE))
+  // Trong phien chi on phan con thieu cua hom nay; mo On tap rieng thi van on het.
+  const [queue, setQueue] = useState(() => {
+    const done = reviewsToday.date === todayKey() ? reviewsToday.count : 0
+    const left = done < DAILY_REVIEW_GOAL ? DAILY_REVIEW_GOAL - done : DAILY_REVIEW_GOAL
+    return getDueWordIds(wordIdsForScope('all', srsState), srsState, inSession ? left : SESSION_SIZE)
+  })
   const [sessionTotal, setSessionTotal] = useState(queue.length)
   const [ratingCounts, setRatingCounts] = useState({ 0: 0, 1: 0, 2: 0, 3: 0 })
   const [sessionXp, setSessionXp] = useState(0)
@@ -108,7 +114,7 @@ export default function FlashcardsPage() {
   function buildQueueForScope(nextScope, { keepSummary = false } = {}) {
     const ids = nextScope === 'leech' ? leechIds : wordIdsForScope(nextScope, srsState)
     const nextQueue =
-      nextScope === 'leech' ? ids.slice(0, LEECH_SESSION_SIZE) : getDueWordIds(ids, srsState, SESSION_SIZE)
+      nextScope === 'leech' ? ids.slice(0, LEECH_SESSION_SIZE) : getDueWordIds(ids, srsState, inSession ? DAILY_REVIEW_GOAL : SESSION_SIZE)
     if (!keepSummary || nextQueue.length > 0) {
       setRatingCounts({ 0: 0, 1: 0, 2: 0, 3: 0 })
       setSessionXp(0)
@@ -165,7 +171,7 @@ export default function FlashcardsPage() {
           <h1 className="text-2xl text-brand-800">Ôn tập</h1>
         </div>
 
-        {/* Trong phien hoc hom nay chi on het the den han, khong can loc theo cap do */}
+        {/* Trong phien hoc hom nay khong can loc theo cap do */}
         {!inSession && (
           <div className="mb-4">
             <ScopeChips chips={SCOPE_CHIPS} scope={scope} onChange={handleScopeChange} />
@@ -200,9 +206,9 @@ export default function FlashcardsPage() {
             // the, ma co the thi tuc la da co the SRS roi. Nguoi hoc tu "Chu
             // de"/"Ngu phap"/"Truyen" ma khong bao gio mo "Bai hoc" se thay
             // trang nay trong mai mai ma khong hieu vi sao - vi the on tap chi
-            // sinh ra tu "Bai hoc" (markUnitComplete -> seedNewCards).
+            // sinh ra tu "Bai hoc" (markStageComplete -> seedNewCards).
             <p className="mt-1 text-sm text-white/90">
-              Thẻ ôn tập chỉ được tạo khi bạn học xong một bài ở mục <b>Bài học</b>. Học theo Chủ đề, Ngữ pháp hay
+              Thẻ ôn tập chỉ được tạo khi bạn học xong một chặng ở mục <b>Bài học</b>. Học theo Chủ đề, Ngữ pháp hay
               Truyện thì chưa có thẻ nào để ôn ở đây.
             </p>
           )}

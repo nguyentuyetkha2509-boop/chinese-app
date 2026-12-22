@@ -7,15 +7,15 @@ export function getLevelInfo(xp) {
   return { level, xpInLevel, xpForNext: XP_PER_LEVEL }
 }
 
-// 20 truoc day qua thap - chi can 4 cau tra loi dung la dat, khong phan anh
-// dung khoi luong 1 combo/ngay thuc te (hoc tu + ngu phap + viet chu thuong
-// ~150-200 XP). Nang len de thanh muc tieu co y nghia, gan sat voi lam xong
-// combo hom nay thay vi dat ngay tu vai cau dau.
-export const DAILY_GOAL_XP = 150
+// Dat vua bang mot phien ngan (mot chang tu moi, co hoac khong co the on). Truoc day
+// la 150, tuc phai lam ca ngu phap va viet chu moi dat; phien nay hai phan do la tuy
+// chon nen giu 150 thi xong phien van bi bao chua dat muc tieu.
+export const DAILY_GOAL_XP = 60
 
 export const XP_REWARDS = {
   quizCorrect: 5,
   unitComplete: 30,
+  stageComplete: 15,
   flashcardReview: 3,
   toneCorrect: 3,
   writingPerfect: 10,

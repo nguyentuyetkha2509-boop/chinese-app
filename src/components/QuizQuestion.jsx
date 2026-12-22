@@ -20,9 +20,12 @@ export default function QuizQuestion({ question, index, total, selected, onAnswe
 
   return (
     <div className="animate-quiz-in">
-      <p className="mb-2 text-sm text-gray-500">
-        Câu {index + 1}/{total}
-      </p>
+      {/* Bai hoc kieu choi co thanh tien do rieng nen khong truyen total */}
+      {total > 0 && (
+        <p className="mb-2 text-sm text-gray-500">
+          Câu {index + 1}/{total}
+        </p>
+      )}
 
       <div className="mb-6 rounded-2xl bg-white p-6 text-center shadow-sm">
         {type === 'hanzi' && <p className="text-2xl text-gray-800">{word.meaning}</p>}

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { loadJSON, saveJSON } from '../lib/storage'
-import { loadSrsState, saveSrsState, nextSchedule } from '../lib/srs'
+import { isDue, loadSrsState, saveSrsState, nextSchedule } from '../lib/srs'
 import { COMPLETED_UNITS_KEY, loadCompletedUnits } from '../lib/unitProgress'
 import { todayKey } from '../lib/date'
 import { getLevelInfo } from '../lib/gamification'
@@ -30,6 +30,9 @@ export function ProgressProvider({ children }) {
   const [xp, setXp] = useState(() => loadJSON('xp', 0))
   const [dailyXp, setDailyXp] = useState(() => loadJSON('dailyXp', { date: todayKey(), amount: 0 }))
   const [newWordsToday, setNewWordsToday] = useState(() => loadJSON('newWordsToday', { date: todayKey(), count: 0 }))
+  const [reviewsToday, setReviewsToday] = useState(() => loadJSON('reviewsToday', { date: todayKey(), count: 0 }))
+  // Bai dang hoc do: { 'hsk1:3': { done: so chang da xong, date: ngay xong chang gan nhat } }
+  const [lessonStages, setLessonStages] = useState(() => loadJSON('lessonStages', {}))
   const [dailyCombo, setDailyCombo] = useState(() => loadJSON('dailyCombo', { date: null, unitKey: null }))
 
   useEffect(() => saveSrsState(srsState), [srsState])
@@ -47,6 +50,8 @@ export function ProgressProvider({ children }) {
   useEffect(() => saveJSON('xp', xp), [xp])
   useEffect(() => saveJSON('dailyXp', dailyXp), [dailyXp])
   useEffect(() => saveJSON('newWordsToday', newWordsToday), [newWordsToday])
+  useEffect(() => saveJSON('reviewsToday', reviewsToday), [reviewsToday])
+  useEffect(() => saveJSON('lessonStages', lessonStages), [lessonStages])
   useEffect(() => saveJSON('dailyCombo', dailyCombo), [dailyCombo])
 
   function touchStreak() {
@@ -65,6 +70,13 @@ export function ProgressProvider({ children }) {
 
   function rateCard(wordId, rating) {
     touchStreak()
+    // Chi dem the that su den han, luyen them o muc Tu kho khong tinh vao phien.
+    if (isDue(srsState[wordId])) {
+      setReviewsToday((prev) => {
+        const today = todayKey()
+        return { date: today, count: prev.date === today ? prev.count + 1 : 1 }
+      })
+    }
     setSrsState((prev) => ({
       ...prev,
       [wordId]: nextSchedule(prev[wordId], rating)
@@ -88,18 +100,22 @@ export function ProgressProvider({ children }) {
     })
   }
 
-  function markUnitComplete(unitId, wordIds = []) {
+  // Xong mot chang cua bai. Tu cua chang vao lich on ngay chu khong cho het bai, vi mot
+  // bai co the keo dai vai ngay. Xong chang cuoi thi bai moi tinh la da hoc.
+  // Choi lai chang cu chi giu chuoi ngay, khong dem trung tu moi.
+  function markStageComplete(unitKey, stageIndex, stageCount, wordIds) {
     touchStreak()
-    if (completedUnits.includes(unitId)) return
-    setCompletedUnits((prev) => [...prev, unitId])
-    if (wordIds.length > 0) {
-      seedNewCards(wordIds)
-      setNewWordsToday((prev) => {
-        const today = todayKey()
-        const count = wordIds.length
-        return prev.date === today ? { date: today, count: prev.count + count } : { date: today, count }
-      })
-    }
+    if (completedUnits.includes(unitKey)) return
+    if (stageIndex < (lessonStages[unitKey]?.done ?? 0)) return
+    const today = todayKey()
+    const done = stageIndex + 1
+    setLessonStages((prev) => ({ ...prev, [unitKey]: { done, date: today } }))
+    seedNewCards(wordIds)
+    setNewWordsToday((prev) => ({
+      date: today,
+      count: (prev.date === today ? prev.count : 0) + wordIds.length
+    }))
+    if (done >= stageCount) setCompletedUnits((prev) => (prev.includes(unitKey) ? prev : [...prev, unitKey]))
   }
 
   function recordToneAnswer(levelId, correct) {
@@ -195,9 +211,11 @@ export function ProgressProvider({ children }) {
       xp,
       dailyXp,
       newWordsToday,
+      reviewsToday,
+      lessonStages,
       dailyCombo,
       rateCard,
-      markUnitComplete,
+      markStageComplete,
       recordToneAnswer,
       recordWritingPractice,
       markGrammarComplete,
@@ -208,10 +226,11 @@ export function ProgressProvider({ children }) {
       lockDailyCombo,
       addXp
     }),
-    // Danh sach phu thuoc co y KHONG liet ke cac ham mark*/rateCard/addXp...:
-    // chung duoc tao lai moi lan render nhung KHONG ham nao doc state qua closure
-    // - tat ca deu dung dang setX(prev => ...) nen luon nhan duoc gia tri moi nhat
-    // tu React. Them chung vao day chi lam useMemo chay lai vo ich moi lan render.
+    // Danh sach phu thuoc co y KHONG liet ke cac ham mark*/rateCard/addXp...: chung
+    // duoc tao lai moi lan render. Phan lon dung dang setX(prev => ...); con srsState,
+    // completedUnits va lessonStages ma rateCard/markStageComplete doc thang thi deu co
+    // trong danh sach nen khong bi doc gia tri cu. Them cac ham vao day chi lam useMemo
+    // chay lai vo ich moi lan render.
     //
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -230,6 +249,8 @@ export function ProgressProvider({ children }) {
       xp,
       dailyXp,
       newWordsToday,
+      reviewsToday,
+      lessonStages,
       dailyCombo
     ]
   )

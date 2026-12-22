@@ -37,6 +37,8 @@ export const SYNCED_KEYS = [
   'xp',
   'dailyXp',
   'newWordsToday',
+  'reviewsToday',
+  'lessonStages',
   'dailyCombo',
   'journeyProgress'
 ]

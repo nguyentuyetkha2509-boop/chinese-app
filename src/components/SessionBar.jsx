@@ -20,12 +20,14 @@ const CURRENT_RING = {
 // Tra null khi khong du buoc de noi thanh mot tien trinh (vi du da het giao
 // trinh, phien chi con moi On tap) hoac khi buoc hien tai khong nam trong phien
 // (nguoi dung tu mo trang Ngu phap tu menu chu khong di theo phien).
-export default function SessionBar({ steps, currentKey }) {
-  if (!steps || steps.length < 2) return null
+export default function SessionBar({ steps: allSteps, currentKey }) {
+  // Phan them chi hien khi nguoi hoc dang o chinh phan do
+  const steps = (allSteps || []).filter((s) => !s.optional || s.key === currentKey)
+  if (steps.length < 2) return null
   const currentIndex = steps.findIndex((s) => s.key === currentKey)
   if (currentIndex === -1) return null
 
-  const allDone = steps.every((s) => s.done)
+  const allDone = steps.every((s) => s.done || s.optional)
 
   return (
     <div className="sticky top-[max(env(safe-area-inset-top),20px)] z-10 -mx-4 -mt-6 mb-4 border-b border-brand-100 bg-canvas px-4 pb-3 pt-3">

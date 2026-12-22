@@ -16,7 +16,7 @@ import { ArrowRightIcon, CheckIcon } from '../components/Icons'
 import CelebrationBadge from '../components/CelebrationBadge'
 
 export default function TodayPlanPage() {
-  const { srsState, completedUnits, writingStats, completedGrammar, newWordsToday, dailyCombo, lockDailyCombo } =
+  const { srsState, completedUnits, writingStats, completedGrammar, reviewsToday, lessonStages, dailyCombo, lockDailyCombo } =
     useProgress()
 
   // Bai "song" (khong bi khoa theo ngay): bai som nhat con TU VUNG CHUA HOC -
@@ -44,7 +44,9 @@ export default function TodayPlanPage() {
 
   // Danh sach buoc nam o lib/sessionPlan.js - dung CHUNG voi thanh tien trinh va
   // man hinh hoan thanh cua tung buoc, de bon noi khong lech nhau ve thu tu.
-  const steps = buildSessionSteps({ srsState, newWordsToday, combo })
+  const allSteps = buildSessionSteps({ srsState, reviewsToday, lessonStages, combo })
+  const steps = allSteps.filter((s) => !s.optional)
+  const extras = allSteps.filter((s) => s.optional)
   const currentStep = getCurrentStep(steps)
   const currentIndex = currentStep ? steps.findIndex((s) => s.key === currentStep.key) : -1
   const allDone = currentIndex === -1
@@ -58,7 +60,7 @@ export default function TodayPlanPage() {
         <BackButton />
         <h1 className="text-xl text-brand-800">Học hôm nay</h1>
       </div>
-      <p className="mb-4 text-sm text-gray-500">Ôn trước rồi mới học mới - giúp nhớ lâu nhất.</p>
+      <p className="mb-4 text-sm text-gray-500">Ôn vài thẻ, chơi một chặng ngắn là xong.</p>
 
       {/* KHONG con nut rieng o tren dau trang: nut hanh dong nam ngay trong o cua
           buoc dang can hoc ben duoi - bam vao dung cai o minh dang nhin, khong
@@ -134,6 +136,38 @@ export default function TodayPlanPage() {
         )}
       </div>
 
+      {extras.length > 0 && (
+        <section className="mt-4">
+          <p className="mb-2 text-sm font-semibold text-gray-500">Còn sức thì học thêm (không bắt buộc)</p>
+          <div className="space-y-2">
+            {extras.map((step) => {
+              const meta = SESSION_STEP_META[step.key]
+              const Icon = meta.icon
+              return (
+                <Link
+                  key={step.key}
+                  to={stepLink(step)}
+                  className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm"
+                >
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white ${
+                      step.done ? 'bg-teal-500' : SESSION_STEP_STYLE[meta.color].dot
+                    }`}
+                  >
+                    {step.done ? <CheckIcon width={20} height={20} /> : <Icon width={20} height={20} />}
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-sm text-gray-800">{meta.full}</span>
+                    <span className="block text-xs text-gray-500">{step.summary}</span>
+                  </span>
+                  <ArrowRightIcon width={20} height={20} className="shrink-0 text-gray-400" />
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
       {leftover.count > 0 && (
         // Mot dong nho, khong co nut to, khong nam trong duong thoi gian o tren -
         // de nhin la biet viec nay nam ngoai phien hom nay. Hien ca khi da xong
@@ -153,7 +187,7 @@ export default function TodayPlanPage() {
 
       {showAhead && (
         <div className="mt-4 rounded-2xl border border-dashed border-brand-200 bg-white p-4">
-          <p className="text-sm text-gray-600">Muốn học vượt tiến độ? Có thể học trước bài tiếp theo:</p>
+          <p className="text-sm text-gray-600">Đang vui thì chơi thêm một chặng nữa:</p>
           <p className="mt-1 text-sm font-semibold text-brand-700">
             {freshCombo.levelLabel} · {freshCombo.unit.title}
           </p>
@@ -161,7 +195,7 @@ export default function TodayPlanPage() {
             to={`/bai-hoc/${freshCombo.levelId}/${freshCombo.unit.id}`}
             className="mt-3 block rounded-xl bg-brand-700 py-2.5 text-center text-sm font-semibold text-white"
           >
-            Học trước bài này →
+            Chơi tiếp →
           </Link>
         </div>
       )}

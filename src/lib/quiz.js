@@ -34,11 +34,11 @@ function pickDistractors(word, pool) {
   return others
 }
 
-export function buildQuiz(words, pool) {
+export function buildQuiz(words, pool, types = QUESTION_TYPES) {
   return words.map((word) => {
     const others = pickDistractors(word, pool)
     const options = shuffle([word, ...others])
-    const type = QUESTION_TYPES[Math.floor(Math.random() * QUESTION_TYPES.length)]
+    const type = types[Math.floor(Math.random() * types.length)]
     if (type === 'truefalse') {
       const isTrue = Math.random() < 0.5
       const decoy = others[0] || word

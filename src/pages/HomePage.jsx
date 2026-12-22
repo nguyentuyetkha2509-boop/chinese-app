@@ -31,6 +31,7 @@ import goalPanda from '../assets/panda/goal_panda.png'
 import { getLevelInfo, DAILY_GOAL_XP } from '../lib/gamification'
 import { getNextVocabCombo, getComboByUnitKey } from '../lib/curriculum'
 import { BADGES, getEarnedBadgeIds } from '../lib/badges'
+import { buildSessionSteps, getCurrentStep } from '../lib/sessionPlan'
 import { todayKey } from '../lib/date'
 import { useScrollRestoration } from '../lib/useScrollRestoration'
 import CelebrationBadge from '../components/CelebrationBadge'
@@ -209,7 +210,7 @@ function isLevelDone(levelId, completedUnits) {
 
 export default function HomePage() {
   useScrollRestoration('home')
-  const { srsState, completedUnits, streak, toneStats, xp, dailyXp, writingPerfectCount, completedGrammar, writingStats, dailyCombo } =
+  const { srsState, completedUnits, streak, toneStats, xp, dailyXp, writingPerfectCount, completedGrammar, writingStats, reviewsToday, lessonStages, dailyCombo } =
     useProgress()
   const { nickname } = useFirebaseAuth()
   const allIds = ALL_WORDS.map((w) => w.id)
@@ -231,13 +232,8 @@ export default function HomePage() {
   const freshUnitKey = freshCombo ? `${freshCombo.levelId}:${freshCombo.unit.id}` : null
   const lockedUnitKey = dailyCombo.date === todayKey() ? dailyCombo.unitKey : freshUnitKey
   const todayCombo = getComboByUnitKey(LEVELS, lockedUnitKey, completedUnits, completedGrammar, writingStats)
-  const comboDone = !todayCombo || (todayCombo.vocabDone && todayCombo.grammarDone && todayCombo.writingDone)
-  const todayPlanSubtitle =
-    dueCount > 0
-      ? `${dueCount} thẻ cần ôn`
-      : !comboDone
-        ? `${todayCombo.levelLabel} · ${todayCombo.unit.title}`
-        : 'Hoàn thành nhiệm vụ 🎉'
+  const currentStep = getCurrentStep(buildSessionSteps({ srsState, reviewsToday, lessonStages, combo: todayCombo }))
+  const todayPlanSubtitle = currentStep ? currentStep.title : 'Hoàn thành nhiệm vụ 🎉'
 
   const statValues = { total: stats.total, learned: stats.learned, percent: `${percent}%`, due: dueCount }
 
