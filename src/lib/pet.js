@@ -41,7 +41,8 @@ export function adoptPet(name, xp, now = Date.now()) {
     tasted: [],
     trips: {},
     tripCount: null,
-    school: {}
+    school: {},
+    aloud: {}
   }
 }
 
@@ -197,6 +198,25 @@ export function finishLesson(raw, key, flowers, now = Date.now()) {
       love: pet.love + (first ? 5 : 0),
       needs: { ...pet.needs, joy: clamp(pet.needs.joy + 15) },
       school: { ...school, [key]: Math.max(school[key] ?? 0, flowers) }
+    }
+  }
+}
+
+// Doc to xong mot bai. score 0-100, bang 0 khi chi thu am tu nghe (khong co may cham).
+export function finishAloud(raw, key, score, now = Date.now()) {
+  const pet = settle(raw, now)
+  const aloud = pet.aloud ?? {}
+  const first = aloud[key] === undefined
+  const leaves = first ? 5 : 0
+  return {
+    leaves,
+    first,
+    pet: {
+      ...pet,
+      bonus: pet.bonus + leaves,
+      love: pet.love + (first ? 5 : 0),
+      needs: { ...pet.needs, joy: clamp(pet.needs.joy + 15) },
+      aloud: { ...aloud, [key]: Math.max(aloud[key] ?? 0, score) }
     }
   }
 }

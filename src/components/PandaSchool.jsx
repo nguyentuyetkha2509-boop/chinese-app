@@ -5,6 +5,7 @@ import { shuffle } from '../lib/quiz'
 import { playCelebrate, playCorrect, playPop, playWrong } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
 import { speakChinese, stopSpeaking } from '../lib/tts'
+import PandaListen from './PandaListen'
 import PandaPet from './PandaPet'
 import PetScene from './PetScene'
 
@@ -31,7 +32,7 @@ function Classroom({ stage, worn, mood, trick, speech, onSpeech, compact }) {
       <button onClick={onSpeech} className={`absolute top-2 rounded-2xl bg-white/95 px-2 py-1.5 text-center shadow-md ${compact ? 'left-[35%] right-[25%]' : 'right-3 max-w-[58%]'}`} aria-live="polite">
         <span className="block text-base leading-tight text-gray-800">{speech.hanzi}</span>
         <span className="block text-xs leading-tight text-brand-600">{speech.pinyin}</span>
-        <span className="block text-xs leading-tight text-gray-600">{speech.meaning}</span>
+        <span className={`block text-xs leading-tight text-gray-600 ${compact ? '[@media(max-height:620px)]:hidden' : ''}`}>{speech.meaning}</span>
       </button>
     </div>
   )
@@ -47,7 +48,7 @@ const TEACHER = {
 
 // Bai doc mac dinh chi co chu Han. Cham mot cau moi hien phien am va nghia cua dung cau do,
 // de nguoi hoc thu doc truoc roi moi nho tro giup.
-function Lesson({ lesson, stage, worn, onFinish, onExit }) {
+function Lesson({ lesson, stage, worn, onFinish, onAloud, onExit }) {
   const [question, setQuestion] = useState(-1) // -1 la dang doc bai
   const [open, setOpen] = useState([]) // dong dang mo tro giup
   const [peeked, setPeeked] = useState([]) // dong da tung can tro giup
@@ -120,7 +121,10 @@ function Lesson({ lesson, stage, worn, onFinish, onExit }) {
           <p className="mt-1 text-sm text-gray-600">{alone === lesson.lines.length ? 'Giỏi quá! Thử bài khó hơn xem sao.' : 'Hôm sau đọc lại bài này, bạn sẽ thấy dễ hơn nhiều.'}</p>
         </div>
         {result.first && <p className="mt-3 text-base text-teal-700">Mang về {result.leaves} lá trúc 🎋 và {result.xp} XP</p>}
-        <button onClick={onExit} className="mt-4 w-full rounded-2xl bg-brand-700 py-3 text-lg text-white">
+        <button onClick={onAloud} className="mt-4 w-full rounded-2xl bg-sky-500 py-3 text-lg text-white">
+          🎤 Đọc to cho gấu nghe
+        </button>
+        <button onClick={onExit} className="mt-2 w-full rounded-2xl bg-brand-700 py-3 text-lg text-white">
           Về lớp học
         </button>
       </div>
@@ -198,10 +202,13 @@ function Lesson({ lesson, stage, worn, onFinish, onExit }) {
           </>
         ) : (
           <div className="flex gap-2">
-            <button onClick={() => speakChinese(lesson.lines.map((l) => l[0]).join(''))} className="shrink-0 rounded-2xl bg-white px-4 py-3 text-base text-brand-700 shadow-sm">
-              🔊 Nghe cả bài
+            <button onClick={() => speakChinese(lesson.lines.map((l) => l[0]).join(''))} aria-label="Nghe cả bài" className="shrink-0 rounded-2xl bg-white px-4 py-3 text-base text-brand-700 shadow-sm">
+              🔊
             </button>
-            <button onClick={() => goTo(0)} className="flex-1 rounded-2xl bg-brand-700 py-3 text-lg text-white">
+            <button onClick={onAloud} aria-label="Đọc to cho gấu nghe" className="shrink-0 rounded-2xl bg-sky-500 px-4 py-3 text-base text-white">
+              🎤 Đọc to
+            </button>
+            <button onClick={() => goTo(0)} className="min-w-0 flex-1 whitespace-nowrap rounded-2xl bg-brand-700 py-3 text-base text-white">
               Đọc xong
             </button>
           </div>
@@ -267,7 +274,9 @@ function SchoolYard({ pet, stage, worn, notice, onPick, onGame, onExit }) {
                   <span className="block text-lg leading-tight">{l.hanzi}</span>
                   <span className="block text-sm opacity-80">{l.meaning}</span>
                 </span>
-                <span className="shrink-0 text-sm">{school[l.key] !== undefined ? flowersText(school[l.key]) : l === next ? 'Vào học →' : ''}</span>
+                <span className="shrink-0 text-sm">{school[l.key] !== undefined ? flowersText(school[l.key]) : l === next ? 'Vào học →' : ''}
+                  {pet.aloud?.[l.key] !== undefined && <span className="block text-right">🎤 {pet.aloud[l.key] ? `${pet.aloud[l.key]}%` : '✓'}</span>}
+                </span>
               </button>
             </li>
           ))}
@@ -294,8 +303,15 @@ function SchoolYard({ pet, stage, worn, notice, onPick, onGame, onExit }) {
   )
 }
 
-export default function PandaSchool({ pet, stage, worn, notice, onFinish, onGame, onExit }) {
+export default function PandaSchool({ pet, stage, worn, notice, onFinish, onAloud, onGame, onExit }) {
   const [lesson, setLesson] = useState(null)
+  const [aloud, setAloud] = useState(false)
+  // Da tra loi cau hoi roi thi ve lop, chua thi quay lai bai de lam not
+  function leaveAloud() {
+    setAloud(false)
+    if (pet.school?.[lesson.key] !== undefined) setLesson(null)
+  }
+
   // Den truong thi deo cap, tru khi nguoi choi da tu chon mon deo lung khac
   const dressed = { ...worn, back: worn.back || 'schoolbag' }
   return (
@@ -305,8 +321,10 @@ export default function PandaSchool({ pet, stage, worn, notice, onFinish, onGame
       aria-modal="true"
       aria-label="Gấu đi học"
     >
-      {lesson ? (
-        <Lesson lesson={lesson} stage={stage} worn={dressed} onFinish={onFinish} onExit={() => setLesson(null)} />
+      {lesson && aloud ? (
+        <PandaListen lesson={lesson} stage={stage} worn={dressed} onDone={onAloud} onExit={leaveAloud} />
+      ) : lesson ? (
+        <Lesson lesson={lesson} stage={stage} worn={dressed} onFinish={onFinish} onAloud={() => setAloud(true)} onExit={() => setLesson(null)} />
       ) : (
         <SchoolYard pet={pet} stage={stage} worn={dressed} notice={notice} onPick={setLesson} onGame={onGame} onExit={onExit} />
       )}

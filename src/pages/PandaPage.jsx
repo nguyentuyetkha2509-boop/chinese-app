@@ -31,6 +31,7 @@ import {
   cravingOf,
   cuddle,
   feed,
+  finishAloud,
   finishLesson,
   finishTrip,
   gameLeavesLeft,
@@ -236,6 +237,13 @@ export default function PandaPage() {
     const gained = first ? XP_REWARDS.storyComplete + flowers * XP_REWARDS.storyQuizCorrect : 0
     if (gained) addXp(gained)
     return { leaves: got, first, xp: gained }
+  }
+
+  function handleAloud(key, score) {
+    const { pet: next, leaves: got, first } = finishAloud(pet, key, score)
+    commit(next)
+    if (first) addXp(XP_REWARDS.readAloud)
+    return { leaves: got, first, xp: XP_REWARDS.readAloud }
   }
 
   function endBath() {
@@ -539,7 +547,7 @@ export default function PandaPage() {
         <PandaAdventure pet={pet} dailyXp={dailyXp} stage={stage} worn={pet.worn} onFinish={handleTrip} onExit={() => setAdventure(false)} />
       )}
       {school && (
-        <PandaSchool pet={pet} stage={stage} worn={pet.worn} notice={notice} onFinish={handleLesson} onGame={startGame} onExit={() => { setSchool(false); say(LINES.study[0]) }} />
+        <PandaSchool pet={pet} stage={stage} worn={pet.worn} notice={notice} onFinish={handleLesson} onAloud={handleAloud} onGame={startGame} onExit={() => { setSchool(false); say(LINES.study[0]) }} />
       )}
       {bath && (
         <PandaBath stage={stage} dirty={pet.needs.clean < 45} onDone={endBath} onExit={() => setBath(false)} />

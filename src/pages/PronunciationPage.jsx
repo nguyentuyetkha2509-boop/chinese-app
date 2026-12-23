@@ -8,6 +8,7 @@ import { playCorrect, playWrong, playCelebrate } from '../lib/sfx'
 import { XP_REWARDS } from '../lib/gamification'
 import { VolumeIcon, RecordIcon, RobotIcon } from '../components/Icons'
 import { beginRecordAudio, endRecordAudio } from '../lib/audioSession'
+import { SpeechRecognitionCtor, describeMicError, pickSupportedMimeType } from '../lib/mic'
 import LevelTabs from '../components/LevelTabs'
 import { accentFor } from '../lib/colors'
 import CelebrationBadge from '../components/CelebrationBadge'
@@ -217,43 +218,12 @@ function ListenBrowse({ words }) {
   )
 }
 
-// Safari/iOS khong ho tro audio/webm - phai hoi trinh duyet dinh dang nao no
-// thuc su dung roi gan dung vao Blob, neu khong audio ghi duoc se khong phat lai duoc.
-// Tra ve cau huong dan theo dung nguyen nhan loi micro, de nguoi dung biet can lam gi
-// thay vi mot cau chung chung.
-function describeMicError(e) {
-  switch (e?.name) {
-    case 'NotAllowedError':
-    case 'SecurityError':
-      return 'Chưa được phép dùng micro. Trên iPhone: vào Cài đặt → Safari → Micrô (hoặc Cài đặt → Safari → Cài đặt trang web) và chọn Cho phép, rồi đóng hẳn app và mở lại.'
-    case 'NotFoundError':
-      return 'Không tìm thấy micro trên thiết bị này.'
-    case 'NotReadableError':
-    case 'AbortError':
-      return 'Micro đang bị ứng dụng hoặc tab khác chiếm. Đóng các nơi đang dùng micro (cuộc gọi, ghi âm, tab khác) rồi thử lại.'
-    case 'Unsupported':
-      return 'Trình duyệt này chưa hỗ trợ ghi âm. Hãy mở app bằng Safari hoặc Chrome bản mới.'
-    default:
-      return `Không ghi âm được (${e?.name || 'lỗi không rõ'}). Hãy thử đóng hẳn app, mở lại và cấp quyền micro.`
-  }
-}
-
-const MIME_CANDIDATES = ['audio/webm', 'audio/mp4', 'audio/ogg']
-
-function pickSupportedMimeType() {
-  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return ''
-  return MIME_CANDIDATES.find((t) => MediaRecorder.isTypeSupported(t)) || ''
-}
-
 // "AI so sanh phat am": dung Web Speech API (nhan dien giong noi co san cua
 // trinh duyet, mien phi, khong can server/API key) de nghe thu ban vua noi
 // chu/tu gi roi doi chieu voi tu mau. Khong phan tich sau duoc do chuan thanh
 // dieu nhu dich vu tra phi chuyen dung, nhung sai thanh dieu thuong cung khien
 // engine nhan nham sang tu/am khac nen van bat duoc phan nao. Chrome/Android
 // ho tro tot, Safari/iOS thuong khong ho tro hoac rat han che.
-const SpeechRecognitionCtor =
-  typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null
-
 function normalizeHanzi(s) {
   return (s || '').replace(/[，。！？、\s.,!?]/g, '').trim()
 }
