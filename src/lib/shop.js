@@ -1,6 +1,6 @@
 // Luat tro "Gau mo tiem": sinh yeu cau cua khach, cham gio hang, tinh tien, nang cap.
 // Toan ham thuan, so ngau nhien truyen vao duoc de script kiem tra chay lai dung mot khach.
-import { ALL_GEAR, CLIENTS, GOODS, HELLOS, NEWS, RIDDLES, STAGES, START_GOODS } from '../data/shop'
+import { ALL_GEAR, BUILDS, CLIENTS, GOODS, HELLOS, NEWS, RIDDLES, STAGES, START_GOODS } from '../data/shop'
 import { todayKey } from './date'
 import { readNumber } from './tycoon'
 
@@ -9,6 +9,9 @@ export const DAY_XP = 60
 export const SHIFT = 6
 export const BRANCH_COST = 2000
 export const STAGE_LEAVES = 10
+// Khoi nghiep: von it, ke trong, phai tu nhap hang dau tien
+export const START_MONEY = 30
+export const CASE = 5
 const XP_PER_CLIENT = 3
 const KNOWN = 2
 
@@ -20,7 +23,9 @@ export function normalize(saved, day = todayKey()) {
     v: 1,
     stage: Math.min(Math.max(n(s.stage), 0), STAGES.length - 1),
     gear: ALL_GEAR.filter((x) => s.gear?.includes(x.key)).map((x) => x.key),
-    money: n(s.money),
+    builds: BUILDS.filter((x) => s.builds?.includes(x.key)).map((x) => x.key),
+    stock: Object.fromEntries(Object.keys(GOODS).filter((k) => n(s.stock?.[k]) > 0).map((k) => [k, s.stock[k]])),
+    money: Number.isFinite(s.money) ? s.money : START_MONEY,
     total: n(s.total),
     served: n(s.served),
     shifts: n(s.shifts),
@@ -38,27 +43,79 @@ export function normalize(saved, day = todayKey()) {
 export const goodsOf = (state) => [...START_GOODS, ...ALL_GEAR.filter((x) => state.gear.includes(x.key)).flatMap((x) => x.goods)]
 export const isKnown = (state, key) => (state.known[key] ?? 0) >= KNOWN
 
-/* ---------- Nang cap ---------- */
+/* ---------- Kho hang: mua si, ban le ---------- */
 
-// Viec tiep theo cua tiem: mua ke hang con thieu, du ke thi len chang, het chang thi mo chi nhanh
-export function nextGoal(state) {
-  const here = STAGES[state.stage]
-  const gear = here.gear.find((x) => !state.gear.includes(x.key))
-  if (gear) return { kind: 'gear', key: gear.key, emoji: gear.emoji, name: gear.name, cost: gear.cost }
-  const up = STAGES[state.stage + 1]
-  if (up) return { kind: 'stage', key: up.key, emoji: '🏗️', name: up.name, cost: here.up }
-  return { kind: 'branch', key: 'branch', emoji: '🏪', name: ['开分店', 'kāi fēndiàn', 'Mở chi nhánh mới'], cost: BRANCH_COST }
+export const stockOf = (state, key) => state.stock[key] ?? 0
+export const unitCost = (key) => Math.max(1, Math.round(GOODS[key].price * 0.6))
+export const caseCost = (key) => unitCost(key) * CASE
+const gain = (state, field) => BUILDS.reduce((sum, b) => sum + (state.builds.includes(b.key) ? b[field] ?? 0 : 0), 0)
+export const roomOf = (state) => 10 + gain(state, 'room')
+export const shiftSize = (state) => SHIFT + gain(state, 'clients')
+export const inStock = (state) => goodsOf(state).filter((k) => stockOf(state, k) > 0)
+export const canStock = (state, key) => stockOf(state, key) + CASE <= roomOf(state) && state.money >= caseCost(key)
+
+export function restock(raw, key, day = todayKey()) {
+  const state = normalize(raw, day)
+  if (!canStock(state, key)) return null
+  return { ...state, money: state.money - caseCost(key), stock: { ...state.stock, [key]: stockOf(state, key) + CASE } }
 }
 
-export function buyGoal(raw, day = todayKey()) {
+// Nhap nhanh: mon nao sap het thi them mot thung, re truoc de von it van bay duoc nhieu mon
+export function restockAll(raw, day = todayKey()) {
+  let state = normalize(raw, day)
+  const low = goodsOf(state).filter((k) => stockOf(state, k) < CASE).sort((a, b) => stockOf(state, a) - stockOf(state, b) || caseCost(a) - caseCost(b))
+  const spent = state.money
+  for (const k of low) state = restock(state, k, day) ?? state
+  return spent === state.money ? null : { state, spent: spent - state.money }
+}
+
+// Lo tieu het von ma ke trong thi co nguoi gop von, khong bao gio bi ket
+export const LOAN = 30
+export const isBroke = (state) => !inStock(state).length && !goodsOf(state).some((k) => canStock(state, k))
+export const borrow = (raw, day = todayKey()) => { const s = normalize(raw, day); return { ...s, money: s.money + LOAN } }
+
+// Tong tai san: tien mat, hang trong kho va moi thu da xay
+export function worthOf(state) {
+  const goods = Object.entries(state.stock).reduce((sum, [k, n]) => sum + unitCost(k) * n, 0)
+  const gear = ALL_GEAR.filter((x) => state.gear.includes(x.key)).reduce((sum, x) => sum + x.cost, 0)
+  const builds = BUILDS.filter((x) => state.builds.includes(x.key)).reduce((sum, x) => sum + x.cost, 0)
+  const ups = STAGES.slice(0, state.stage).reduce((sum, x) => sum + x.up, 0)
+  return state.money + goods + gear + builds + ups + state.branches * BRANCH_COST
+}
+
+/* ---------- Nang cap ---------- */
+
+// Moi thu dang mua duoc, nguoi choi tu chon dau tu cai nao truoc
+export function plansOf(state) {
+  const here = STAGES[state.stage]
+  const left = here.gear.filter((x) => !state.gear.includes(x.key))
+  const plans = [
+    ...left.map((x) => ({ kind: 'gear', key: x.key, emoji: x.emoji, name: x.name, cost: x.cost, goods: x.goods })),
+    ...BUILDS.filter((x) => x.stage <= state.stage && !state.builds.includes(x.key)).map((x) => ({ ...x, kind: 'build' }))
+  ]
+  const up = STAGES[state.stage + 1]
+  if (up) plans.push({ kind: 'stage', key: up.key, emoji: '🏗️', name: up.name, cost: here.up, locked: left.length })
+  else if (!left.length) plans.push({ kind: 'branch', key: 'branch', emoji: '🏪', name: ['开分店', 'kāi fēndiàn', 'Mở chi nhánh mới'], cost: BRANCH_COST })
+  return plans
+}
+
+// Muc tieu goi y: ke hang con thieu, roi len chang
+export const nextGoal = (state) => plansOf(state).find((p) => p.kind !== 'build' && !p.locked)
+
+export function invest(raw, key, day = todayKey()) {
   const state = normalize(raw, day)
-  const goal = nextGoal(state)
-  if (state.money < goal.cost) return null
-  const next = { ...state, money: state.money - goal.cost }
-  if (goal.kind === 'gear') next.gear = [...state.gear, goal.key]
-  if (goal.kind === 'stage') next.stage = state.stage + 1
-  if (goal.kind === 'branch') next.branches = state.branches + 1
-  return { state: next, goal, leaves: goal.kind === 'stage' ? STAGE_LEAVES : 0 }
+  const plan = plansOf(state).find((p) => p.key === key)
+  if (!plan || plan.locked || state.money < plan.cost) return null
+  const next = { ...state, money: state.money - plan.cost }
+  if (plan.kind === 'gear') {
+    next.gear = [...state.gear, plan.key]
+    // Ke moi ve kem san mot it hang de ban thu ngay
+    next.stock = { ...state.stock, ...Object.fromEntries(plan.goods.map((k) => [k, 3])) }
+  }
+  if (plan.kind === 'build') next.builds = [...state.builds, plan.key]
+  if (plan.kind === 'stage') next.stage = state.stage + 1
+  if (plan.kind === 'branch') next.branches = state.branches + 1
+  return { state: next, plan, leaves: plan.kind === 'stage' ? STAGE_LEAVES : 0 }
 }
 
 /* ---------- Cau noi cua khach ---------- */
@@ -83,9 +140,11 @@ export function amount(n, good) {
 const cap = (s) => s[0].toUpperCase() + s.slice(1)
 
 // Lay hang yeu/moi truoc de nguoi choi gap lai cho den khi nho
-function choose(state, count_, random, filter = () => true) {
-  const all = goodsOf(state).filter(filter)
+function choose(state, count_, random) {
+  const all = inStock(state)
   const fresh = all.filter((k) => !isKnown(state, k))
+  // Mon hot trong tin buoi sang thi khach hoi nhieu hon
+  if (state.hot && all.includes(state.hot) && random() < 0.4) return [state.hot, ...sample(all.filter((k) => k !== state.hot), count_ - 1, random)]
   const first = fresh.length && random() < 0.6 ? [pickOf(fresh, random)] : []
   return [...first, ...sample(all.filter((k) => !first.includes(k)), count_ - first.length, random)]
 }
@@ -104,6 +163,7 @@ const MAKERS = {
   // Doi y giua chung
   swap(state, random) {
     const [a, b] = choose(state, 2, random)
+    if (!b) return null
     const n = few(random, 2)
     const x = amount(n, GOODS[a])
     const y = amount(n, GOODS[b])
@@ -125,17 +185,18 @@ const MAKERS = {
     }
   },
   riddle(state, random) {
-    const have = goodsOf(state)
+    const have = inStock(state)
     const pool = RIDDLES.filter((r) => r.stage <= state.stage && r.ok.some((k) => have.includes(k)))
     const fresh = pool.filter((r) => r.stage === state.stage)
     const r = pickOf(fresh.length && random() < 0.6 ? fresh : pool, random)
+    if (!r) return null
     return { any: r.ok.filter((k) => have.includes(k)), say: r.say }
   },
   // So sanh: B nhieu hon A may cai
   compare(state, random) {
     const a = choose(state, 1, random)[0]
     // Cung luong tu moi so sanh nhieu hon, it hon duoc
-    const mates = goodsOf(state).filter((k) => k !== a && GOODS[k].m === GOODS[a].m)
+    const mates = inStock(state).filter((k) => k !== a && GOODS[k].m === GOODS[a].m)
     if (!mates.length) return null
     const b = pickOf(mates, random)
     const n = 2 + Math.floor(random() * 2)
@@ -154,6 +215,7 @@ const MAKERS = {
   // Chia theo dau nguoi
   family(state, random) {
     const [a, b] = choose(state, 2, random)
+    if (!b) return null
     const n = 3 + Math.floor(random() * 3)
     const each = count(1, GOODS[a])
     const y = amount(1, GOODS[b])
@@ -192,16 +254,28 @@ const MENU = [
 const priceOf = (need) => Object.entries(need).reduce((sum, [k, n]) => sum + GOODS[k].price * n, 0)
 
 export function makeClient(raw, last = {}, random = Math.random) {
-  const state = normalize(raw)
+  const state = { ...normalize(raw), hot: last.hot }
+  if (!inStock(state).length) return null
   const kinds = MENU[state.stage].filter((k) => k !== last.kind || k === 'list')
   let kind = state.served === 0 ? 'list' : pickOf(kinds, random)
-  let order = MAKERS[kind](state, random)
-  if (!order || (order.say[0] === last.say)) { kind = 'list'; order = MAKERS.list(state, random) }
+  let order = null
+  // Khach chi hoi so hang con trong kho; kho can qua thi mua dung mot mon mot cai
+  for (let i = 0; i < 12 && !order; i++) {
+    const made = MAKERS[kind](state, random)
+    if (made && (made.say[0] !== last.say || i > 8) && Object.entries(made.need ?? {}).every(([k, n]) => stockOf(state, k) >= n)) order = made
+    else if (i > 4) kind = 'list'
+  }
+  if (!order) {
+    kind = 'list'
+    const k = pickOf(inStock(state), random)
+    const t = amount(1, GOODS[k])
+    order = { need: { [k]: 1 }, say: [`我要${t[0]}。`, `Wǒ yào ${t[1]}.`, `Cho mình ${t[2]}.`] }
+  }
   const [face, name] = pickOf(CLIENTS.filter((c) => c[0] !== last.face), random)
   const hello = pickOf(HELLOS, random)
   // Ke bay: mon can, mon cung ke de gay nhieu, roi mon bat ky
   const wanted = order.any ?? Object.keys(order.need ?? {})
-  const have = goodsOf(state)
+  const have = goodsOf(state).sort((a, b) => Number(stockOf(state, b) > 0) - Number(stockOf(state, a) > 0))
   const size = state.gear.length < 2 ? 6 : state.stage < 2 ? 9 : 12
   const said = have.filter((k) => !wanted.includes(k) && order.say[0].includes(GOODS[k].h))
   const mates = ALL_GEAR.filter((x) => x.goods.some((k) => wanted.includes(k))).flatMap((x) => x.goods)
@@ -263,8 +337,8 @@ export function serveClient(raw, order, basket, how, day = todayKey()) {
   const clean = how.tries === 0 && !how.peeked
   const bill = billOf(order, basket)
   const streak = how.tries === 0 ? state.streak + 1 : 0
-  const base = how.tries > 1 ? Math.ceil(bill / 2) : bill
-  const tip = clean ? Math.max(1, Math.round((bill * (20 + streakBoost(state.streak))) / 100)) : 0
+  const base = bill
+  const tip = clean ? Math.max(1, Math.round((bill * (20 + streakBoost(state.streak) + gain(state, 'tip'))) / 100)) : 0
   const extra = how.change ? Math.max(1, Math.round(bill * 0.2)) : 0
   const special = how.special ? Math.max(1, Math.round(bill * 0.3)) : 0
   const branch = Math.round((bill * Math.min(state.branches, 20) * 5) / 100)
@@ -272,13 +346,19 @@ export function serveClient(raw, order, basket, how, day = todayKey()) {
   const right = state.right + (clean ? 1 : 0)
   const leaves = clean && right % 2 === 0 && state.leaves < DAY_LEAVES ? 1 : 0
   const xp = clean ? Math.max(0, Math.min(XP_PER_CLIENT, DAY_XP - state.xp)) : 0
+  const sold = order.aisle ? [] : Object.entries(basket).filter(([, n]) => n > 0)
+  const cost = sold.reduce((sum, [k, n]) => sum + unitCost(k) * n, 0)
+  const stock = { ...state.stock }
+  for (const [k, n] of sold) stock[k] = Math.max(0, stockOf(state, k) - n)
   const keys = order.any ? Object.keys(basket).filter((k) => basket[k] > 0) : Object.keys(order.need ?? {})
   return {
     fee: { base, tip, extra, special, branch, total },
+    cost,
     leaves,
     xp,
     state: {
       ...state,
+      stock,
       money: state.money + total,
       total: state.total + total,
       served: state.served + 1,

@@ -23,7 +23,7 @@ const Tree = ({ x, s = 1 }) => (
 )
 
 // Hang bay trong cua kinh lay tu ke da mua, nen mua ke nao la thay ngay ke do
-function Shelves({ x, y, w, h, gear }) {
+function Shelves({ x, y, w, h, gear, stock }) {
   const owned = ALL_GEAR.filter((g) => gear.includes(g.key))
   const groups = [START_GOODS, ...owned.map((g) => g.goods)]
   const rows = h > 80 ? 4 : h > 50 ? 3 : 2
@@ -32,19 +32,21 @@ function Shelves({ x, y, w, h, gear }) {
   const goods = groups.flat()
   // Kho nhieu hon cho bay: moi ke gop mot mon truoc, roi moi quay lai mon thu hai
   const spread = [0, 1, 2, 3, 4, 5].flatMap((i) => groups.map((list) => list[i]).filter(Boolean))
+  // Mon het hang de lo cho trong tren ke, nhin la biet can nhap them
   const shown = (goods.length > rows * cols ? spread : goods).slice(0, rows * cols)
   return (
     <>
       {Array.from({ length: rows }, (_, r) => <rect key={r} x={x} y={y + (r + 1) * row - 4} width={w} height="4" fill="#c99a63" />)}
       {shown.map((k, i) => (
-        <text key={k} x={x + 10 + (i % cols) * 19} y={y + (Math.floor(i / cols) + 1) * row - 6} textAnchor="middle" fontSize="13">{GOODS[k].emoji}</text>
+        <text key={k} x={x + 10 + (i % cols) * 19} y={y + (Math.floor(i / cols) + 1) * row - 6} textAnchor="middle" fontSize="13" opacity={stock[k] > 0 ? 1 : 0.12}>{GOODS[k].emoji}</text>
       ))}
     </>
   )
 }
 
-export default function Storefront({ stage, gear, branches = 0, grown }) {
+export default function Storefront({ stage, gear, builds = [], stock, branches = 0, grown }) {
   const look = LOOKS[stage]
+  const has = (key) => builds.includes(key)
   const x0 = 180 - look.w / 2
   const top = GROUND - look.h
   const door = stage < 1 ? 0 : 46
@@ -72,12 +74,13 @@ export default function Storefront({ stage, gear, branches = 0, grown }) {
       {stage < 3 && <><Tree x={26} s={1.1} /><Tree x={338} s={0.9} /></>}
 
       <g key={`${stage}-${grown ?? ''}`} className={grown ? 'animate-pop-in' : ''} style={{ transformOrigin: `180px ${GROUND}px` }}>
+        {has('store') && <g><path d={`M${x0 - 26} ${GROUND} v-58 l22 -14 l22 14 v58z`} fill="#c9b8a4" {...EDGE} /><text x={x0 - 13} y={GROUND - 34} textAnchor="middle" fontSize="13">📦</text></g>}
         {stage === 4 && <><rect x={x0 + 22} y={top - 34} width={look.w - 44} height="40" fill="#e3d4fb" {...EDGE} />{Array.from({ length: 11 }, (_, i) => <rect key={i} x={x0 + 34 + i * 25} y={top - 26} width="15" height="18" rx="2" fill="#bfe3ff" {...THIN} />)}</>}
         <rect x={x0} y={top} width={look.w} height={look.h} rx="6" fill={look.wall} {...EDGE} />
         <rect x={x0 + 6} y={top + 5} width={look.w - 12} height="23" rx="5" fill={look.sign} {...EDGE} />
         <text x="180" y={top + 22} textAnchor="middle" fontSize="15" fontWeight="800" fill="#fff">🐼 {title}</text>
         <rect x={x0 + 12} y={glassTop} width={glassW} height={glassH} rx="3" fill={look.night ? '#fff2c4' : '#f3fbff'} {...EDGE} />
-        <Shelves x={x0 + 14} y={glassTop} w={glassW - 4} h={glassH} gear={gear} />
+        <Shelves x={x0 + 14} y={glassTop} w={glassW - 4} h={glassH} gear={gear} stock={stock} />
         <rect x={x0 + 12} y={glassTop} width={glassW} height={glassH} rx="3" fill="none" {...EDGE} />
         {door > 0 && (
           <g transform={`translate(${x0 + look.w - 12 - door} 0)`}>
@@ -92,10 +95,18 @@ export default function Storefront({ stage, gear, branches = 0, grown }) {
           <path key={i} d={`M${x0 + i * sw} ${top + 31} h${sw} v10 a${sw / 2} 7 0 0 1 ${-sw} 0z`} fill={i % 2 ? '#fff' : look.stripe} {...THIN} />
         ))}
         {stage === 0 && <rect x={x0 + 6} y={GROUND - 15} width={look.w - 12} height="15" fill="#c98b52" {...EDGE} />}
-        {stage > 2 && [[x0 + 8, '🛒'], [x0 + 28, '🛒']].map(([x, e]) => <text key={x} x={x} y={GROUND + 18} fontSize="20">{e}</text>)}
+        {has('sign') && Array.from({ length: Math.round(look.w / 14) }, (_, i) => <circle key={i} className={i % 2 ? 'pet-hint' : undefined} cx={x0 + 10 + i * 14} cy={top + 5} r="2.6" fill={i % 2 ? '#fff3a8' : '#ffd95e'} {...THIN} strokeWidth="0.8" />)}
+        {has('lights') && <g><path d={`M${x0} ${top + 48} q${look.w / 4} 16 ${look.w / 2} 0 t${look.w / 2} 0`} fill="none" {...THIN} />{Array.from({ length: 13 }, (_, i) => <circle key={i} cx={x0 + 6 + (i * (look.w - 12)) / 12} cy={top + 49 + Math.sin((i / 12) * Math.PI * 2) * 8} r="3.4" fill={['#ff6b6b', '#ffd95e', '#4cc38a', '#5aa9ff'][i % 4]} />)}</g>}
+        {has('screen') && <g><rect x={x0 + 14} y={top - 30} width="62" height="32" rx="3" fill="#1b1f4b" {...EDGE} /><text x={x0 + 45} y={top - 10} textAnchor="middle" fontSize="13" fontWeight="800" fill="#ffd95e">大减价</text></g>}
+        {has('cafe') && <text x="180" y={top - 34} textAnchor="middle" fontSize="26">⛱️☕⛱️</text>}
+        {has('cat') && <text x={x0 + look.w - 26 - door} y={GROUND + 2} textAnchor="middle" fontSize="22">🐱</text>}
+        {has('tables') && <text x={x0 + 30} y={GROUND + 20} textAnchor="middle" fontSize="26">⛱️</text>}
+        {has('garden') && <text x="180" y={GROUND + 26} textAnchor="middle" fontSize="15">🌷🌼🌷🌻🌷🌼🌷</text>}
+        {stage > 2 && [[x0 + look.w - 50, '🛒'], [x0 + look.w - 28, '🛒']].map(([x, e]) => <text key={x} x={x} y={GROUND + 18} fontSize="20">{e}</text>)}
         {branches > 0 && <g><rect x={x0 + look.w - 86} y={top - 20} width="78" height="22" rx="11" fill="#ffd95e" {...EDGE} /><text x={x0 + look.w - 47} y={top - 4.5} textAnchor="middle" fontSize="12" fontWeight="700" fill={INK}>分店 × {branches}</text></g>}
       </g>
-      {stage > 1 && <text x="318" y={GROUND + 52} fontSize="24">{stage > 3 ? '🚚' : '🛵'}</text>}
+      {has('scooter') && <text x="300" y={GROUND + 41} fontSize="24">🛵</text>}
+      {has('parking') && <text x="24" y={GROUND + 41} fontSize="22">🅿️🚗🚙</text>}
     </svg>
   )
 }

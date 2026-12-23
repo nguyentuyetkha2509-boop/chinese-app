@@ -137,6 +137,22 @@ export function playPop() {
   })
 }
 
+// Xu vang roi vao tui: moi dong xu la hai tieng kim loai lech nhau (chuong khong dung quang tam
+// nen nghe ra kim loai chu khong ra not nhac), cuoi cung la tieng "bup" cua mieng tui.
+export function playCoins(count = 5) {
+  playScheduled((audioCtx, now) => {
+    const n = Math.min(12, Math.max(3, count))
+    for (let i = 0; i < n; i++) {
+      const at = now + i * 0.075 + Math.random() * 0.02
+      const f = 1900 + Math.random() * 900
+      tone(audioCtx, f, at, 0.22, { type: 'triangle', level: BASE_LEVEL * 0.7 })
+      tone(audioCtx, f * 1.49, at + 0.012, 0.28, { level: BASE_LEVEL * 0.55 })
+      tone(audioCtx, f * 2.32, at + 0.004, 0.09, { level: BASE_LEVEL * 0.3 })
+    }
+    tone(audioCtx, 190, now + n * 0.075 + 0.03, 0.14, { level: BASE_LEVEL * 1.1 })
+  })
+}
+
 export function playMunch() {
   playScheduled((audioCtx, now) => {
     for (let i = 0; i < 4; i++) tone(audioCtx, i % 2 ? 260 : 330, now + i * 0.17, 0.07, { type: 'triangle' })

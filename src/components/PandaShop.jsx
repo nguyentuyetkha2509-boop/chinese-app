@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ALL_GEAR, GOODS, STAGES, THANKS, WRONGS } from '../data/shop'
-import { billOf, buyGoal, checkBasket, goodsOf, isKnown, makeChange, makeClient, makeNews, nextGoal, normalize, serveClient, SHIFT, whyWrong } from '../lib/shop'
-import { playCelebrate, playCorrect, playFlip, playPop, playWrong } from '../lib/sfx'
+import { billOf, borrow, canStock, CASE, caseCost, checkBasket, goodsOf, inStock, invest, isBroke, isKnown, LOAN, makeChange, makeClient, makeNews, nextGoal, normalize, plansOf, restock, restockAll, roomOf, serveClient, shiftSize, stockOf, unitCost, whyWrong, worthOf } from '../lib/shop'
+import { playCelebrate, playCoins, playCorrect, playFlip, playPop, playWrong } from '../lib/sfx'
 import { speakChinese, stopSpeaking } from '../lib/tts'
 import PandaPet from './PandaPet'
 import Storefront from './shop/Storefront'
@@ -20,29 +20,131 @@ function Say({ text, open, className = 'text-xl' }) {
   )
 }
 
-function Bar({ left, onLeft, label, title, sub, money }) {
+// So tien chay dan len cung nhip voi xu roi vao tui
+function useCountUp(value) {
+  const [shown, setShown] = useState(value)
+  const from = useRef(value)
+  useEffect(() => {
+    const start = from.current
+    from.current = value
+    if (value <= start) { setShown(value); return undefined }
+    let step = 0
+    const timer = setInterval(() => {
+      step += 1
+      setShown(step >= 12 ? value : Math.round(start + ((value - start) * step) / 12))
+      if (step >= 12) clearInterval(timer)
+    }, 60)
+    return () => { clearInterval(timer); setShown(value) }
+  }, [value])
+  return shown
+}
+
+function Bar({ left, onLeft, label, title, sub, money, coins = 0 }) {
+  const shown = useCountUp(money)
   return (
-    <div className="flex shrink-0 items-center gap-1 px-4 pb-1">
+    <div className="relative z-10 flex shrink-0 items-center gap-1 px-4 pb-1">
       <button onClick={onLeft} aria-label={label} className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl text-gray-600">{left}</button>
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-base leading-tight text-brand-800">{title}</h2>
         <p className="truncate text-xs text-gray-600">{sub}</p>
       </div>
-      <span key={money} className="animate-pop-in whitespace-nowrap text-lg text-gold-700">💰 {money}元</span>
+      <span className="relative whitespace-nowrap text-lg text-gold-700">
+        <span className={`inline-block ${coins ? 'pet-bag' : ''}`}>💰</span> {shown}元
+        {/* Xu bay tu giua man hinh len tui tien */}
+        {Array.from({ length: coins }, (_, i) => (
+          <span key={i} aria-hidden="true" className="pet-coin pointer-events-none absolute text-2xl" style={{ left: -150 + ((i * 37) % 90), top: 170, '--sx': `${((i * 53) % 70) - 35}px`, '--dx': `${150 - ((i * 37) % 90)}px`, '--dy': '-170px', animationDelay: `${i * 0.075}s` }}>🪙</span>
+        ))}
+      </span>
     </div>
   )
 }
 
-function Goal({ state, onBuy }) {
+function Goal({ state, onOpen }) {
   const goal = nextGoal(state)
   const ready = state.money >= goal.cost
-  const what = goal.kind === 'stage' ? `Lên ${goal.name[2]}` : goal.name[2]
-  if (ready) return <button onClick={onBuy} className="pet-bubble w-full truncate rounded-2xl bg-teal-600 px-3 py-3 text-sm text-white">{goal.emoji} {what} · {goal.cost}元</button>
   return (
-    <div className="rounded-2xl bg-white p-2.5 shadow-sm">
-      <p className="flex items-baseline justify-between gap-2 text-sm"><span className="min-w-0 truncate text-gray-700">🎯 {what}</span><span className="shrink-0 text-gray-600">{state.money}/{goal.cost}元</span></p>
-      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-gray-200"><div className="h-full rounded-full bg-gold-400 transition-all duration-700" style={{ width: `${(state.money / goal.cost) * 100}%` }} /></div>
-    </div>
+    <button onClick={onOpen} className={`block w-full rounded-2xl p-2.5 text-left shadow-sm ${ready ? 'bg-teal-100' : 'bg-white'}`}>
+      <span className="flex items-baseline justify-between gap-2 text-sm"><span className={`min-w-0 truncate ${ready ? 'text-teal-700' : 'text-gray-700'}`}>🎯 {goal.kind === 'stage' ? `Lên ${goal.name[2]}` : goal.name[2]}</span><span className="shrink-0 text-gray-600">{ready ? 'Đủ vốn!' : `${state.money}/${goal.cost}元`}</span></span>
+      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-gray-200"><span className={`block h-full rounded-full transition-all duration-700 ${ready ? 'bg-teal-500' : 'bg-gold-400'}`} style={{ width: `${Math.min(100, (state.money / goal.cost) * 100)}%` }} /></span>
+    </button>
+  )
+}
+
+// Nhap hang: mua si theo thung, ban le tung mon
+function Stock({ state, onSave, onBack }) {
+  const [last, setLast] = useState(null)
+  const goods = goodsOf(state).sort((a, b) => stockOf(state, a) - stockOf(state, b))
+  // Giu thu tu luc moi vao, khong thi o hang nhay cho ngay duoi ngon tay
+  const [order] = useState(goods)
+  const good = last && GOODS[last]
+  const quick = restockAll(state)
+  function buy(k) {
+    const next = restock(state, k)
+    setLast(k)
+    speakChinese(GOODS[k].h)
+    if (!next) return playWrong()
+    playPop()
+    onSave(next)
+  }
+  return (
+    <>
+      <Bar left="←" onLeft={onBack} label="Về cửa tiệm" title="进货 · Nhập hàng" sub={`Kho chứa ${roomOf(state)} mỗi món`} money={state.money} />
+      <div className="mx-4 min-h-[56px] shrink-0 rounded-2xl bg-white p-2 text-center shadow-sm" role="status">
+        {good
+          ? <><p className="text-base leading-tight text-gray-900">{good.emoji} <span lang="zh-CN">{good.h}</span> <span className="text-brand-700">{good.p}</span> · {good.v}</p><p className="text-sm text-gray-600">Nhập {unitCost(last)}元, bán {good.price}元, lãi {good.price - unitCost(last)}元 mỗi món</p></>
+          : <p className="text-sm leading-snug text-gray-700">Nhập giá sỉ, bán giá lẻ, lời thì mở rộng. Chạm vào món để nhập một thùng.</p>}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
+        <div className="grid grid-cols-3 gap-2">
+          {order.map((k) => {
+            const n = stockOf(state, k)
+            const full = n + CASE > roomOf(state)
+            return (
+              <button key={k} onClick={() => buy(k)} aria-label={`Nhập ${GOODS[k].h}, còn ${n}`} className={`rounded-2xl px-1 py-2 text-center shadow-sm transition active:scale-95 ${k === last ? 'ring-2 ring-brand-500' : ''} ${canStock(state, k) ? 'bg-white' : 'bg-white opacity-60'}`}>
+                <span className="block text-3xl leading-tight">{GOODS[k].emoji}</span>
+                <span className="block truncate text-sm leading-tight" lang="zh-CN">{GOODS[k].h}</span>
+                <span className={`block text-xs ${n ? 'text-gray-600' : 'text-red-700'}`}>{n ? `còn ${n}` : 'hết hàng'}</span>
+                <span className="block text-xs text-gold-700">{full ? 'Đầy kho' : `Thùng ${caseCost(k)}元`}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div className={FOOT}>
+        <button disabled={!quick} onClick={() => { playCorrect(1); onSave(quick.state) }} className="w-full rounded-2xl bg-white py-2.5 text-base text-brand-700 shadow-sm disabled:opacity-50">⚡ {quick ? `Nhập nhanh · ${quick.spent}元` : order.some((k) => !stockOf(state, k)) ? 'Hết vốn, bán bớt đã nhé' : 'Chưa cần nhập thêm'}</button>
+        <button onClick={onBack} className={MAIN_BUTTON}>Xong</button>
+      </div>
+    </>
+  )
+}
+
+const gainText = (p) => p.kind === 'gear'
+  ? `Thêm hàng: ${p.goods.map((k) => GOODS[k].emoji).join(' ')}`
+  : p.kind === 'stage' ? (p.locked ? `Cần mua nốt ${p.locked} kệ hàng trước` : 'Tiệm to hơn, khách sộp hơn, +10 🍃')
+    : p.kind === 'branch' ? 'Mỗi khách góp thêm 5% tiền hàng'
+      : p.tip ? `Tiền boa +${p.tip}%` : p.clients ? 'Mỗi ca thêm 1 khách' : `Mỗi món chứa thêm ${p.room}`
+
+function Invest({ state, onBuy, onBack }) {
+  return (
+    <>
+      <Bar left="←" onLeft={onBack} label="Về cửa tiệm" title="投资 · Đầu tư" sub="Bạn chọn làm gì trước?" money={state.money} />
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 pb-[calc(16px_+_env(safe-area-inset-bottom))] pt-1">
+        {plansOf(state).map((p) => {
+          const ok = !p.locked && state.money >= p.cost
+          return (
+            <div key={p.key} className="flex items-center gap-2 rounded-2xl bg-white p-3 shadow-sm">
+              <span className="text-3xl">{p.emoji}</span>
+              <button onClick={() => speakChinese(p.name[0])} className="min-w-0 flex-1 text-left">
+                <span className="block text-lg leading-tight text-brand-800" lang="zh-CN">{p.name[0]}</span>
+                <span className="block text-xs leading-tight text-gray-600">{p.name[1]} · {p.name[2]}</span>
+                <span className="mt-0.5 block text-sm leading-tight text-teal-700">{gainText(p)}</span>
+              </button>
+              <button onClick={() => onBuy(p.key)} disabled={!ok} aria-label={`Mua ${p.name[2]}, ${p.cost} tệ`} className="min-h-[44px] shrink-0 rounded-xl bg-teal-600 px-3 text-base text-white disabled:bg-gray-200 disabled:text-gray-600">{p.cost}元</button>
+            </div>
+          )
+        })}
+      </div>
+    </>
   )
 }
 
@@ -64,11 +166,12 @@ function Road({ state }) {
   )
 }
 
-function News({ state, last, onDone, onBack }) {
+function News({ state, last, onDone, onSave, onBack }) {
   const [news] = useState(() => makeNews(state, last))
   const [pick, setPick] = useState(null)
   const [open, setOpen] = useState(false)
   const right = pick && news.ok.includes(pick)
+  const hot = right ? pick : news.good
   return (
     <>
       <Bar left="✕" onLeft={onBack} label="Về cửa tiệm" title="早上的消息 · Tin buổi sáng" sub="Đọc tin, đoán món hôm nay bán chạy" money={state.money} />
@@ -92,14 +195,17 @@ function News({ state, last, onDone, onBack }) {
             )
           })}
         </div>
-        {pick && <p role="status" className={`mt-3 rounded-2xl p-3 text-center text-base ${right ? 'bg-teal-100 text-teal-700' : 'bg-white text-gray-700'}`}>{right ? 'Chuẩn quá! Hôm nay mỗi khách trả thêm 30%.' : `Hôm nay ${GOODS[news.good].v} mới bán chạy. Không sao, vẫn mở cửa thôi!`}</p>}
+        {pick && canStock(state, hot) && <button onClick={() => { playPop(); onSave(restock(state, hot)) }} className="mt-3 w-full rounded-2xl bg-gold-400 py-2.5 text-base text-gray-800">{GOODS[hot].emoji} Nhập thêm một thùng · {caseCost(hot)}元 <span className="text-sm">(còn {stockOf(state, hot)})</span></button>}
+        {pick && <p role="status" className={`mt-3 rounded-2xl p-3 text-center text-base ${right ? 'bg-teal-100 text-teal-700' : 'bg-white text-gray-700'}`}>{right ? 'Chuẩn quá! Hôm nay mỗi khách trả thêm 30%.' : `Hôm nay ${GOODS[news.good].v} mới bán chạy. Nhập thêm món đó vẫn kịp!`}</p>}
       </div>
-      <div className={FOOT}><button onClick={() => onDone(Boolean(right), news.say[0])} disabled={!pick} className={MAIN_BUTTON}>开门！ Mở cửa đón khách</button></div>
+      <div className={FOOT}><button onClick={() => onDone(Boolean(right), news.say[0], hot)} disabled={!pick || !inStock(state).length} className={MAIN_BUTTON}>开门！ Mở cửa đón khách</button></div>
     </>
   )
 }
 
-function Serve({ order, state, special, index, pet, stage, worn, onSave, onNext, onQuit }) {
+const coinsOf = (total) => Math.min(12, 3 + Math.floor(Math.sqrt(total)))
+
+function Serve({ order, state, special, index, size, pet, stage, worn, onSave, onNext, onQuit }) {
   const [basket, setBasket] = useState({})
   const [open, setOpen] = useState(false)
   const [names, setNames] = useState(false)
@@ -109,6 +215,8 @@ function Serve({ order, state, special, index, pet, stage, worn, onSave, onNext,
   const [paid, setPaid] = useState(null)
   const [result, setResult] = useState(null)
   const [thanks] = useState(() => pickOf(THANKS))
+  const later = useRef(null)
+  useEffect(() => () => clearTimeout(later.current), [])
   const count = Object.values(basket).reduce((a, b) => a + b, 0)
   // Sai hai lan thi hien so dung ngay tren ke, khong de nguoi choi ket mai mot khach
   const reveal = tries > 1
@@ -116,6 +224,7 @@ function Serve({ order, state, special, index, pet, stage, worn, onSave, onNext,
 
   function add(k, n) {
     if (result || change) return
+    if (n > 0 && (basket[k] ?? 0) >= stockOf(state, k)) return playWrong()
     playPop()
     setReply(null)
     setBasket((b) => ({ ...b, [k]: Math.min(9, Math.max(0, (b[k] ?? 0) + n)) }))
@@ -123,10 +232,12 @@ function Serve({ order, state, special, index, pet, stage, worn, onSave, onNext,
 
   function finish(changeRight) {
     const got = serveClient(state, order, basket, { tries, peeked: open || names, change: changeRight, special })
-    onSave(got.state, got.leaves, got.xp)
+    onSave(got.state, got.leaves, got.xp, got.cost)
     setResult(got)
-    playCorrect(Math.min(got.state.streak, 8))
-    speakChinese(thanks[0])
+    // Nhieu tien thi nhieu xu hon; loi cam on cho xu roi xong moi noi
+    const coins = coinsOf(got.fee.total)
+    playCoins(coins)
+    later.current = setTimeout(() => speakChinese(thanks[0]), coins * 75 + 350)
   }
 
   function miss(hint) {
@@ -155,7 +266,7 @@ function Serve({ order, state, special, index, pet, stage, worn, onSave, onNext,
   const fee = result?.fee
   return (
     <>
-      <Bar left="✕" onLeft={onQuit} label="Đóng cửa tiệm" title={`Khách ${index + 1}/${SHIFT}${state.streak > 1 ? ` · 🔥 ${state.streak}` : ''}`} sub={special ? 'Món hot +30%' : STAGES[state.stage].name[2]} money={state.money} />
+      <Bar left="✕" onLeft={onQuit} label="Đóng cửa tiệm" title={`Khách ${index + 1}/${size}${state.streak > 1 ? ` · 🔥 ${state.streak}` : ''}`} sub={special ? 'Món hot +30%' : STAGES[state.stage].name[2]} money={state.money} coins={fee ? coinsOf(fee.total) : 0} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2">
         <div className="flex items-start gap-2">
           <div className="w-16 shrink-0 text-center"><span className="animate-pop-in block text-5xl leading-tight">{order.face}</span><span className="block text-xs leading-tight text-gray-600" lang="zh-CN">{order.name[0]}</span></div>
@@ -176,6 +287,7 @@ function Serve({ order, state, special, index, pet, stage, worn, onSave, onNext,
           <div className="animate-pop-in mt-3 rounded-2xl bg-white p-4 text-center shadow-sm">
             <p className="text-3xl text-gold-700">+{fee.total}元</p>
             <p className="mt-1 text-sm text-gray-600">Tiền hàng {fee.base}{fee.tip > 0 && ` · boa ${fee.tip}`}{fee.extra > 0 && ` · thối đúng ${fee.extra}`}{fee.special > 0 && ` · món hot ${fee.special}`}{fee.branch > 0 && ` · chi nhánh ${fee.branch}`}</p>
+            {result.cost > 0 && <p className="text-sm text-teal-700">Vốn {result.cost}, lãi {fee.total - result.cost}元</p>}
             {(result.leaves > 0 || result.xp > 0) && <p className="mt-1 text-sm text-teal-700">{result.xp > 0 && `+${result.xp} XP`}{result.leaves > 0 && ` +${result.leaves} 🍃`}</p>}
             {change && paid !== change.back && <p className="mt-2 text-sm text-red-700">Khách đưa {change.paid}, hàng {change.bill}, phải thối {change.back} tệ nhé.</p>}
             <div className="mt-3 border-t border-gray-100 pt-3 text-left">
@@ -211,13 +323,14 @@ function Serve({ order, state, special, index, pet, stage, worn, onSave, onNext,
             {order.shelf.map((k) => {
               const good = GOODS[k]
               const n = basket[k] ?? 0
+              const left = stockOf(state, k) - n
               const label = names || !isKnown(state, k)
               return (
                 <div key={k} className={`relative rounded-2xl shadow-sm ${reveal && chosen(k) ? 'bg-teal-100 ring-2 ring-teal-500' : n ? 'bg-brand-100 ring-2 ring-brand-500' : 'bg-white'}`}>
-                  <button onClick={() => add(k, 1)} aria-label={`Lấy ${good.h}${n ? `, đang có ${n}` : ''}`} className="flex h-20 w-full flex-col items-center justify-center">
+                  <button onClick={() => add(k, 1)} aria-label={`Lấy ${good.h}${n ? `, đang có ${n}` : ''}`} disabled={!n && !left} className="flex h-20 w-full flex-col items-center justify-center disabled:opacity-40">
                     <span className="text-[28px] leading-8">{good.emoji}</span>
                     <span className="text-sm leading-tight text-gray-800" lang="zh-CN">{label ? good.h : '？'}</span>
-                    <span className="text-xs leading-tight text-gray-600">{good.price}元{reveal && chosen(k) ? ` · cần ${chosen(k)}` : ''}</span>
+                    <span className="text-xs leading-tight text-gray-600">{reveal && chosen(k) ? `cần ${chosen(k)}` : left || n ? `${good.price}元 · còn ${left}` : 'hết hàng'}</span>
                   </button>
                   {n > 0 && <>
                     <span className="pointer-events-none absolute right-1 top-1 flex h-7 min-w-[28px] items-center justify-center rounded-full bg-brand-700 text-base text-white">{n}</span>
@@ -232,7 +345,7 @@ function Serve({ order, state, special, index, pet, stage, worn, onSave, onNext,
 
       <div className={FOOT}>
         {result
-          ? <button onClick={onNext} className={MAIN_BUTTON}>{index + 1 < SHIFT ? 'Khách tiếp theo →' : 'Hết ca, đếm tiền 💰'}</button>
+          ? <button onClick={onNext} className={MAIN_BUTTON}>{index + 1 < size && inStock(state).length ? 'Khách tiếp theo →' : 'Hết ca, đếm tiền 💰'}</button>
           : (
             <div className="flex items-end gap-2">
               <PandaPet mood={reply ? 'sad' : 'happy'} stage={stage} worn={worn} className="h-16 shrink-0" />
@@ -269,45 +382,58 @@ export default function PandaShop({ pet, stage, worn, saved, onSave, onExit }) {
     setView(to)
   }
 
-  function openShop(special, said) {
+  function openShop(special, said, hot) {
     setLast(said)
-    setShift({ index: 0, special, from: state.money, right: state.right, order: makeClient(state) })
+    setShift({ index: 0, size: shiftSize(state), special, hot, from: state.money, cost: 0, order: makeClient(state, { hot }) })
     go('serve')
   }
 
   function next() {
-    if (shift.index + 1 >= SHIFT) {
+    const order = shift.index + 1 < shift.size ? makeClient(state, { hot: shift.hot, kind: shift.order.kind, face: shift.order.face, say: shift.order.say[0] }) : null
+    // Het khach hoac ban sach kho thi dong cua
+    if (!order) {
       save({ ...state, shifts: state.shifts + 1 })
       go('done')
-      playCelebrate()
+      playCoins(12)
       return
     }
     playPop()
     stopSpeaking()
-    setShift({ ...shift, index: shift.index + 1, order: makeClient(state, { kind: shift.order.kind, face: shift.order.face, say: shift.order.say[0] }) })
+    setShift({ ...shift, index: shift.index + 1, order })
   }
 
-  function buy() {
-    const got = buyGoal(state)
+  function served(nextState, leaves, xp, cost) {
+    save(nextState, leaves, xp)
+    setShift((old) => ({ ...old, cost: old.cost + cost }))
+  }
+
+  function buy(key) {
+    const got = invest(state, key)
     if (!got) return
+    const { plan } = got
     save(got.state, got.leaves)
     setView('home')
     playCelebrate()
-    speakChinese(got.goal.name[0])
-    const goods = ALL_GEAR.find((x) => x.key === got.goal.key)?.goods
-    setNote({ key: got.goal.key + got.state.branches, head: `恭喜！${got.goal.name[0]}`, pinyin: got.goal.name[1], text: goods ? `${got.goal.name[2]} đã về! Hàng mới:` : got.goal.kind === 'stage' ? `Tiệm đã lên ${got.goal.name[2]}! +${got.leaves} 🍃` : 'Mỗi chi nhánh góp thêm 5% tiền hàng.', goods })
+    speakChinese(plan.name[0])
+    setNote({ key: plan.key + got.state.branches, head: `恭喜！${plan.name[0]}`, pinyin: plan.name[1], text: plan.kind === 'gear' ? `${plan.name[2]} đã về, kèm ít hàng bán thử:` : plan.kind === 'stage' ? `Tiệm đã lên ${plan.name[2]}! +${got.leaves} 🍃` : `${plan.name[2]}: ${gainText(plan)}`, goods: plan.goods })
   }
 
+  const empty = !inStock(state).length
+  const low = goodsOf(state).filter((k) => stockOf(state, k) === 0).length
+  const affordable = plansOf(state).filter((p) => !p.locked && p.cost <= state.money).length
+  const income = view === 'done' ? state.money - shift.from : 0
   const place = STAGES[state.stage]
   return (
     <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-canvas pt-[calc(8px_+_env(safe-area-inset-top))]" role="dialog" aria-label="Gấu mở tiệm">
-      {view === 'news' && <News state={state} last={last} onBack={() => go('home')} onDone={openShop} />}
-      {view === 'serve' && <Serve key={shift.index} order={shift.order} state={state} special={shift.special} index={shift.index} pet={pet} stage={stage} worn={worn} onSave={save} onNext={next} onQuit={() => go('home')} />}
+      {view === 'news' && <News state={state} last={last} onSave={save} onBack={() => go('home')} onDone={openShop} />}
+      {view === 'stock' && <Stock state={state} onSave={save} onBack={() => go('home')} />}
+      {view === 'invest' && <Invest state={state} onBuy={buy} onBack={() => go('home')} />}
+      {view === 'serve' && <Serve key={shift.index} order={shift.order} state={state} special={shift.special} index={shift.index} size={shift.size} pet={pet} stage={stage} worn={worn} onSave={served} onNext={next} onQuit={() => go('home')} />}
       {(view === 'home' || view === 'done') && (
         <>
-          <Bar left="✕" onLeft={onExit} label="Rời cửa tiệm" title={<span lang="zh-CN">{place.name[0]}</span>} sub={`${place.name[2]} · ${goodsOf(state).length} món`} money={state.money} />
+          <Bar left="✕" onLeft={onExit} label="Rời cửa tiệm" title={<span lang="zh-CN">{place.name[0]}</span>} sub={`Tài sản: ${worthOf(state)}元`} money={state.money} coins={view === 'done' && income > 0 ? 12 : 0} />
           <div className="relative min-h-0 flex-1 overflow-hidden">
-            <Storefront stage={state.stage} gear={state.gear} branches={state.branches} grown={note?.key} />
+            <Storefront stage={state.stage} gear={state.gear} builds={state.builds} stock={state.stock} branches={state.branches} grown={note?.key} />
             {note && view === 'home' && (
               <div key={note.key} role="status" className="animate-pop-in absolute inset-x-4 top-2 rounded-2xl bg-white p-3 text-center shadow-lg">
                 <p className="text-xl leading-tight text-brand-800" lang="zh-CN">{note.head}</p>
@@ -322,15 +448,26 @@ export default function PandaShop({ pet, stage, worn, saved, onSave, onExit }) {
               <div role="status" className="animate-pop-in absolute inset-x-4 top-2 rounded-2xl bg-white p-3 text-center shadow-lg">
                 <p className="text-lg text-brand-800" lang="zh-CN">今天辛苦了！</p>
                 <p className="text-sm text-gray-600">Jīntiān xīnkǔ le! · Hôm nay vất vả rồi!</p>
-                <p className="mt-1 text-2xl text-gold-700">+{state.money - shift.from}元</p>
+                <dl className="mt-2 grid grid-cols-3 gap-1">
+                  {[['收入', 'shōurù', 'Thu về', income, 'text-gold-700'], ['成本', 'chéngběn', 'Tiền vốn', shift.cost, 'text-gray-700'], ['利润', 'lìrùn', 'Tiền lãi', income - shift.cost, 'text-teal-700']].map(([h, py, v, n, tone]) => (
+                    <div key={h}><dt className="text-xs leading-tight text-gray-600"><span className="block text-base text-gray-900" lang="zh-CN">{h}</span>{py}<br />{v}</dt><dd className={`text-xl ${tone}`}>{n}元</dd></div>
+                  ))}
+                </dl>
               </div>
             )}
           </div>
           <div className={FOOT}>
             <Road state={state} />
-            {state.served === 0 && <p className="text-sm leading-snug text-gray-700">Đọc khách cần gì, lấy đúng món, gom tiền đưa quầy nhỏ của {pet.name} lên thành siêu thị nhé!</p>}
-            <Goal state={state} onBuy={buy} />
-            <button onClick={() => go('news')} className={MAIN_BUTTON}>{state.shifts || view === 'done' ? 'Mở cửa ca mới' : '开门！ Mở cửa'}</button>
+            {state.served === 0 && empty
+              ? <p className="text-sm leading-snug text-gray-700">Vốn khởi nghiệp: {state.money}元. Nhập ít hàng về bán, có lời thì mua thêm, xây thêm nhé!</p>
+              : <Goal state={state} onOpen={() => go('invest')} />}
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => go('stock')} className={`min-h-[44px] rounded-2xl px-2 text-base shadow-sm ${empty ? 'bg-gold-400 text-gray-800' : 'bg-white text-brand-700'}`}>📦 Nhập hàng{low > 0 && !empty && <span className="block text-xs leading-tight text-red-700">{low} món đã hết</span>}</button>
+              <button onClick={() => go('invest')} className="min-h-[44px] rounded-2xl bg-white px-2 text-base text-brand-700 shadow-sm">🏗️ Đầu tư{affordable > 0 && state.served > 0 && <span className="ml-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-teal-600 px-1 text-sm text-white">{affordable}</span>}</button>
+            </div>
+            {isBroke(state)
+              ? <button onClick={() => { save(borrow(state)); playCoins(6) }} className={MAIN_BUTTON}>🐑 Bà Cừu góp vốn {LOAN}元</button>
+              : <button onClick={() => go('news')} disabled={empty} className={MAIN_BUTTON}>{empty ? 'Nhập hàng trước nhé' : '开门！ Mở cửa'}</button>}
           </div>
         </>
       )}

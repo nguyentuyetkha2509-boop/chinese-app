@@ -77,6 +77,22 @@ export const START_GOODS = ['water', 'bread', 'egg', 'apple', 'bun', 'tea']
 
 const gear = (key, emoji, name, cost, goods) => ({ key, emoji, name, cost, goods })
 
+// Xay them quanh tiem, mua luc nao cung duoc tu chang do tro di. tip: them % tien boa,
+// clients: them khach moi ca, room: suc chua moi mon.
+const build = (key, emoji, name, stage, cost, gain) => ({ key, emoji, name, stage, cost, ...gain })
+export const BUILDS = [
+  build('sign', '🪧', ['灯箱招牌', 'dēngxiāng zhāopai', 'Biển hiệu đèn'], 0, 30, { tip: 10 }),
+  build('tables', '⛱️', ['门口桌椅', 'ménkǒu zhuōyǐ', 'Bàn ghế trước cửa'], 0, 50, { clients: 1 }),
+  build('store', '📦', ['仓库', 'cāngkù', 'Nhà kho'], 1, 90, { room: 10 }),
+  build('cat', '🐱', ['招财猫', 'zhāocáimāo', 'Mèo thần tài'], 1, 120, { tip: 10 }),
+  build('lights', '🎊', ['彩灯', 'cǎidēng', 'Dây đèn màu'], 2, 160, { tip: 10 }),
+  build('scooter', '🛵', ['外卖车', 'wàimài chē', 'Xe giao hàng'], 2, 220, { clients: 1 }),
+  build('parking', '🅿️', ['停车场', 'tíngchēchǎng', 'Bãi đỗ xe'], 3, 350, { clients: 1 }),
+  build('screen', '📺', ['广告屏', 'guǎnggào píng', 'Màn hình quảng cáo'], 3, 400, { tip: 10 }),
+  build('cafe', '☕', ['楼顶咖啡厅', 'lóudǐng kāfēitīng', 'Quán cà phê sân thượng'], 4, 700, { clients: 1 }),
+  build('garden', '🌷', ['花园', 'huāyuán', 'Vườn hoa'], 4, 600, { tip: 10 })
+]
+
 // Moi chang mua du ke hang thi duoc len chang sau. up: tien de nang cap tu chang do.
 export const STAGES = [
   {
