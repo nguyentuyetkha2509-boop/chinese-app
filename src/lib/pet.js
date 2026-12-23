@@ -45,7 +45,8 @@ export function adoptPet(name, xp, now = Date.now()) {
     aloud: {},
     cases: {},
     tycoon: null,
-    magic: null
+    magic: null,
+    shop: null
   }
 }
 
@@ -243,7 +244,7 @@ export function finishCase(raw, key, stars, now = Date.now()) {
   }
 }
 
-// Tro lon tu giu tien trinh rieng (pet.tycoon, pet.magic). Nap tien trinh va thuong trong MOT lan
+// Tro lon tu giu tien trinh rieng (pet.tycoon, pet.magic, pet.shop). Nap tien trinh va thuong trong MOT lan
 // luu, vi hai lan lien nhau thi lan sau se ghi de lan truoc.
 export function saveBigGame(raw, key, state, leaves = 0, now = Date.now()) {
   const pet = settle(raw, now)

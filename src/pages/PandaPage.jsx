@@ -15,6 +15,9 @@ import PandaDanceGame from '../components/PandaDanceGame'
 import PandaFindGame from '../components/PandaFindGame'
 import PandaHideGame from '../components/PandaHideGame'
 import PandaSchool from '../components/PandaSchool'
+import PandaShop from '../components/PandaShop'
+// Doi ten vi trang nay da co STAGES la cac tuoi cua gau
+import { STAGES as STAGES_OF_SHOP } from '../data/shop'
 import PandaTycoon from '../components/PandaTycoon'
 import PandaTidyGame from '../components/PandaTidyGame'
 import PandaTruthGame from '../components/PandaTruthGame'
@@ -63,7 +66,7 @@ const TRICKS = ['pet-jump', 'pet-wiggle', 'pet-spin']
 const NAMES = ['Trúc Trúc', 'Bánh Bao', 'Mập Mập', 'Đậu Đậu']
 const ADVENTURE_CARD = { hanzi: '去冒险', pinyin: 'qù màoxiǎn', meaning: 'Phiêu lưu' }
 const GAME_COMPONENTS = { merge: PandaMergeGame, catch: PandaCatchGame, hide: PandaHideGame, dance: PandaDanceGame, find: PandaFindGame, tidy: PandaTidyGame, truth: PandaTruthGame }
-const BIG_GAMES = { tycoon: PandaTycoon, magic: PandaMagic }
+const BIG_GAMES = { tycoon: PandaTycoon, magic: PandaMagic, shop: PandaShop }
 const LESSON_COUNT = GRADES.reduce((sum, g) => sum + g.lessons.length, 0)
 const MIN_GAME_WORDS = 20
 
@@ -469,6 +472,7 @@ export default function PandaPage() {
 
       <div className="mt-2 grid grid-cols-2 gap-2">
         {[
+          { key: 'shop', emoji: '🏪', hanzi: '熊猫商店', label: 'Gấu mở tiệm', count: STAGES_OF_SHOP[pet.shop?.stage ?? 0].name[2], color: 'col-span-2 bg-orange-600', run: () => setBigGame('shop') },
           { key: 'school', emoji: '🏫', hanzi: '去上学', label: 'Đi học', count: `${Object.keys(pet.school ?? {}).length}/${LESSON_COUNT} bài`, color: 'bg-sky-500', run: () => setSchool(true) },
           { key: 'detective', emoji: '🕵️', hanzi: '去破案', label: 'Phá án', count: `${Object.keys(pet.cases ?? {}).length}/${CASES.length} vụ`, color: 'bg-brand-800', run: () => setDetective(true) },
           { key: 'tycoon', emoji: '🏙️', hanzi: '房产大亨', label: 'Trùm nhà đất', count: `${pet.tycoon?.deals ?? 0} khách`, color: 'bg-teal-700', run: () => setBigGame('tycoon') },
