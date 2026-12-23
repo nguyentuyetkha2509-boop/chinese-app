@@ -409,10 +409,10 @@ const CASES_FIRST = [
 // Moi mua la mot chuoi 6 vu mo lan luot, co bi an rieng; cac mua mo san de chon theo trinh do.
 export const SEASONS = [
   { key: 'moon', emoji: '🌕', name: 'Bí ẩn Nguyệt Ảnh', level: 'HSK2-4', who: '月影', whoMeaning: 'Nguyệt Ảnh', cases: CASES_FIRST },
-  { key: 'oldtown', emoji: '🏮', name: 'Phố cổ', level: 'HSK1-2', who: '', whoMeaning: '', cases: CASES_C },
-  { key: 'train', emoji: '🚄', name: 'Chuyến tàu', level: 'HSK2-3', who: '', whoMeaning: '', cases: CASES_B },
-  { key: 'homes', emoji: '🏢', name: 'Khu nhà', level: 'HSK3-4', who: '', whoMeaning: '', cases: CASES_A },
-  { key: 'office', emoji: '🔐', name: 'Mật mã', level: 'HSK4-5', who: '', whoMeaning: '', cases: CASES_D }
+  { key: 'oldtown', emoji: '🏮', name: 'Phố cổ', level: 'HSK1-2', who: '花先生', whoMeaning: 'Ông Hoa', cases: CASES_C },
+  { key: 'train', emoji: '🚄', name: 'Chuyến tàu đêm', level: 'HSK2-3', who: '夜行客', whoMeaning: 'Dạ Hành Khách', cases: CASES_B },
+  { key: 'homes', emoji: '🏢', name: 'Khu Ánh Trăng', level: 'HSK3-4', who: '灯下人', whoMeaning: 'Người Dưới Đèn', cases: CASES_A },
+  { key: 'office', emoji: '🔐', name: 'Mật mã công ty', level: 'HSK4-5', who: '墨先生', whoMeaning: 'Mặc tiên sinh', cases: CASES_D }
 ].filter((s) => s.cases.length > 0)
 
 export const CASES = SEASONS.flatMap((s) => s.cases)

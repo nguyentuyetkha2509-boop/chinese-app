@@ -90,6 +90,7 @@ export const BATH_LINES = {
 
 // Cac tro choi cung gau. leaves: so la toi da kiem duoc moi ngay o tro do; het van choi tiep duoc.
 export const GAMES = [
+  { key: 'merge', emoji: '💥', hanzi: '拼字爆爆', pinyin: 'pīn zì bào bào', meaning: 'Ghép chữ', leaves: 15, unit: 'chữ' },
   { key: 'catch', emoji: '🎋', hanzi: '接竹子', pinyin: 'jiē zhúzi', meaning: 'Hứng trúc', leaves: 15, unit: 'cây' },
   { key: 'hide', emoji: '🙈', hanzi: '捉迷藏', pinyin: 'zhuōmícáng', meaning: 'Trốn tìm', leaves: 10, unit: 'lần' },
   { key: 'dance', emoji: '💃', hanzi: '跳舞', pinyin: 'tiàowǔ', meaning: 'Nhảy múa', leaves: 10, unit: 'nhịp' },

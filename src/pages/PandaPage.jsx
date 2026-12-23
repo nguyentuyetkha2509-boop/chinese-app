@@ -7,6 +7,7 @@ import PetScene from '../components/PetScene'
 import PandaAdventure from '../components/PandaAdventure'
 import PandaBath from '../components/PandaBath'
 import PandaCatchGame from '../components/PandaCatchGame'
+import PandaMergeGame from '../components/PandaMergeGame'
 import PandaMeal from '../components/PandaMeal'
 import PandaDetective from '../components/PandaDetective'
 import PandaDanceGame from '../components/PandaDanceGame'
@@ -58,7 +59,7 @@ const NEED_LINE = { food: 'hungry', clean: 'dirty', joy: 'bored' }
 const TRICKS = ['pet-jump', 'pet-wiggle', 'pet-spin']
 const NAMES = ['Trúc Trúc', 'Bánh Bao', 'Mập Mập', 'Đậu Đậu']
 const ADVENTURE_CARD = { hanzi: '去冒险', pinyin: 'qù màoxiǎn', meaning: 'Phiêu lưu' }
-const GAME_COMPONENTS = { catch: PandaCatchGame, hide: PandaHideGame, dance: PandaDanceGame, find: PandaFindGame, tidy: PandaTidyGame, truth: PandaTruthGame }
+const GAME_COMPONENTS = { merge: PandaMergeGame, catch: PandaCatchGame, hide: PandaHideGame, dance: PandaDanceGame, find: PandaFindGame, tidy: PandaTidyGame, truth: PandaTruthGame }
 const LESSON_COUNT = GRADES.reduce((sum, g) => sum + g.lessons.length, 0)
 const MIN_GAME_WORDS = 20
 
