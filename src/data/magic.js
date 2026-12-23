@@ -1,0 +1,393 @@
+// Noi dung tro Chu than (神笔熊猫): viet chu nao thi thu do hien ra.
+// Cau tieng Trung luon la [chu Han, pinyin, nghia].
+
+// at: 'sky' treo tren troi, 'ground' dung duoi dat, 'spell' la phep bien doi vat khac.
+// quip: chuyen xay ra khi chu do khong giai duoc man, luon vui chu khong che trach.
+export const CHARS = {
+  水: { pinyin: 'shuǐ', meaning: 'nước', emoji: '💧', at: 'ground', quip: 'Một vũng nước hiện ra. Gấu giẫm vào, ướt cả hai chân.' },
+  火: { pinyin: 'huǒ', meaning: 'lửa', emoji: '🔥', at: 'ground', quip: 'Phừng! Gấu vội giữ chặt cái đuôi.' },
+  冰: { pinyin: 'bīng', meaning: 'băng, đá', emoji: '🧊', at: 'ground', quip: 'Gấu liếm thử cục băng. Dính lưỡi rồi!' },
+  雨: { pinyin: 'yǔ', meaning: 'mưa', emoji: '🌧️', at: 'sky', quip: 'Mưa rào rào. Gấu ngửa mặt lên uống.' },
+  雪: { pinyin: 'xuě', meaning: 'tuyết', emoji: '❄️', at: 'sky', quip: 'Tuyết rơi trúng mũi gấu. Hắt xì!' },
+  风: { pinyin: 'fēng', meaning: 'gió', emoji: '💨', at: 'sky', quip: 'Gió thổi lông gấu xù như bồ công anh.' },
+  云: { pinyin: 'yún', meaning: 'mây', emoji: '☁️', at: 'sky', quip: 'Đám mây trôi ngang, hình như có hình cái bánh bao.' },
+  电: { pinyin: 'diàn', meaning: 'điện', emoji: '⚡', at: 'sky', quip: 'Xẹt! Lông gấu dựng đứng cả lên.' },
+  日: { pinyin: 'rì', meaning: 'mặt trời; ngày', emoji: '☀️', at: 'sky', quip: 'Mặt trời ló ra. Gấu nheo mắt, ước có kính râm.' },
+  月: { pinyin: 'yuè', meaning: 'mặt trăng; tháng', emoji: '🌙', at: 'sky', quip: 'Trăng lên. Gấu tự nhiên muốn làm thơ.' },
+  山: { pinyin: 'shān', meaning: 'núi', emoji: '⛰️', at: 'ground', quip: 'Ầm ầm! Một quả núi mọc lên, chim bay tán loạn.' },
+  石: { pinyin: 'shí', meaning: 'đá', emoji: '🪨', at: 'ground', quip: 'Hòn đá rơi bịch xuống, cách ngón chân gấu đúng một gang.' },
+  土: { pinyin: 'tǔ', meaning: 'đất', emoji: '🟤', at: 'ground', quip: 'Một đống đất. Gấu nặn thử hình chính mình.' },
+  木: { pinyin: 'mù', meaning: 'cây, gỗ', emoji: '🌳', at: 'ground', quip: 'Cái cây mọc vụt lên. Gấu ôm thử, vừa một vòng tay.' },
+  花: { pinyin: 'huā', meaning: 'hoa', emoji: '🌼', at: 'ground', quip: 'Bông hoa nở. Gấu cài lên tai, thấy mình đẹp hẳn.' },
+  草: { pinyin: 'cǎo', meaning: 'cỏ', emoji: '🌿', at: 'ground', quip: 'Cỏ mọc cọ vào chân. Gấu cười khúc khích.' },
+  竹: { pinyin: 'zhú', meaning: 'trúc, tre', emoji: '🎋', at: 'ground', quip: 'Có trúc! Gấu quên luôn mình đang định làm gì.' },
+  米: { pinyin: 'mǐ', meaning: 'gạo', emoji: '🌾', at: 'ground', quip: 'Gạo rơi lách tách. Gấu ngồi đếm từng hạt.' },
+  肉: { pinyin: 'ròu', meaning: 'thịt', emoji: '🥩', at: 'ground', quip: 'Một miếng thịt to. Gấu nhìn quanh xem ai làm rơi.' },
+  蛋: { pinyin: 'dàn', meaning: 'trứng', emoji: '🥚', at: 'ground', quip: 'Quả trứng lăn tròn. Gấu chạy theo giữ lại.' },
+  鱼: { pinyin: 'yú', meaning: 'cá', emoji: '🐟', at: 'ground', quip: 'Con cá quẫy đuôi, tát nhẹ vào má gấu một cái.' },
+  鸟: { pinyin: 'niǎo', meaning: 'chim', emoji: '🐦', at: 'sky', quip: 'Chú chim đậu lên đầu gấu, tưởng là cái tổ.' },
+  狗: { pinyin: 'gǒu', meaning: 'chó', emoji: '🐶', at: 'ground', quip: 'Gâu! Chú chó liếm gấu ướt hết mặt.' },
+  猫: { pinyin: 'māo', meaning: 'mèo', emoji: '🐱', at: 'ground', quip: 'Mèo nhìn gấu một cái rồi quay đi liếm chân.' },
+  牛: { pinyin: 'niú', meaning: 'bò, trâu', emoji: '🐮', at: 'ground', quip: 'Bò kêu “mu”. Gấu kêu “mu” đáp lễ.' },
+  马: { pinyin: 'mǎ', meaning: 'ngựa', emoji: '🐴', at: 'ground', quip: 'Ngựa hí vang, tiện miệng nhai luôn cái nơ của gấu.' },
+  羊: { pinyin: 'yáng', meaning: 'cừu, dê', emoji: '🐑', at: 'ground', quip: 'Cừu “be be”. Gấu sờ thử, êm như gối.' },
+  虫: { pinyin: 'chóng', meaning: 'sâu bọ', emoji: '🐛', at: 'ground', quip: 'Con sâu bò lên mũi gấu, dừng lại ngắm cảnh.' },
+  龙: { pinyin: 'lóng', meaning: 'rồng', emoji: '🐉', at: 'sky', quip: 'Rồng bay ra, ngáp một cái rồi hỏi: “Ai gọi ta đấy?”' },
+  人: { pinyin: 'rén', meaning: 'người', emoji: '🧑', at: 'ground', quip: 'Một người hiện ra, ngơ ngác hỏi: “Đây là đâu?”' },
+  门: { pinyin: 'mén', meaning: 'cửa', emoji: '🚪', at: 'ground', quip: 'Cánh cửa đứng trơ trọi. Mở ra... vẫn là chỗ này.' },
+  桥: { pinyin: 'qiáo', meaning: 'cầu', emoji: '🌉', at: 'ground', quip: 'Cây cầu bắc từ đây sang... ngay cạnh đây.' },
+  船: { pinyin: 'chuán', meaning: 'thuyền', emoji: '⛵', at: 'ground', quip: 'Con thuyền nằm trên cạn, trông hơi buồn.' },
+  车: { pinyin: 'chē', meaning: 'xe', emoji: '🚗', at: 'ground', quip: 'Bíp bíp! Gấu nhận ra mình chưa có bằng lái.' },
+  伞: { pinyin: 'sǎn', meaning: 'ô, dù', emoji: '☂️', at: 'ground', quip: 'Gấu xoay ô vài vòng, tự thấy mình rất nghệ sĩ.' },
+  灯: { pinyin: 'dēng', meaning: 'đèn', emoji: '🏮', at: 'sky', quip: 'Chiếc đèn lồng sáng lên, cả khu bỗng như ngày Tết.' },
+  刀: { pinyin: 'dāo', meaning: 'dao', emoji: '🔪', at: 'ground', quip: 'Con dao cắm phập xuống đất. Gấu lùi lại ba bước.' },
+  床: { pinyin: 'chuáng', meaning: 'giường', emoji: '🛏️', at: 'ground', quip: 'Chiếc giường hiện ra. Gấu nhảy tưng tưng trên đó.' },
+  茶: { pinyin: 'chá', meaning: 'trà', emoji: '🍵', at: 'ground', quip: 'Gấu nhấp ngụm trà, gật gù như ông cụ.' },
+  书: { pinyin: 'shū', meaning: 'sách', emoji: '📖', at: 'ground', quip: 'Gấu mở sách, cầm ngược mà vẫn đọc say sưa.' },
+  大: { pinyin: 'dà', meaning: 'to, lớn', emoji: '🔍', at: 'spell', quip: 'Phùùù! To hẳn lên!' },
+  小: { pinyin: 'xiǎo', meaning: 'nhỏ', emoji: '🐜', at: 'spell', quip: 'Chíu! Bé tí lại rồi!' },
+  飞: { pinyin: 'fēi', meaning: 'bay', emoji: '🎈', at: 'spell', quip: 'Bay lên nào!' }
+}
+
+// Thu sinh ra khi hai vat gap nhau, khong viet thang duoc
+export const PRODUCTS = {
+  热水: { pinyin: 'rèshuǐ', meaning: 'nước nóng', emoji: '♨️', at: 'ground' },
+  冰水: { pinyin: 'bīngshuǐ', meaning: 'nước đá', emoji: '🥤', at: 'ground' },
+  花园: { pinyin: 'huāyuán', meaning: 'vườn hoa', emoji: '🌷🌻🌷', at: 'ground' },
+  草地: { pinyin: 'cǎodì', meaning: 'bãi cỏ', emoji: '🌱🌿🌱', at: 'ground' },
+  花瓶: { pinyin: 'huāpíng', meaning: 'lọ hoa', emoji: '💐', at: 'ground' },
+  彩虹: { pinyin: 'cǎihóng', meaning: 'cầu vồng', emoji: '🌈', at: 'sky' },
+  春天: { pinyin: 'chūntiān', meaning: 'mùa xuân', emoji: '🌸', at: 'sky' },
+  树林: { pinyin: 'shùlín', meaning: 'rừng cây', emoji: '🌲🌳', at: 'ground' },
+  竹林: { pinyin: 'zhúlín', meaning: 'rừng trúc', emoji: '🎋🎋', at: 'ground' },
+  篝火: { pinyin: 'gōuhuǒ', meaning: 'lửa trại', emoji: '🏕️', at: 'ground' },
+  椅子: { pinyin: 'yǐzi', meaning: 'cái ghế', emoji: '🪑', at: 'ground' },
+  筷子: { pinyin: 'kuàizi', meaning: 'đôi đũa', emoji: '🥢', at: 'ground' },
+  烤肉: { pinyin: 'kǎoròu', meaning: 'thịt nướng', emoji: '🍖', at: 'ground' },
+  烤鱼: { pinyin: 'kǎoyú', meaning: 'cá nướng', emoji: '🍢', at: 'ground' },
+  金鱼: { pinyin: 'jīnyú', meaning: 'cá vàng', emoji: '🐠', at: 'ground' },
+  米饭: { pinyin: 'mǐfàn', meaning: 'cơm', emoji: '🍚', at: 'ground' },
+  粥: { pinyin: 'zhōu', meaning: 'cháo', emoji: '🥣', at: 'ground' },
+  寿司: { pinyin: 'shòusī', meaning: 'sushi', emoji: '🍣', at: 'ground' },
+  煎蛋: { pinyin: 'jiāndàn', meaning: 'trứng ốp la', emoji: '🍳', at: 'ground' },
+  月饼: { pinyin: 'yuèbing', meaning: 'bánh trung thu', emoji: '🥮', at: 'ground' },
+  牛奶: { pinyin: 'niúnǎi', meaning: 'sữa bò', emoji: '🥛', at: 'ground' },
+  奶茶: { pinyin: 'nǎichá', meaning: 'trà sữa', emoji: '🧋', at: 'ground' },
+  冰淇淋: { pinyin: 'bīngqílín', meaning: 'kem', emoji: '🍦', at: 'ground' },
+  小鸡: { pinyin: 'xiǎojī', meaning: 'gà con', emoji: '🐣', at: 'ground' },
+  小鸟: { pinyin: 'xiǎoniǎo', meaning: 'chim non', emoji: '🐥', at: 'ground' },
+  恐龙: { pinyin: 'kǒnglóng', meaning: 'khủng long', emoji: '🦖', at: 'ground' },
+  蝴蝶: { pinyin: 'húdié', meaning: 'bươm bướm', emoji: '🦋', at: 'sky' },
+  羊毛: { pinyin: 'yángmáo', meaning: 'len, lông cừu', emoji: '🧶', at: 'ground' },
+  朋友: { pinyin: 'péngyou', meaning: 'bạn bè', emoji: '🐶🐱', at: 'ground' },
+  老虎: { pinyin: 'lǎohǔ', meaning: 'con hổ', emoji: '🐯', at: 'ground' },
+  鲸鱼: { pinyin: 'jīngyú', meaning: 'cá voi', emoji: '🐳', at: 'ground' },
+  大海: { pinyin: 'dàhǎi', meaning: 'biển lớn', emoji: '🌊', at: 'ground' },
+  小孩: { pinyin: 'xiǎohái', meaning: 'trẻ con', emoji: '👶', at: 'ground' },
+  休息: { pinyin: 'xiūxi', meaning: 'nghỉ ngơi', emoji: '🧘', at: 'ground' },
+  学生: { pinyin: 'xuésheng', meaning: 'học sinh', emoji: '🧑‍🎓', at: 'ground' },
+  客人: { pinyin: 'kèrén', meaning: 'khách', emoji: '🙋', at: 'ground' },
+  雪人: { pinyin: 'xuěrén', meaning: 'người tuyết', emoji: '⛄', at: 'ground' },
+  明亮: { pinyin: 'míngliàng', meaning: 'sáng rực', emoji: '🌟', at: 'sky' },
+  火山: { pinyin: 'huǒshān', meaning: 'núi lửa', emoji: '🌋', at: 'ground' },
+  雪山: { pinyin: 'xuěshān', meaning: 'núi tuyết', emoji: '🏔️', at: 'ground' },
+  山水: { pinyin: 'shānshuǐ', meaning: 'non nước, phong cảnh', emoji: '🏞️', at: 'ground' },
+  雷雨: { pinyin: 'léiyǔ', meaning: 'mưa giông', emoji: '⛈️', at: 'sky' },
+  晴天: { pinyin: 'qíngtiān', meaning: 'trời quang', emoji: '🌤️', at: 'sky' },
+  大火: { pinyin: 'dàhuǒ', meaning: 'lửa lớn', emoji: '🔥🔥', at: 'ground' },
+  电灯: { pinyin: 'diàndēng', meaning: 'đèn điện', emoji: '💡', at: 'sky' },
+  电车: { pinyin: 'diànchē', meaning: 'tàu điện', emoji: '🚋', at: 'ground' },
+  火车: { pinyin: 'huǒchē', meaning: 'tàu hỏa', emoji: '🚂', at: 'ground' },
+  马车: { pinyin: 'mǎchē', meaning: 'xe ngựa', emoji: '🐎🛒', at: 'ground' },
+  飞船: { pinyin: 'fēichuán', meaning: 'tàu vũ trụ', emoji: '🚀', at: 'sky' },
+  龙船: { pinyin: 'lóngchuán', meaning: 'thuyền rồng', emoji: '🐲🛶', at: 'ground' },
+  风筝: { pinyin: 'fēngzheng', meaning: 'con diều', emoji: '🪁', at: 'sky' },
+  杯子: { pinyin: 'bēizi', meaning: 'cái cốc', emoji: '☕', at: 'ground' },
+  泥: { pinyin: 'ní', meaning: 'bùn', emoji: '🟤💧', at: 'ground' }
+}
+
+// Hai vat gap nhau (khong ke thu tu) thi thanh vat thu ba. Khoa luu trong so kham pha la a + b.
+export const REACTIONS = [
+  ['火', '冰', '水', 'Băng gặp lửa, tan thành nước.'],
+  ['火', '水', '热水', 'Nước sôi sùng sục, bốc khói nghi ngút.'],
+  ['火', '雪', '水', 'Tuyết chưa kịp chào đã tan mất.'],
+  ['水', '冰', '冰水', 'Mát lạnh! Gấu uống một hơi buốt cả óc.'],
+  ['水', '云', '雨', 'Mây uống no nước, thế là đổ mưa.'],
+  ['云', '冰', '雪', 'Mây lạnh quá, rắc tuyết xuống.'],
+  ['雨', '花', '花园', 'Mưa vừa tạnh, hoa nở khắp vườn!'],
+  ['水', '花', '花瓶', 'Hoa có nước, cắm được cả một lọ.'],
+  ['水', '草', '草地', 'Cỏ uống nước, lan ra thành cả bãi.'],
+  ['雨', '日', '彩虹', 'Vừa mưa vừa nắng, cầu vồng hiện ra!'],
+  ['日', '雪', '春天', 'Tuyết tan, hoa đào nở. Mùa xuân đến rồi!'],
+  ['日', '冰', '水', 'Nắng lên, cục băng khóc thành vũng nước.'],
+  ['木', '木', '树林', 'Hai cái cây đứng cạnh nhau là thành rừng. Chữ 林 cũng viết như thế.'],
+  ['竹', '竹', '竹林', 'Cả một rừng trúc! Gấu chảy nước miếng.'],
+  ['木', '火', '篝火', 'Củi cháy tí tách. Đốt lửa trại thôi!'],
+  ['木', '刀', '椅子', 'Cộc cộc cộc, gấu đóng xong một cái ghế.'],
+  ['竹', '刀', '筷子', 'Chẻ trúc, vót thành một đôi đũa.'],
+  ['竹', '风', '风筝', 'Nan trúc gặp gió, thành con diều bay cao.'],
+  ['肉', '火', '烤肉', 'Xèo xèo... thơm nức cả khu.'],
+  ['鱼', '火', '烤鱼', 'Cá nướng vàng ruộm. Mèo ở đâu cũng ngửi thấy.'],
+  ['鱼', '水', '金鱼', 'Cá gặp nước, vui quá hóa vàng.'],
+  ['鱼', '门', '龙', 'Cá chép vượt Vũ Môn, hóa rồng! Người Trung nói 鱼跃龙门.'],
+  ['米', '火', '米饭', 'Cơm chín rồi! Ai ăn không?'],
+  ['米', '水', '粥', 'Một nồi cháo nóng hổi.'],
+  ['米饭', '鱼', '寿司', 'Cơm với cá, gấu cuộn thành sushi.'],
+  ['米', '月', '月饼', 'Trăng tròn, bánh cũng tròn.'],
+  ['蛋', '火', '煎蛋', 'Xèo! Trứng ốp la hình mặt gấu.'],
+  ['蛋', '日', '小鸡', 'Nắng ấm quá, trứng nở ra gà con.'],
+  ['蛋', '鸟', '小鸟', 'Chim mẹ ấp một lúc, chim non mổ vỏ chui ra.'],
+  ['蛋', '龙', '恐龙', 'Rồng ấp trứng... nở ra khủng long?!'],
+  ['牛', '草', '牛奶', 'Bò ăn cỏ xong, cho gấu một cốc sữa.'],
+  ['牛奶', '茶', '奶茶', 'Sữa thêm trà: trà sữa! Thiếu mỗi trân châu.'],
+  ['牛奶', '冰', '冰淇淋', 'Sữa đông lại thành kem.'],
+  ['虫', '花', '蝴蝶', 'Con sâu ngủ một giấc trên hoa, dậy thành bướm.'],
+  ['羊', '刀', '羊毛', 'Cừu được cắt tóc, gấu được cuộn len.'],
+  ['狗', '猫', '朋友', 'Đuổi nhau ba vòng rồi kết bạn luôn.'],
+  ['大', '猫', '老虎', 'Mèo phóng to... thành hổ mất rồi!'],
+  ['小', '老虎', '猫', 'Hổ thu nhỏ lại, hóa ra là mèo.'],
+  ['大', '鱼', '鲸鱼', 'Cá phóng to thành cá voi, phun nước lên trời.'],
+  ['大', '水', '大海', 'Vũng nước to dần, to dần... thành biển.'],
+  ['大', '石', '山', 'Hòn đá lớn mãi thành quả núi.'],
+  ['小', '山', '石', 'Quả núi thu lại còn đúng một hòn đá.'],
+  ['小', '人', '小孩', 'Người lớn bé lại thành em bé.'],
+  ['人', '木', '休息', 'Người tựa vào cây là nghỉ. Chữ 休 vẽ đúng cảnh này.'],
+  ['人', '书', '学生', 'Cầm quyển sách lên là thành học sinh.'],
+  ['人', '门', '客人', 'Cốc cốc cốc! Nhà có khách.'],
+  ['人', '雪', '雪人', 'Đứng dưới tuyết lâu quá, thành người tuyết.'],
+  ['日', '月', '明亮', 'Mặt trời với mặt trăng cùng sáng. Chữ 明 ghép từ 日 và 月.'],
+  ['山', '火', '火山', 'Ùng ục... Núi lửa thức dậy!'],
+  ['山', '雪', '雪山', 'Núi đội mũ trắng.'],
+  ['山', '水', '山水', 'Có núi có nước, đẹp như tranh.'],
+  ['电', '云', '雷雨', 'Ầm! Mây có điện thành mưa giông.'],
+  ['风', '云', '晴天', 'Gió thổi mây đi, trời quang đãng.'],
+  ['风', '火', '大火', 'Gió thổi, lửa càng to. Lùi lại thôi gấu ơi!'],
+  ['电', '灯', '电灯', 'Tách! Đèn điện sáng trưng.'],
+  ['电', '车', '电车', 'Xe chạy bằng điện: tàu điện leng keng.'],
+  ['火', '车', '火车', 'Xe chạy bằng lửa: tàu hỏa! Tu tu xình xịch.'],
+  ['马', '车', '马车', 'Ngựa kéo xe, lọc cọc lọc cọc.'],
+  ['飞', '船', '飞船', 'Con thuyền biết bay: tàu vũ trụ!'],
+  ['龙', '船', '龙船', 'Đầu rồng gắn lên thuyền, tùng tùng tùng!'],
+  ['土', '火', '杯子', 'Đất nung lên thành cái cốc.'],
+  ['土', '水', '泥', 'Đất với nước thành bùn. Gấu nhảy vào ngay.']
+]
+
+// solve: loi giai -> [cach gau di qua, chu Han, pinyin, nghia]. move:
+//   walk di bo qua | fly bay qua | big to ra roi buoc qua | small be lai roi chui qua | stay o lai, tro ngai bien mat
+// base: vat co san trong canh, chu viet ra cung phan ung voi no nhung no khong mat di.
+export const LEVELS = [
+  {
+    key: 'river', name: 'Qua sông', emoji: '🏞️', base: ['水'],
+    say: ['河太宽了，过不去！', 'Hé tài kuān le, guò bu qù!', 'Sông rộng quá, không qua được!'],
+    solve: {
+      桥: ['walk', '熊猫走过桥。', 'Xióngmāo zǒuguò qiáo.', 'Gấu trúc đi qua cầu.'],
+      船: ['walk', '熊猫坐船过河。', 'Xióngmāo zuò chuán guò hé.', 'Gấu trúc đi thuyền qua sông.'],
+      冰: ['walk', '河水变成冰了。', 'Héshuǐ biànchéng bīng le.', 'Nước sông đóng băng rồi.'],
+      石: ['walk', '熊猫踩着石头过河。', 'Xióngmāo cǎizhe shítou guò hé.', 'Gấu trúc giẫm lên đá qua sông.'],
+      木: ['walk', '大树倒下来，变成了桥。', 'Dàshù dǎo xiàlái, biànchéngle qiáo.', 'Cây to đổ xuống, thành cây cầu.'],
+      土: ['walk', '河变成了路。', 'Hé biànchéngle lù.', 'Con sông biến thành con đường.'],
+      飞: ['fly', '熊猫飞过河了！', 'Xióngmāo fēiguò hé le!', 'Gấu trúc bay qua sông rồi!'],
+      大: ['big', '熊猫变大了，一步就过去。', 'Xióngmāo biàn dà le, yí bù jiù guòqù.', 'Gấu trúc to ra, một bước là qua.'],
+      龙: ['fly', '龙带熊猫过河。', 'Lóng dài xióngmāo guò hé.', 'Rồng đưa gấu trúc qua sông.'],
+      风筝: ['fly', '风筝带熊猫过河。', 'Fēngzheng dài xióngmāo guò hé.', 'Con diều đưa gấu trúc qua sông.']
+    },
+    funny: { 车: 'Xe chạy ra mép sông rồi phanh kít lại. Nó không biết bơi.', 水: 'Sông càng đầy hơn. Gấu lùi lại hai bước.', 雨: 'Nước sông dâng lên. Hình như hơi ngược ý mình.', 牛: 'Bò nhìn sông, sông nhìn bò. Không ai nhường ai.' }
+  },
+  {
+    key: 'hungry', name: 'Đói bụng', emoji: '🍽️', base: [],
+    say: ['我饿了，想吃东西！', 'Wǒ è le, xiǎng chī dōngxi!', 'Mình đói rồi, muốn ăn gì đó!'],
+    solve: {
+      竹: ['stay', '熊猫最爱吃竹子。', 'Xióngmāo zuì ài chī zhúzi.', 'Gấu trúc thích ăn trúc nhất.'],
+      米: ['stay', '熊猫吃了一碗米饭。', 'Xióngmāo chīle yì wǎn mǐfàn.', 'Gấu trúc ăn một bát cơm.'],
+      肉: ['stay', '这块肉真好吃！', 'Zhè kuài ròu zhēn hǎochī!', 'Miếng thịt này ngon thật!'],
+      鱼: ['stay', '熊猫吃了一条大鱼。', 'Xióngmāo chīle yì tiáo dà yú.', 'Gấu trúc ăn một con cá to.'],
+      蛋: ['stay', '熊猫吃了两个蛋。', 'Xióngmāo chīle liǎng gè dàn.', 'Gấu trúc ăn hai quả trứng.'],
+      烤肉: ['stay', '烤肉太香了！', 'Kǎoròu tài xiāng le!', 'Thịt nướng thơm quá!'],
+      煎蛋: ['stay', '煎蛋又香又热。', 'Jiāndàn yòu xiāng yòu rè.', 'Trứng ốp la vừa thơm vừa nóng.'],
+      粥: ['stay', '喝碗粥，真舒服。', 'Hē wǎn zhōu, zhēn shūfu.', 'Ăn bát cháo, dễ chịu thật.'],
+      牛奶: ['stay', '熊猫喝了一杯牛奶。', 'Xióngmāo hēle yì bēi niúnǎi.', 'Gấu trúc uống một cốc sữa bò.'],
+      月饼: ['stay', '月饼真甜！', 'Yuèbing zhēn tián!', 'Bánh trung thu ngọt thật!']
+    },
+    funny: { 石: 'Gấu cắn thử hòn đá. Ui da, răng!', 书: 'Sách là món ăn tinh thần. Bụng gấu bảo: “Không tính!”', 茶: 'Uống no nước, bụng kêu càng to. Giá có gì nhai.', 花: 'Gấu nhai thử cánh hoa rồi nhè ra, giả vờ đang ngửi.', 床: 'Đi ngủ cho quên đói? Gấu nằm một phút lại bật dậy.' }
+  },
+  {
+    key: 'cave', name: 'Hang tối', emoji: '🕳️', base: [],
+    say: ['洞里太黑了，看不见！', 'Dòng lǐ tài hēi le, kàn bu jiàn!', 'Trong hang tối quá, không nhìn thấy gì!'],
+    solve: {
+      灯: ['walk', '灯亮了，看见路了。', 'Dēng liàng le, kànjiàn lù le.', 'Đèn sáng, thấy đường rồi.'],
+      火: ['walk', '火把洞照亮了。', 'Huǒ bǎ dòng zhàoliàng le.', 'Lửa soi sáng cả hang.'],
+      日: ['walk', '洞里有太阳了！', 'Dòng lǐ yǒu tàiyáng le!', 'Trong hang có mặt trời rồi!'],
+      月: ['walk', '月光照着路。', 'Yuèguāng zhàozhe lù.', 'Ánh trăng soi đường.'],
+      电: ['walk', '洞里有电了。', 'Dòng lǐ yǒu diàn le.', 'Trong hang có điện rồi.'],
+      虫: ['walk', '虫子发光了，真美！', 'Chóngzi fāguāng le, zhēn měi!', 'Con bọ phát sáng, đẹp quá!'],
+      门: ['walk', '门开了，光进来了。', 'Mén kāi le, guāng jìnlái le.', 'Cửa mở, ánh sáng tràn vào.'],
+      龙: ['walk', '龙吐火，洞里亮了。', 'Lóng tǔ huǒ, dòng lǐ liàng le.', 'Rồng phun lửa, trong hang sáng lên.'],
+      火山: ['walk', '火山把洞照亮了。', 'Huǒshān bǎ dòng zhàoliàng le.', 'Núi lửa soi sáng cả hang.']
+    },
+    funny: { 书: 'Có sách mà tối om, đọc bằng mũi à?', 云: 'Mây vào hang, tối thêm một chút nữa.', 猫: 'Hai con mắt xanh lè sáng lên. À, mèo. Hết hồn!', 人: '“Ai tắt đèn thế?” Có tiếng người hỏi trong bóng tối.' }
+  },
+  {
+    key: 'fire', name: 'Lửa chặn đường', emoji: '🔥', base: ['火'],
+    say: ['前面着火了！', 'Qiánmiàn zháohuǒ le!', 'Phía trước cháy rồi!'],
+    solve: {
+      水: ['walk', '水把火灭了。', 'Shuǐ bǎ huǒ miè le.', 'Nước dập tắt lửa rồi.'],
+      雨: ['walk', '下雨了，火灭了。', 'Xià yǔ le, huǒ miè le.', 'Mưa rồi, lửa tắt rồi.'],
+      雪: ['walk', '下雪了，火灭了。', 'Xià xuě le, huǒ miè le.', 'Tuyết rơi, lửa tắt rồi.'],
+      冰: ['walk', '冰变成水，火灭了。', 'Bīng biànchéng shuǐ, huǒ miè le.', 'Băng thành nước, lửa tắt rồi.'],
+      土: ['walk', '土把火盖住了。', 'Tǔ bǎ huǒ gàizhù le.', 'Đất phủ kín ngọn lửa.'],
+      小: ['walk', '火变小了，不怕了。', 'Huǒ biàn xiǎo le, bú pà le.', 'Lửa bé lại, không sợ nữa.'],
+      桥: ['walk', '熊猫从桥上过去。', 'Xióngmāo cóng qiáo shàng guòqù.', 'Gấu trúc đi qua phía trên cầu.'],
+      飞: ['fly', '熊猫从火上飞过去。', 'Xióngmāo cóng huǒ shàng fēi guòqù.', 'Gấu trúc bay qua phía trên ngọn lửa.'],
+      大: ['big', '熊猫变大了，不怕火。', 'Xióngmāo biàn dà le, bú pà huǒ.', 'Gấu trúc to ra, không sợ lửa.']
+    },
+    funny: { 木: 'Lửa vỗ tay cảm ơn: “Củi ngon quá, cho thêm đi!”', 风: 'Gió thổi, lửa cao gấp đôi. Gấu nhìn cây bút đầy nghi ngờ.', 草: 'Cỏ cháy vèo một cái. Lửa ợ nhẹ.' }
+  },
+  {
+    key: 'rain', name: 'Mưa to', emoji: '🌧️', base: ['雨'],
+    say: ['雨太大了，我全身都湿了！', 'Yǔ tài dà le, wǒ quánshēn dōu shī le!', 'Mưa to quá, mình ướt hết cả người rồi!'],
+    solve: {
+      伞: ['stay', '熊猫打开了伞。', 'Xióngmāo dǎkāile sǎn.', 'Gấu trúc mở ô ra.'],
+      彩虹: ['stay', '雨停了，彩虹出来了。', 'Yǔ tíng le, cǎihóng chūlái le.', 'Mưa tạnh, cầu vồng hiện ra.'],
+      风: ['stay', '风把雨吹走了。', 'Fēng bǎ yǔ chuīzǒu le.', 'Gió thổi mưa đi rồi.'],
+      木: ['stay', '熊猫在树下躲雨。', 'Xióngmāo zài shùxià duǒ yǔ.', 'Gấu trúc trú mưa dưới gốc cây.'],
+      车: ['stay', '坐在车里，不怕下雨。', 'Zuò zài chē lǐ, bú pà xià yǔ.', 'Ngồi trong xe, không sợ mưa.'],
+      门: ['stay', '熊猫进屋躲雨了。', 'Xióngmāo jìn wū duǒ yǔ le.', 'Gấu trúc vào nhà trú mưa.'],
+      山: ['stay', '山里有洞，可以躲雨。', 'Shān lǐ yǒu dòng, kěyǐ duǒ yǔ.', 'Trong núi có hang, trú mưa được.'],
+      小: ['stay', '雨变小了。', 'Yǔ biàn xiǎo le.', 'Mưa nhỏ lại rồi.']
+    },
+    funny: { 鱼: 'Cá bơi luôn trong mưa: “Thời tiết tuyệt vời!”', 水: 'Đang mưa mà còn thêm nước. Gấu thở dài.', 火: 'Lửa kêu “xèo” rồi đỏ mặt xấu hổ.', 床: 'Giường ướt sũng. Giờ có thêm một thứ cần phơi.', 茶: 'Trà nhạt dần vì nước mưa. Uống mãi không hết.' }
+  },
+  {
+    key: 'wall', name: 'Tường cao', emoji: '🧱', base: [],
+    say: ['墙太高了，怎么办？', 'Qiáng tài gāo le, zěnme bàn?', 'Tường cao quá, làm sao đây?'],
+    solve: {
+      门: ['walk', '墙上有门了！', 'Qiáng shàng yǒu mén le!', 'Trên tường có cửa rồi!'],
+      飞: ['fly', '熊猫飞过墙了！', 'Xióngmāo fēiguò qiáng le!', 'Gấu trúc bay qua tường rồi!'],
+      大: ['big', '熊猫比墙还高！', 'Xióngmāo bǐ qiáng hái gāo!', 'Gấu trúc còn cao hơn cả tường!'],
+      小: ['small', '熊猫变小了，从洞里过去。', 'Xióngmāo biàn xiǎo le, cóng dòng lǐ guòqù.', 'Gấu trúc bé lại, chui qua cái lỗ.'],
+      木: ['fly', '熊猫爬树过墙。', 'Xióngmāo pá shù guò qiáng.', 'Gấu trúc trèo cây qua tường.'],
+      山: ['fly', '熊猫从山上过去。', 'Xióngmāo cóng shān shàng guòqù.', 'Gấu trúc đi qua bằng đường núi.'],
+      石: ['fly', '熊猫踩着石头爬上去。', 'Xióngmāo cǎizhe shítou pá shàngqù.', 'Gấu trúc giẫm lên đá trèo lên.'],
+      竹: ['fly', '熊猫拿着竹子跳过去。', 'Xióngmāo názhe zhúzi tiào guòqù.', 'Gấu trúc cầm sào trúc nhảy qua.'],
+      鸟: ['fly', '小鸟带熊猫飞过去。', 'Xiǎoniǎo dài xióngmāo fēi guòqù.', 'Chú chim đưa gấu trúc bay qua.'],
+      龙: ['fly', '龙带熊猫飞过去。', 'Lóng dài xióngmāo fēi guòqù.', 'Rồng đưa gấu trúc bay qua.']
+    },
+    funny: { 车: 'Rầm! Tường không sao, xe thì có sao.', 刀: 'Gấu khoét được một lỗ bằng hạt đậu. Chắc sang năm xong.', 虫: 'Con sâu chui qua khe tường, bên kia vọng lại: “Đẹp lắm!”', 牛: 'Bò húc một cái, đầu quay mòng mòng.' }
+  },
+  {
+    key: 'tiger', name: 'Gặp hổ', emoji: '🐯', base: [],
+    say: ['前面有一只老虎！', 'Qiánmiàn yǒu yì zhī lǎohǔ!', 'Phía trước có một con hổ!'],
+    solve: {
+      肉: ['walk', '老虎吃饱了，走了。', 'Lǎohǔ chībǎo le, zǒu le.', 'Hổ ăn no, đi rồi.'],
+      大: ['big', '熊猫变大了，老虎跑了。', 'Xióngmāo biàn dà le, lǎohǔ pǎo le.', 'Gấu trúc to ra, hổ chạy mất.'],
+      小: ['walk', '老虎变成了小猫。', 'Lǎohǔ biànchéngle xiǎomāo.', 'Hổ biến thành mèo con.'],
+      床: ['walk', '老虎睡着了。', 'Lǎohǔ shuìzháo le.', 'Hổ ngủ mất rồi.'],
+      书: ['walk', '老虎在看书，没看见熊猫。', 'Lǎohǔ zài kàn shū, méi kànjiàn xióngmāo.', 'Hổ mải đọc sách, không thấy gấu trúc.'],
+      茶: ['stay', '老虎和熊猫一起喝茶。', 'Lǎohǔ hé xióngmāo yìqǐ hē chá.', 'Hổ và gấu trúc cùng uống trà.'],
+      猫: ['stay', '老虎和猫是一家人。', 'Lǎohǔ hé māo shì yì jiā rén.', 'Hổ và mèo là người một nhà.'],
+      火: ['walk', '老虎怕火，跑了。', 'Lǎohǔ pà huǒ, pǎo le.', 'Hổ sợ lửa, chạy rồi.'],
+      龙: ['walk', '老虎看见龙，跑了。', 'Lǎohǔ kànjiàn lóng, pǎo le.', 'Hổ thấy rồng, chạy mất.'],
+      飞: ['fly', '熊猫从老虎头上飞过去。', 'Xióngmāo cóng lǎohǔ tóu shàng fēi guòqù.', 'Gấu trúc bay qua đầu hổ.']
+    },
+    funny: { 羊: 'Hổ nhìn cừu, cừu nhìn hổ. Cừu ôm chặt chân gấu.', 花: 'Hổ ngửi hoa rồi hắt xì. Nó vẫn đứng đó.', 草: 'Hổ nhìn đám cỏ: “Tôi trông giống bò lắm à?”', 刀: 'Hổ giơ móng ra so. Móng hổ dài hơn. Thôi cất dao đi.', 狗: 'Chó sủa một tiếng, hổ gầm một tiếng. Chó nấp sau gấu.' }
+  },
+  {
+    key: 'desert', name: 'Sa mạc nóng', emoji: '🏜️', base: ['日'],
+    say: ['太热了，我要变成烤熊猫了！', 'Tài rè le, wǒ yào biànchéng kǎo xióngmāo le!', 'Nóng quá, mình sắp thành gấu trúc nướng rồi!'],
+    solve: {
+      水: ['stay', '喝了水，不热了。', 'Hēle shuǐ, bú rè le.', 'Uống nước xong, hết nóng rồi.'],
+      冰: ['stay', '抱着冰，真凉快！', 'Bàozhe bīng, zhēn liángkuai!', 'Ôm cục băng, mát thật!'],
+      雨: ['stay', '沙漠下雨了！', 'Shāmò xià yǔ le!', 'Sa mạc có mưa rồi!'],
+      雪: ['stay', '沙漠下雪了！', 'Shāmò xià xuě le!', 'Sa mạc có tuyết rồi!'],
+      云: ['stay', '云挡住了太阳。', 'Yún dǎngzhùle tàiyáng.', 'Mây che mất mặt trời.'],
+      伞: ['stay', '伞下很凉快。', 'Sǎn xià hěn liángkuai.', 'Dưới ô mát lắm.'],
+      风: ['stay', '风来了，真凉快！', 'Fēng lái le, zhēn liángkuai!', 'Gió đến rồi, mát thật!'],
+      木: ['stay', '树下很凉快。', 'Shùxià hěn liángkuai.', 'Dưới gốc cây mát lắm.'],
+      月: ['stay', '天黑了，不热了。', 'Tiān hēi le, bú rè le.', 'Trời tối rồi, hết nóng rồi.'],
+      小: ['stay', '太阳变小了。', 'Tàiyáng biàn xiǎo le.', 'Mặt trời bé lại rồi.']
+    },
+    funny: { 火: 'Thêm lửa? Gấu nhìn bạn bằng ánh mắt khó tả.', 茶: 'Trà nóng giữa sa mạc. Gấu đổ mồ hôi mà vẫn khen ngon.', 羊: 'Cừu nhìn bộ lông của mình rồi thở dài.', 灯: 'Đã chói chang rồi, lại còn thắp thêm đèn.' }
+  },
+  {
+    key: 'snow', name: 'Bão tuyết', emoji: '🌨️', base: ['雪'],
+    say: ['太冷了，我在发抖！', 'Tài lěng le, wǒ zài fādǒu!', 'Lạnh quá, mình đang run đây!'],
+    solve: {
+      火: ['stay', '有火就暖和了。', 'Yǒu huǒ jiù nuǎnhuo le.', 'Có lửa là ấm ngay.'],
+      春天: ['stay', '春天来了！', 'Chūntiān lái le!', 'Mùa xuân đến rồi!'],
+      篝火: ['stay', '大家一起烤火吧！', 'Dàjiā yìqǐ kǎohuǒ ba!', 'Mọi người cùng sưởi lửa nào!'],
+      茶: ['stay', '喝杯热茶，真暖和。', 'Hē bēi rè chá, zhēn nuǎnhuo.', 'Uống cốc trà nóng, ấm thật.'],
+      羊: ['stay', '抱着羊很暖和。', 'Bàozhe yáng hěn nuǎnhuo.', 'Ôm cừu ấm lắm.'],
+      狗: ['stay', '抱着小狗，不冷了。', 'Bàozhe xiǎogǒu, bù lěng le.', 'Ôm chú chó, hết lạnh rồi.'],
+      门: ['stay', '熊猫进屋了，屋里很暖和。', 'Xióngmāo jìn wū le, wū lǐ hěn nuǎnhuo.', 'Gấu trúc vào nhà, trong nhà ấm lắm.'],
+      床: ['stay', '床上有被子，真暖和。', 'Chuáng shàng yǒu bèizi, zhēn nuǎnhuo.', 'Trên giường có chăn, ấm thật.'],
+      龙: ['stay', '龙吐火，真暖和！', 'Lóng tǔ huǒ, zhēn nuǎnhuo!', 'Rồng phun lửa, ấm thật!']
+    },
+    funny: { 冰: 'Lạnh thêm. Mũi gấu mọc một cột băng nhỏ.', 风: 'Gió lùa qua, gấu run nhanh gấp đôi.', 水: 'Nước chưa kịp chảy đã đông cứng lại.', 伞: 'Ô che được tuyết nhưng không che được lạnh.' }
+  },
+  {
+    key: 'far', name: 'Đường xa', emoji: '🛣️', base: [],
+    say: ['路太远了，走不动了！', 'Lù tài yuǎn le, zǒu bu dòng le!', 'Đường xa quá, đi không nổi nữa!'],
+    solve: {
+      车: ['walk', '熊猫开车去。', 'Xióngmāo kāichē qù.', 'Gấu trúc lái xe đi.'],
+      马: ['walk', '熊猫骑马去。', 'Xióngmāo qí mǎ qù.', 'Gấu trúc cưỡi ngựa đi.'],
+      牛: ['walk', '熊猫骑牛去，不着急。', 'Xióngmāo qí niú qù, bù zháojí.', 'Gấu trúc cưỡi trâu đi, không vội.'],
+      飞: ['fly', '熊猫飞过去了！', 'Xióngmāo fēi guòqù le!', 'Gấu trúc bay qua đó rồi!'],
+      龙: ['fly', '龙带熊猫飞过去。', 'Lóng dài xióngmāo fēi guòqù.', 'Rồng đưa gấu trúc bay qua.'],
+      鸟: ['fly', '小鸟带熊猫飞过去。', 'Xiǎoniǎo dài xióngmāo fēi guòqù.', 'Chú chim đưa gấu trúc bay qua.'],
+      风: ['fly', '风把熊猫吹过去了。', 'Fēng bǎ xióngmāo chuī guòqù le.', 'Gió thổi gấu trúc bay qua luôn.'],
+      大: ['big', '熊猫变大了，几步就到。', 'Xióngmāo biàn dà le, jǐ bù jiù dào.', 'Gấu trúc to ra, mấy bước là tới.'],
+      门: ['walk', '打开门，就到家了！', 'Dǎkāi mén, jiù dào jiā le!', 'Mở cửa ra là tới nhà!'],
+      火车: ['walk', '坐火车去，真快！', 'Zuò huǒchē qù, zhēn kuài!', 'Đi tàu hỏa, nhanh thật!'],
+      飞船: ['fly', '坐飞船去，太快了！', 'Zuò fēichuán qù, tài kuài le!', 'Đi tàu vũ trụ, nhanh quá!']
+    },
+    funny: { 船: 'Thuyền nằm giữa đường. Gấu chèo thử vài cái cho đỡ buồn.', 床: 'Nghỉ một lát... Dậy rồi mà đường vẫn dài y nguyên.', 书: 'Sách viết: “Đường dài nghìn dặm bắt đầu từ một bước.” Gấu ngồi xuống.', 小: 'Bé lại thì đường càng dài hơn chứ!' }
+  },
+  {
+    key: 'sleep', name: 'Mất ngủ', emoji: '😪', base: ['月'],
+    say: ['好困啊，可是睡不着！', 'Hǎo kùn a, kěshì shuì bu zháo!', 'Buồn ngủ quá mà không ngủ được!'],
+    solve: {
+      床: ['stay', '熊猫在床上睡着了。', 'Xióngmāo zài chuáng shàng shuìzháo le.', 'Gấu trúc ngủ trên giường rồi.'],
+      草: ['stay', '草地很软，真舒服。', 'Cǎodì hěn ruǎn, zhēn shūfu.', 'Bãi cỏ mềm lắm, dễ chịu thật.'],
+      云: ['stay', '云像床一样软。', 'Yún xiàng chuáng yíyàng ruǎn.', 'Mây mềm như giường.'],
+      羊: ['stay', '一只羊，两只羊，睡着了。', 'Yì zhī yáng, liǎng zhī yáng, shuìzháo le.', 'Một con cừu, hai con cừu, ngủ mất rồi.'],
+      书: ['stay', '看了一页书，就睡着了。', 'Kànle yí yè shū, jiù shuìzháo le.', 'Đọc một trang sách là ngủ luôn.'],
+      雨: ['stay', '听着雨声睡着了。', 'Tīngzhe yǔshēng shuìzháo le.', 'Nghe tiếng mưa rồi ngủ mất.'],
+      猫: ['stay', '抱着猫睡着了。', 'Bàozhe māo shuìzháo le.', 'Ôm mèo ngủ mất rồi.'],
+      牛奶: ['stay', '喝了牛奶，睡着了。', 'Hēle niúnǎi, shuìzháo le.', 'Uống sữa xong là ngủ.']
+    },
+    funny: { 茶: 'Trà đặc quá. Giờ thì gấu tỉnh như sáo.', 日: 'Mặt trời mọc. Gấu: “Mình còn chưa ngủ mà!”', 狗: 'Gâu gâu gâu! Cả xóm cùng thức với gấu.', 虫: 'Vo ve bên tai. Gấu tự vỗ vào má mình.', 灯: 'Sáng thế này thì ngủ làm sao?' }
+  },
+  {
+    key: 'sad', name: 'Thỏ con khóc', emoji: '🐰', base: [],
+    say: ['兔子哭了，怎么办？', 'Tùzi kū le, zěnme bàn?', 'Bạn thỏ khóc rồi, làm sao đây?'],
+    solve: {
+      花: ['stay', '送你一朵花，别哭了。', 'Sòng nǐ yì duǒ huā, bié kū le.', 'Tặng bạn một bông hoa, đừng khóc nữa.'],
+      草: ['stay', '兔子吃了草，不哭了。', 'Tùzi chīle cǎo, bù kū le.', 'Thỏ ăn cỏ, không khóc nữa.'],
+      狗: ['stay', '小狗来了，兔子笑了。', 'Xiǎogǒu lái le, tùzi xiào le.', 'Chú chó đến, thỏ cười rồi.'],
+      猫: ['stay', '兔子和猫成了朋友。', 'Tùzi hé māo chéngle péngyou.', 'Thỏ và mèo thành bạn.'],
+      鸟: ['stay', '小鸟唱歌给兔子听。', 'Xiǎoniǎo chànggē gěi tùzi tīng.', 'Chú chim hát cho thỏ nghe.'],
+      书: ['stay', '熊猫给兔子讲故事。', 'Xióngmāo gěi tùzi jiǎng gùshi.', 'Gấu trúc kể chuyện cho thỏ.'],
+      飞: ['stay', '兔子飞起来了，真好玩！', 'Tùzi fēi qǐlái le, zhēn hǎowán!', 'Thỏ bay lên rồi, vui quá!'],
+      彩虹: ['stay', '看，彩虹！真漂亮！', 'Kàn, cǎihóng! Zhēn piàoliang!', 'Nhìn kìa, cầu vồng! Đẹp quá!'],
+      风筝: ['stay', '一起放风筝吧！', 'Yìqǐ fàng fēngzheng ba!', 'Cùng thả diều đi!'],
+      雪人: ['stay', '一起堆雪人吧！', 'Yìqǐ duī xuěrén ba!', 'Cùng đắp người tuyết đi!'],
+      小鸡: ['stay', '小鸡出来了，兔子笑了。', 'Xiǎojī chūlái le, tùzi xiào le.', 'Gà con chui ra, thỏ cười rồi.']
+    },
+    funny: { 水: 'Thỏ đã đủ nước mắt rồi, không cần thêm đâu.', 刀: 'Thỏ khóc to hơn. Thôi cất đi, cất đi!', 雨: 'Trời khóc theo thỏ. Càng não nề.', 石: 'Tặng thỏ hòn đá. Thỏ nín ba giây vì khó hiểu, rồi khóc tiếp.' }
+  },
+  {
+    key: 'moon', name: 'Đêm hội trăng', emoji: '🎑', base: [],
+    say: ['中秋节没有月亮！', 'Zhōngqiūjié méiyǒu yuèliang!', 'Trung thu mà không có trăng!'],
+    solve: {
+      月: ['stay', '月亮出来了，真圆！', 'Yuèliang chūlái le, zhēn yuán!', 'Trăng lên rồi, tròn quá!'],
+      灯: ['stay', '灯都亮了，真漂亮！', 'Dēng dōu liàng le, zhēn piàoliang!', 'Đèn sáng hết rồi, đẹp quá!'],
+      火: ['stay', '放烟花了！', 'Fàng yānhuā le!', 'Bắn pháo hoa rồi!'],
+      龙: ['stay', '大家一起看舞龙。', 'Dàjiā yìqǐ kàn wǔlóng.', 'Mọi người cùng xem múa rồng.'],
+      虫: ['stay', '虫子发光，像星星一样。', 'Chóngzi fāguāng, xiàng xīngxing yíyàng.', 'Đom đóm phát sáng, giống như sao.'],
+      风: ['stay', '风吹走了云，月亮出来了。', 'Fēng chuīzǒule yún, yuèliang chūlái le.', 'Gió thổi mây đi, trăng hiện ra.'],
+      月饼: ['stay', '大家一起吃月饼。', 'Dàjiā yìqǐ chī yuèbing.', 'Mọi người cùng ăn bánh trung thu.'],
+      飞船: ['stay', '坐飞船去看月亮！', 'Zuò fēichuán qù kàn yuèliang!', 'Đi tàu vũ trụ ngắm trăng!']
+    },
+    funny: { 日: 'Trời sáng bảnh. Cả làng ngơ ngác: “Ơ, hết hội rồi à?”', 云: 'Lại thêm mây. Trăng càng trốn kỹ hơn.', 蛋: 'Tròn thì có tròn, nhưng không phát sáng.', 石: 'Hòn đá tròn tròn. Nheo mắt nhìn thì cũng hơi giống trăng.' }
+  }
+]

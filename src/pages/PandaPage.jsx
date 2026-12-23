@@ -7,6 +7,7 @@ import PetScene from '../components/PetScene'
 import PandaAdventure from '../components/PandaAdventure'
 import PandaBath from '../components/PandaBath'
 import PandaCatchGame from '../components/PandaCatchGame'
+import PandaMagic from '../components/PandaMagic'
 import PandaMergeGame from '../components/PandaMergeGame'
 import PandaMeal from '../components/PandaMeal'
 import PandaDetective from '../components/PandaDetective'
@@ -14,6 +15,7 @@ import PandaDanceGame from '../components/PandaDanceGame'
 import PandaFindGame from '../components/PandaFindGame'
 import PandaHideGame from '../components/PandaHideGame'
 import PandaSchool from '../components/PandaSchool'
+import PandaTycoon from '../components/PandaTycoon'
 import PandaTidyGame from '../components/PandaTidyGame'
 import PandaTruthGame from '../components/PandaTruthGame'
 import { ALL_WORDS, getLevel } from '../data/levels'
@@ -44,6 +46,7 @@ import {
   leavesOf,
   openGift,
   rewardGame,
+  saveBigGame,
   stageIndex,
   topNeed,
   tripState,
@@ -60,6 +63,7 @@ const TRICKS = ['pet-jump', 'pet-wiggle', 'pet-spin']
 const NAMES = ['Trúc Trúc', 'Bánh Bao', 'Mập Mập', 'Đậu Đậu']
 const ADVENTURE_CARD = { hanzi: '去冒险', pinyin: 'qù màoxiǎn', meaning: 'Phiêu lưu' }
 const GAME_COMPONENTS = { merge: PandaMergeGame, catch: PandaCatchGame, hide: PandaHideGame, dance: PandaDanceGame, find: PandaFindGame, tidy: PandaTidyGame, truth: PandaTruthGame }
+const BIG_GAMES = { tycoon: PandaTycoon, magic: PandaMagic }
 const LESSON_COUNT = GRADES.reduce((sum, g) => sum + g.lessons.length, 0)
 const MIN_GAME_WORDS = 20
 
@@ -147,6 +151,7 @@ export default function PandaPage() {
   const [adventure, setAdventure] = useState(false)
   const [school, setSchool] = useState(false)
   const [detective, setDetective] = useState(false)
+  const [bigGame, setBigGame] = useState(null) // tycoon | magic
   const [game, setGame] = useState(null) // { key, id, words } khi dang choi
   const [notice, setNotice] = useState(null)
   const [fitting, setFitting] = useState(null) // mon dang mac thu, chua mua
@@ -259,6 +264,12 @@ export default function PandaPage() {
     return { leaves: got, first, xp: gained }
   }
 
+  // Tro lon tu tinh thuong, o day chi ghi tien trinh kem thuong trong mot lan luu
+  function saveBig(state, gotLeaves = 0, gotXp = 0) {
+    commit(saveBigGame(pet, bigGame, state, gotLeaves))
+    if (gotXp > 0) addXp(gotXp)
+  }
+
   function endBath() {
     setBath(false)
     commit(bathe(pet))
@@ -342,6 +353,7 @@ export default function PandaPage() {
   const openTrip = ADVENTURES.find((_, i) => tripState(pet, i, ADVENTURES, dailyXp) === 'open')
   const souvenirs = ADVENTURES.filter((a) => pet.trips?.[a.key] !== undefined).map((a) => a.souvenir)
   const dressed = fitting ? { ...pet.worn, [fitting.slot]: fitting.key } : pet.worn
+  const BigGame = BIG_GAMES[bigGame]
   const Game = game && GAME_COMPONENTS[game.key]
   const shown = line || (need ? LINES[NEED_LINE[need]][0] : night ? LINES.sleepy[0] : cravingLine)
 
@@ -458,14 +470,16 @@ export default function PandaPage() {
       <div className="mt-2 grid grid-cols-2 gap-2">
         {[
           { key: 'school', emoji: '🏫', hanzi: '去上学', label: 'Đi học', count: `${Object.keys(pet.school ?? {}).length}/${LESSON_COUNT} bài`, color: 'bg-sky-500', run: () => setSchool(true) },
-          { key: 'detective', emoji: '🕵️', hanzi: '去破案', label: 'Phá án', count: `${Object.keys(pet.cases ?? {}).length}/${CASES.length} vụ`, color: 'bg-brand-800', run: () => setDetective(true) }
+          { key: 'detective', emoji: '🕵️', hanzi: '去破案', label: 'Phá án', count: `${Object.keys(pet.cases ?? {}).length}/${CASES.length} vụ`, color: 'bg-brand-800', run: () => setDetective(true) },
+          { key: 'tycoon', emoji: '🏙️', hanzi: '房产大亨', label: 'Trùm nhà đất', count: `${pet.tycoon?.deals ?? 0} khách`, color: 'bg-teal-700', run: () => setBigGame('tycoon') },
+          { key: 'magic', emoji: '🖌️', hanzi: '神笔熊猫', label: 'Chữ thần', count: `${Object.keys(pet.magic?.ways ?? {}).length} màn`, color: 'bg-candy-600', run: () => setBigGame('magic') }
         ].map((b) => (
-          <button key={b.key} onClick={() => { setNotice(null); b.run() }} className={`flex items-center gap-2 rounded-2xl p-3 text-left text-white shadow-sm transition active:scale-95 ${b.color}`}>
-            <span className="text-3xl">{b.emoji}</span>
+          <button key={b.key} onClick={() => { setNotice(null); b.run() }} className={`flex items-center gap-1.5 rounded-2xl px-2 py-2.5 text-left text-white shadow-sm transition active:scale-95 ${b.color}`}>
+            <span className="text-2xl">{b.emoji}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-lg leading-tight">{b.hanzi}</span>
-              <span className="block text-sm leading-tight">{b.label}</span>
-              <span className="block text-xs">{b.count}</span>
+              <span className="block whitespace-nowrap text-base leading-tight">{b.hanzi}</span>
+              <span className="block whitespace-nowrap text-xs leading-tight">{b.label}</span>
+              <span className="block text-xs leading-tight opacity-90">{b.count}</span>
             </span>
           </button>
         ))}
@@ -571,6 +585,9 @@ export default function PandaPage() {
       )}
       {detective && (
         <PandaDetective pet={pet} stage={stage} worn={pet.worn} onSolved={handleCase} onExit={() => setDetective(false)} />
+      )}
+      {BigGame && (
+        <BigGame pet={pet} stage={stage} worn={pet.worn} saved={pet[bigGame] ?? null} onSave={saveBig} onExit={() => setBigGame(null)} />
       )}
       {bath && (
         <PandaBath stage={stage} dirty={pet.needs.clean < 45} onDone={endBath} onExit={() => setBath(false)} />
