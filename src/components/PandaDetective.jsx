@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CASES } from '../data/cases'
+import { CASES, SEASONS } from '../data/cases'
 import { shuffle } from '../lib/quiz'
 import { playCelebrate, playCorrect, playFlip, playPop, playWrong } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
@@ -9,9 +9,11 @@ import PetScene from './PetScene'
 
 // Vu dang do luu rieng tren may, de bi goi dien giua chung thi khong mat cong tim manh moi
 const DRAFT_KEY = 'caseDraft'
+const SEASON_KEY = 'caseSeason'
 const FRESH = { phase: 'intro', step: 0, found: [], broken: [], asked: 0, slips: 0 }
 const SPOTS = ['left-[5%] top-[12%]', 'left-[38%] top-[5%]', 'right-[6%] top-[16%]', 'left-[8%] bottom-[7%]', 'right-[5%] bottom-[8%]']
-const RANKS = ['Thám tử tập sự', 'Thám tử nhí', 'Thám tử nhanh mắt', 'Thám tử có tiếng', 'Thám tử lừng danh', 'Cao thủ phá án', 'Nguyệt Ảnh đời thứ hai']
+// Cap bac theo so vu da pha, moc cuoi la pha het cac mua
+const RANKS = [[0, 'Thám tử tập sự'], [1, 'Thám tử nhí'], [3, 'Thám tử nhanh mắt'], [6, 'Thám tử có tiếng'], [10, 'Thám tử lừng danh'], [15, 'Cao thủ phá án'], [21, 'Bậc thầy suy luận'], [30, 'Huyền thoại phá án']]
 const STEPS = [
   { key: 'search', icon: '🔍', label: 'Tìm manh mối' },
   { key: 'question', icon: '💬', label: 'Đối chất' },
@@ -104,7 +106,7 @@ function Sheet({ title, onClose, children }) {
   )
 }
 
-function Case({ data, stage, worn, onSolved, onExit }) {
+function Case({ data, season, stage, worn, onSolved, onExit }) {
   const [run, setRun] = useState(() => {
     const draft = loadJSON(DRAFT_KEY, null)
     return draft?.key === data.key ? draft : { ...FRESH, key: data.key }
@@ -205,9 +207,9 @@ function Case({ data, stage, worn, onSolved, onExit }) {
         <p className="mt-2 text-3xl" aria-label={`${result.stars} trên 3 sao`}>{starsText(result.stars)}</p>
         <div className="animate-pop-in mx-auto mt-4 flex h-32 w-24 flex-col items-center justify-center rounded-2xl border-4 border-gold-200 bg-white shadow-lg">
           <span className="text-5xl text-red-600">{data.card}</span>
-          <span className="mt-1 text-xs text-gray-600">月影</span>
+          <span className="mt-1 text-xs text-gray-600">{season.who}</span>
         </div>
-        <p className="mt-2 text-sm text-gray-600">Bạn nhặt được tấm thẻ “{data.card}” của Nguyệt Ảnh</p>
+        <p className="mt-2 text-sm text-gray-600">Bạn nhặt được tấm thẻ “{data.card}” của {season.whoMeaning}</p>
         {result.first && <p className="mt-3 text-base text-teal-700">Mang về {result.leaves} lá trúc 🎋 và {result.xp} XP</p>}
         <button onClick={onExit} className="mt-4 w-full rounded-2xl bg-brand-700 py-3 text-lg text-white">Về văn phòng</button>
       </div>
@@ -377,9 +379,12 @@ function Case({ data, stage, worn, onSolved, onExit }) {
 }
 
 function Office({ pet, stage, worn, onPick, onExit }) {
+  const [seasonKey, setSeasonKey] = useState(() => loadJSON(SEASON_KEY, SEASONS[0].key))
+  const season = SEASONS.find((x) => x.key === seasonKey) || SEASONS[0]
   const solved = pet.cases ?? {}
-  const count = CASES.filter((c) => solved[c.key]).length
-  const next = CASES.findIndex((c) => !solved[c.key])
+  const total = CASES.filter((c) => solved[c.key]).length
+  const done = season.cases.every((c) => solved[c.key])
+  const next = season.cases.findIndex((c) => !solved[c.key])
   const draft = loadJSON(DRAFT_KEY, null)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -387,7 +392,7 @@ function Office({ pet, stage, worn, onPick, onExit }) {
         <button onClick={onExit} aria-label="Rời văn phòng thám tử" className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-2xl text-gray-600">✕</button>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-lg leading-tight text-brand-800">Thám tử {pet.name}</h2>
-          <p className="text-xs text-gray-600">{RANKS[count]}</p>
+          <p className="text-xs text-gray-600">{RANKS.filter(([min]) => total >= min).pop()[1]} · {total}/{CASES.length} vụ</p>
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pb-8">
@@ -396,19 +401,32 @@ function Office({ pet, stage, worn, onPick, onExit }) {
           <div className="absolute inset-0 bg-brand-800/25" />
           <div className="absolute inset-x-0 bottom-1 mx-auto h-[88%] w-fit"><PandaPet stage={stage} worn={worn} className="h-full" /></div>
         </div>
+        <div className="flex gap-2 overflow-x-auto px-4 pt-3" role="group" aria-label="Chọn mùa">
+          {SEASONS.map((x) => (
+            <button
+              key={x.key}
+              onClick={() => { playPop(); setSeasonKey(x.key); saveJSON(SEASON_KEY, x.key) }}
+              aria-pressed={x === season}
+              className={`shrink-0 rounded-2xl px-3 py-2 text-center ${x === season ? 'bg-brand-700 text-white' : 'bg-white text-gray-700 shadow-sm'}`}
+            >
+              <span className="block whitespace-nowrap text-base leading-tight">{x.emoji} {x.name}</span>
+              <span className="block text-xs opacity-80">{x.level} · {x.cases.filter((c) => solved[c.key]).length}/{x.cases.length}</span>
+            </button>
+          ))}
+        </div>
         <section className="mx-4 mt-3 rounded-2xl bg-white p-3 text-center shadow-sm">
-          <p className="text-sm text-gray-600">Những tấm thẻ của 月影 (Nguyệt Ảnh)</p>
+          <p className="text-sm text-gray-600">Những tấm thẻ của {season.who} ({season.whoMeaning})</p>
           <div className="mt-2 flex justify-center gap-1.5">
-            {CASES.map((c) => (
+            {season.cases.map((c) => (
               <span key={c.key} className={`flex h-14 w-11 items-center justify-center rounded-lg border-2 text-2xl ${solved[c.key] ? 'border-gold-200 bg-white text-red-600' : 'border-dashed border-gray-300 text-gray-400'}`}>
                 {solved[c.key] ? c.card : '?'}
               </span>
             ))}
           </div>
-          <p className="mt-2 text-xs text-gray-600">{count === CASES.length ? 'Bí ẩn Nguyệt Ảnh đã được giải!' : 'Phá án để gom đủ thẻ và tìm ra Nguyệt Ảnh là ai'}</p>
+          <p className="mt-2 text-xs text-gray-600">{done ? `Bí ẩn ${season.whoMeaning} đã được giải!` : `Phá án để gom đủ thẻ và tìm ra ${season.whoMeaning} là ai`}</p>
         </section>
         <ul className="space-y-2 px-4 pt-3">
-          {CASES.map((c, i) => {
+          {season.cases.map((c, i) => {
             const locked = next >= 0 && i > next
             const open = i === next
             return (
@@ -437,7 +455,7 @@ export default function PandaDetective({ pet, stage, worn, onSolved, onExit }) {
   return (
     <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col overflow-hidden bg-canvas pt-[calc(max(env(safe-area-inset-top),20px)_+_8px)]" role="dialog" aria-modal="true" aria-label="Thám tử gấu">
       {data ? (
-        <Case key={data.key} data={data} stage={stage} worn={dressed} onSolved={onSolved} onExit={() => { playPop(); setData(null) }} />
+        <Case key={data.key} data={data} season={SEASONS.find((x) => x.cases.includes(data))} stage={stage} worn={dressed} onSolved={onSolved} onExit={() => { playPop(); setData(null) }} />
       ) : (
         <Office pet={pet} stage={stage} worn={dressed} onPick={(c) => { playPop(); setData(c) }} onExit={onExit} />
       )}

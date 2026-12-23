@@ -8,7 +8,12 @@
 // - card: chu tren tam the cua 月影. Nam chu cua nam vu dau ghep thanh 月圆夜竹林, dan toi vu cuoi.
 // Luat choi cong bang: moi dieu can de pha an deu phai nam trong clues va says.
 // Khong co nguoi chet, dong co luon hieu duoc. Tien do luu theo key (pet.cases) nen khong doi key.
-export const CASES = [
+import { CASES_A } from './casesA'
+import { CASES_B } from './casesB'
+import { CASES_C } from './casesC'
+import { CASES_D } from './casesD'
+
+const CASES_FIRST = [
   {
     key: 'mooncake', level: 'HSK2', emoji: '🥮', room: 'kitchen',
     title: ['消失的月饼', 'Xiāoshī de yuèbing', 'Chiếc bánh trung thu biến mất'],
@@ -400,3 +405,14 @@ export const CASES = [
     card: '影'
   }
 ]
+
+// Moi mua la mot chuoi 6 vu mo lan luot, co bi an rieng; cac mua mo san de chon theo trinh do.
+export const SEASONS = [
+  { key: 'moon', emoji: '🌕', name: 'Bí ẩn Nguyệt Ảnh', level: 'HSK2-4', who: '月影', whoMeaning: 'Nguyệt Ảnh', cases: CASES_FIRST },
+  { key: 'oldtown', emoji: '🏮', name: 'Phố cổ', level: 'HSK1-2', who: '', whoMeaning: '', cases: CASES_C },
+  { key: 'train', emoji: '🚄', name: 'Chuyến tàu', level: 'HSK2-3', who: '', whoMeaning: '', cases: CASES_B },
+  { key: 'homes', emoji: '🏢', name: 'Khu nhà', level: 'HSK3-4', who: '', whoMeaning: '', cases: CASES_A },
+  { key: 'office', emoji: '🔐', name: 'Mật mã', level: 'HSK4-5', who: '', whoMeaning: '', cases: CASES_D }
+].filter((s) => s.cases.length > 0)
+
+export const CASES = SEASONS.flatMap((s) => s.cases)
