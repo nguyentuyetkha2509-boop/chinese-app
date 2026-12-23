@@ -8,6 +8,7 @@ import PandaAdventure from '../components/PandaAdventure'
 import PandaBath from '../components/PandaBath'
 import PandaCatchGame from '../components/PandaCatchGame'
 import PandaMeal from '../components/PandaMeal'
+import PandaDetective from '../components/PandaDetective'
 import PandaDanceGame from '../components/PandaDanceGame'
 import PandaFindGame from '../components/PandaFindGame'
 import PandaHideGame from '../components/PandaHideGame'
@@ -17,6 +18,7 @@ import PandaTruthGame from '../components/PandaTruthGame'
 import { ALL_WORDS, getLevel } from '../data/levels'
 import { ADVENTURES } from '../data/adventures'
 import { FOODS, GAMES, LINES, STAGES } from '../data/pet'
+import { CASES } from '../data/cases'
 import { GRADES } from '../data/school'
 import { useProgress } from '../store/ProgressContext'
 import { todayKey } from '../lib/date'
@@ -32,6 +34,7 @@ import {
   cuddle,
   feed,
   finishAloud,
+  finishCase,
   finishLesson,
   finishTrip,
   gameLeavesLeft,
@@ -142,6 +145,7 @@ export default function PandaPage() {
   const [meal, setMeal] = useState(false)
   const [adventure, setAdventure] = useState(false)
   const [school, setSchool] = useState(false)
+  const [detective, setDetective] = useState(false)
   const [game, setGame] = useState(null) // { key, id, words } khi dang choi
   const [notice, setNotice] = useState(null)
   const [fitting, setFitting] = useState(null) // mon dang mac thu, chua mua
@@ -244,6 +248,14 @@ export default function PandaPage() {
     commit(next)
     if (first) addXp(XP_REWARDS.readAloud)
     return { leaves: got, first, xp: XP_REWARDS.readAloud }
+  }
+
+  function handleCase(key, stars) {
+    const { pet: next, leaves: got, first } = finishCase(pet, key, stars)
+    commit(next)
+    const gained = first ? XP_REWARDS.caseSolved + stars * XP_REWARDS.caseStar : 0
+    if (gained) addXp(gained)
+    return { leaves: got, first, xp: gained }
   }
 
   function endBath() {
@@ -442,14 +454,21 @@ export default function PandaPage() {
         ))}
       </div>
 
-      <button onClick={() => { setNotice(null); setSchool(true) }} className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-sky-500 p-3 text-left text-white shadow-sm transition active:scale-95">
-        <span className="text-4xl">🏫</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-lg leading-tight">去上学 · Đi học</span>
-          <span className="block text-xs">Đọc bài, chơi trò luyện đọc</span>
-        </span>
-        <span className="shrink-0 text-sm">{Object.keys(pet.school ?? {}).length}/{LESSON_COUNT} bài →</span>
-      </button>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {[
+          { key: 'school', emoji: '🏫', hanzi: '去上学', label: 'Đi học', count: `${Object.keys(pet.school ?? {}).length}/${LESSON_COUNT} bài`, color: 'bg-sky-500', run: () => setSchool(true) },
+          { key: 'detective', emoji: '🕵️', hanzi: '去破案', label: 'Phá án', count: `${Object.keys(pet.cases ?? {}).length}/${CASES.length} vụ`, color: 'bg-brand-800', run: () => setDetective(true) }
+        ].map((b) => (
+          <button key={b.key} onClick={() => { setNotice(null); b.run() }} className={`flex items-center gap-2 rounded-2xl p-3 text-left text-white shadow-sm transition active:scale-95 ${b.color}`}>
+            <span className="text-3xl">{b.emoji}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg leading-tight">{b.hanzi}</span>
+              <span className="block text-sm leading-tight">{b.label}</span>
+              <span className="block text-xs">{b.count}</span>
+            </span>
+          </button>
+        ))}
+      </div>
 
       {tab === 'closet' && <PetCloset pet={pet} stage={stage} leaves={leaves} fitting={fitting} onPick={handlePick} />}
       {tab === 'play' && (
@@ -548,6 +567,9 @@ export default function PandaPage() {
       )}
       {school && (
         <PandaSchool pet={pet} stage={stage} worn={pet.worn} notice={notice} onFinish={handleLesson} onAloud={handleAloud} onGame={startGame} onExit={() => { setSchool(false); say(LINES.study[0]) }} />
+      )}
+      {detective && (
+        <PandaDetective pet={pet} stage={stage} worn={pet.worn} onSolved={handleCase} onExit={() => setDetective(false)} />
       )}
       {bath && (
         <PandaBath stage={stage} dirty={pet.needs.clean < 45} onDone={endBath} onExit={() => setBath(false)} />

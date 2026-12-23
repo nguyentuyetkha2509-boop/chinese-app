@@ -42,7 +42,8 @@ export function adoptPet(name, xp, now = Date.now()) {
     trips: {},
     tripCount: null,
     school: {},
-    aloud: {}
+    aloud: {},
+    cases: {}
   }
 }
 
@@ -217,6 +218,25 @@ export function finishAloud(raw, key, score, now = Date.now()) {
       love: pet.love + (first ? 5 : 0),
       needs: { ...pet.needs, joy: clamp(pet.needs.joy + 15) },
       aloud: { ...aloud, [key]: Math.max(aloud[key] ?? 0, score) }
+    }
+  }
+}
+
+// Pha xong mot vu an, stars 1-3. Choi lai chi de nang sao, khong cay la.
+export function finishCase(raw, key, stars, now = Date.now()) {
+  const pet = settle(raw, now)
+  const cases = pet.cases ?? {}
+  const first = cases[key] === undefined
+  const leaves = first ? 8 + stars * 4 : 0
+  return {
+    leaves,
+    first,
+    pet: {
+      ...pet,
+      bonus: pet.bonus + leaves,
+      love: pet.love + (first ? 10 : 0),
+      needs: { ...pet.needs, joy: clamp(pet.needs.joy + 20) },
+      cases: { ...cases, [key]: Math.max(cases[key] ?? 0, stars) }
     }
   }
 }

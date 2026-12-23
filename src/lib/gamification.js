@@ -40,6 +40,8 @@ export const XP_REWARDS = {
   storyQuizCorrect: 5,
   storyComplete: 15,
   readAloud: 15,
+  caseSolved: 20,
+  caseStar: 5,
   letterComplete: 15,
   grammarQuizCorrect: 5,
   grammarComplete: 10,
