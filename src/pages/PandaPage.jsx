@@ -9,13 +9,18 @@ import PandaBath from '../components/PandaBath'
 import PandaCatchGame from '../components/PandaCatchGame'
 import PandaMeal from '../components/PandaMeal'
 import PandaDanceGame from '../components/PandaDanceGame'
+import PandaFindGame from '../components/PandaFindGame'
 import PandaHideGame from '../components/PandaHideGame'
+import PandaSchool from '../components/PandaSchool'
+import PandaTidyGame from '../components/PandaTidyGame'
+import PandaTruthGame from '../components/PandaTruthGame'
 import { ALL_WORDS, getLevel } from '../data/levels'
 import { ADVENTURES } from '../data/adventures'
 import { FOODS, GAMES, LINES, STAGES } from '../data/pet'
+import { GRADES } from '../data/school'
 import { useProgress } from '../store/ProgressContext'
 import { todayKey } from '../lib/date'
-import { DAILY_MILESTONES } from '../lib/gamification'
+import { DAILY_MILESTONES, XP_REWARDS } from '../lib/gamification'
 import { shuffle } from '../lib/quiz'
 import { playCelebrate, playPop } from '../lib/sfx'
 import { speakChinese } from '../lib/tts'
@@ -26,6 +31,7 @@ import {
   cravingOf,
   cuddle,
   feed,
+  finishLesson,
   finishTrip,
   gameLeavesLeft,
   giftsReady,
@@ -48,7 +54,8 @@ const NEED_LINE = { food: 'hungry', clean: 'dirty', joy: 'bored' }
 const TRICKS = ['pet-jump', 'pet-wiggle', 'pet-spin']
 const NAMES = ['Trúc Trúc', 'Bánh Bao', 'Mập Mập', 'Đậu Đậu']
 const ADVENTURE_CARD = { hanzi: '去冒险', pinyin: 'qù màoxiǎn', meaning: 'Phiêu lưu' }
-const GAME_COMPONENTS = { catch: PandaCatchGame, hide: PandaHideGame, dance: PandaDanceGame }
+const GAME_COMPONENTS = { catch: PandaCatchGame, hide: PandaHideGame, dance: PandaDanceGame, find: PandaFindGame, tidy: PandaTidyGame, truth: PandaTruthGame }
+const LESSON_COUNT = GRADES.reduce((sum, g) => sum + g.lessons.length, 0)
 const MIN_GAME_WORDS = 20
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
@@ -124,7 +131,7 @@ function Adopt({ onAdopt }) {
 }
 
 export default function PandaPage() {
-  const { xp, dailyXp, srsState } = useProgress()
+  const { xp, dailyXp, srsState, addXp } = useProgress()
   const [pet, save] = usePet()
   const [tab, setTab] = useState('play') // play | closet
   const [line, setLine] = useState(null)
@@ -133,6 +140,7 @@ export default function PandaPage() {
   const [bath, setBath] = useState(false)
   const [meal, setMeal] = useState(false)
   const [adventure, setAdventure] = useState(false)
+  const [school, setSchool] = useState(false)
   const [game, setGame] = useState(null) // { key, id, words } khi dang choi
   const [notice, setNotice] = useState(null)
   const [fitting, setFitting] = useState(null) // mon dang mac thu, chua mua
@@ -219,6 +227,15 @@ export default function PandaPage() {
     const { pet: next, leaves: got, first } = finishTrip(pet, key, stars)
     commit(next)
     return { leaves: got, first }
+  }
+
+  // XP chi tinh lan dau, hoc lai de luyen chu khong de cay diem
+  function handleLesson(key, flowers) {
+    const { pet: next, leaves: got, first } = finishLesson(pet, key, flowers)
+    commit(next)
+    const gained = first ? XP_REWARDS.storyComplete + flowers * XP_REWARDS.storyQuizCorrect : 0
+    if (gained) addXp(gained)
+    return { leaves: got, first, xp: gained }
   }
 
   function endBath() {
@@ -417,6 +434,15 @@ export default function PandaPage() {
         ))}
       </div>
 
+      <button onClick={() => { setNotice(null); setSchool(true) }} className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-sky-500 p-3 text-left text-white shadow-sm transition active:scale-95">
+        <span className="text-4xl">🏫</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg leading-tight">去上学 · Đi học</span>
+          <span className="block text-xs">Đọc bài, chơi trò luyện đọc</span>
+        </span>
+        <span className="shrink-0 text-sm">{Object.keys(pet.school ?? {}).length}/{LESSON_COUNT} bài →</span>
+      </button>
+
       {tab === 'closet' && <PetCloset pet={pet} stage={stage} leaves={leaves} fitting={fitting} onPick={handlePick} />}
       {tab === 'play' && (
         <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2">
@@ -511,6 +537,9 @@ export default function PandaPage() {
       )}
       {adventure && (
         <PandaAdventure pet={pet} dailyXp={dailyXp} stage={stage} worn={pet.worn} onFinish={handleTrip} onExit={() => setAdventure(false)} />
+      )}
+      {school && (
+        <PandaSchool pet={pet} stage={stage} worn={pet.worn} notice={notice} onFinish={handleLesson} onGame={startGame} onExit={() => { setSchool(false); say(LINES.study[0]) }} />
       )}
       {bath && (
         <PandaBath stage={stage} dirty={pet.needs.clean < 45} onDone={endBath} onExit={() => setBath(false)} />

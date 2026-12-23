@@ -40,7 +40,8 @@ export function adoptPet(name, xp, now = Date.now()) {
     best: {},
     tasted: [],
     trips: {},
-    tripCount: null
+    tripCount: null,
+    school: {}
   }
 }
 
@@ -177,6 +178,25 @@ export function finishTrip(raw, key, stars, now = Date.now()) {
       needs: { ...pet.needs, joy: clamp(pet.needs.joy + 30) },
       trips: { ...trips, [key]: Math.max(trips[key] ?? 0, stars) },
       tripCount: first ? { date: day, count: countOn(pet.tripCount, pet.tripDate, day) + 1 } : pet.tripCount ?? null
+    }
+  }
+}
+
+// Hoc xong mot bai doc. flowers: so cau tra loi dung ngay lan dau. Hoc lai chi giu so hoa cao nhat.
+export function finishLesson(raw, key, flowers, now = Date.now()) {
+  const pet = settle(raw, now)
+  const school = pet.school ?? {}
+  const first = school[key] === undefined
+  const leaves = first ? 5 + flowers : 0
+  return {
+    leaves,
+    first,
+    pet: {
+      ...pet,
+      bonus: pet.bonus + leaves,
+      love: pet.love + (first ? 5 : 0),
+      needs: { ...pet.needs, joy: clamp(pet.needs.joy + 15) },
+      school: { ...school, [key]: Math.max(school[key] ?? 0, flowers) }
     }
   }
 }

@@ -65,6 +65,7 @@ export const LINES = {
   gift: [{ hanzi: '你太棒了！', pinyin: 'Nǐ tài bàng le!', meaning: 'Bạn giỏi quá!' }],
   wear: [{ hanzi: '好看吗？', pinyin: 'Hǎokàn ma?', meaning: 'Đẹp không?' }],
   play: [{ hanzi: '太好玩了！', pinyin: 'Tài hǎowán le!', meaning: 'Vui quá đi!' }],
+  study: [{ hanzi: '我爱上学！', pinyin: 'Wǒ ài shàngxué!', meaning: 'Mình thích đi học!' }],
   hello: [{ hanzi: '你好，我来了！', pinyin: 'Nǐ hǎo, wǒ lái le!', meaning: 'Xin chào, mình đến rồi đây!' }],
   grow: [{ hanzi: '我长大了！', pinyin: 'Wǒ zhǎngdà le!', meaning: 'Mình lớn rồi!' }]
 }
@@ -91,7 +92,11 @@ export const BATH_LINES = {
 export const GAMES = [
   { key: 'catch', emoji: '🎋', hanzi: '接竹子', pinyin: 'jiē zhúzi', meaning: 'Hứng trúc', leaves: 15, unit: 'cây' },
   { key: 'hide', emoji: '🙈', hanzi: '捉迷藏', pinyin: 'zhuōmícáng', meaning: 'Trốn tìm', leaves: 10, unit: 'lần' },
-  { key: 'dance', emoji: '💃', hanzi: '跳舞', pinyin: 'tiàowǔ', meaning: 'Nhảy múa', leaves: 10, unit: 'nhịp' }
+  { key: 'dance', emoji: '💃', hanzi: '跳舞', pinyin: 'tiàowǔ', meaning: 'Nhảy múa', leaves: 10, unit: 'nhịp' },
+  // school: tro luyen doc, co them o gio ra choi trong truong
+  { key: 'find', emoji: '🔎', hanzi: '找朋友', pinyin: 'zhǎo péngyou', meaning: 'Tìm bạn', leaves: 10, unit: 'bạn', school: true, about: 'Đọc lời tả, tìm đúng bạn gấu' },
+  { key: 'tidy', emoji: '🧹', hanzi: '收拾房间', pinyin: 'shōushi fángjiān', meaning: 'Dọn phòng', leaves: 10, unit: 'việc', school: true, about: 'Đọc lời nhờ, đặt đồ đúng chỗ' },
+  { key: 'truth', emoji: '⚡', hanzi: '对还是错', pinyin: 'duì háishi cuò', meaning: 'Đúng hay sai', leaves: 15, unit: 'câu', school: true, about: 'Đọc nhanh trong 60 giây' }
 ]
 
 // Cho tron. at la phan vi tri di kem de cau mach nghe tu nhien (sau cay, duoi ghe...).
