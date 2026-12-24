@@ -121,13 +121,13 @@ export const HSK2_A = {
           ]
         },
         {
-          type: 'choice', kind: 'char', guide: 'Tìm chữ đúng với phiên âm',
+          type: 'write', guide: 'Viết chữ Hán theo phiên âm vào chỗ trống',
           items: [
-            { text: '我 ___ 你 都 喜欢 中文 。', py: 'hé', o: ['和', '河', '喝', '合', '禾', '何'], vi: 'Tôi và bạn đều thích tiếng Trung.' },
-            { text: '请 ___ ， 喝 杯 茶 吧 。', py: 'zuò', o: ['坐', '做', '座', '作', '左', '昨'], vi: 'Mời ngồi, uống cốc trà nhé.' },
-            { text: '他 ___ 了 一 本 书 。', py: 'mǎi', o: ['买', '卖', '头', '实', '读', '妈'], vi: 'Anh ấy đã mua một quyển sách.' },
-            { text: '你 ___ 天 有 时间 吗 ？', py: 'míng', o: ['明', '朋', '名', '晴', '时', '阴'], vi: 'Ngày mai bạn có thời gian không?' },
-            { text: '我 ___ 在 学校 旁边 。', py: 'zhù', o: ['住', '往', '主', '注', '助', '佳'], vi: 'Tôi sống ở cạnh trường.' }
+            { text: '我 ___ 你 都 喜欢 中文 。', py: 'hé', a: '和', vi: 'Tôi và bạn đều thích tiếng Trung.' },
+            { text: '请 ___ ， 喝 杯 茶 吧 。', py: 'zuò', a: '坐', vi: 'Mời ngồi, uống cốc trà nhé.' },
+            { text: '他 ___ 了 一 本 书 。', py: 'mǎi', a: '买', vi: 'Anh ấy đã mua một quyển sách.' },
+            { text: '你 ___ 天 有 时间 吗 ？', py: 'míng', a: '明', vi: 'Ngày mai bạn có thời gian không?' },
+            { text: '我 ___ 在 学校 旁边 。', py: 'zhù', a: '住', vi: 'Tôi sống ở cạnh trường.' }
           ]
         }
       ]

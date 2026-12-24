@@ -1,4 +1,5 @@
-import { isRight, speakers } from '../lib/exam'
+import { isHand, speakers } from '../lib/exam'
+import ExamWrite, { WrittenReview } from './ExamWrite'
 import Zh from './Zh'
 
 const LETTERS = 'ABCDEF'
@@ -20,28 +21,6 @@ function tone({ picked, right, shown }) {
   return 'border-gray-200 bg-white'
 }
 
-function OrderAnswer({ question, answer = [], shown, onAnswer }) {
-  const rest = question.options.filter((o) => !answer.includes(o.id))
-  const ok = shown && isRight(question, answer)
-  const box = shown ? (ok ? 'border-teal-600 bg-teal-100' : 'border-red-500 bg-red-50') : 'border-dashed border-brand-300 bg-white'
-  const tile = 'min-h-[48px] rounded-xl border-2 px-3 py-1.5 text-xl text-gray-900 shadow-sm transition active:scale-95'
-  return (
-    <>
-      <div className={`mt-3 flex min-h-[72px] flex-wrap items-center gap-2 rounded-2xl border-2 p-2.5 ${box}`} aria-label="Câu của bạn">
-        {answer.length === 0 && <span className="px-1 text-sm text-gray-600">Chạm các mảnh bên dưới theo thứ tự. Chạm lại để bỏ ra.</span>}
-        {answer.map((id) => (
-          <button key={id} disabled={shown} onClick={() => onAnswer(answer.filter((x) => x !== id))} className={`${tile} border-brand-500 bg-brand-50`}><Zh text={question.a[id]} /></button>
-        ))}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {rest.map((o) => (
-          <button key={o.id} disabled={shown} onClick={() => onAnswer([...answer, o.id])} className={`${tile} border-gray-200 bg-white`}><Zh text={o.value} /></button>
-        ))}
-      </div>
-    </>
-  )
-}
-
 // Mot cau hoi. shown: da cham (hien dap an). used: cac dap an da chon o cau khac trong cung nhom.
 export default function ExamQuestion({ question, answer, shown = false, pinyin, used = [], onAnswer }) {
   const { part, options, right } = question
@@ -54,7 +33,7 @@ export default function ExamQuestion({ question, answer, shown = false, pinyin, 
       {question.pic && (
         <div className="flex items-center justify-center gap-4 rounded-2xl bg-sky-100 py-4">
           <span className="text-6xl">{question.pic}</span>
-          <span className="rounded-xl bg-white px-3 py-1 text-2xl text-brand-800"><Zh text={question.word} pinyin /></span>
+          <span className="rounded-xl bg-white px-3 py-1 text-2xl text-brand-800"><Zh text={question.word} /></span>
         </div>
       )}
       {question.glyph && (
@@ -70,8 +49,8 @@ export default function ExamQuestion({ question, answer, shown = false, pinyin, 
       )}
       {question.q && question.text && <p className="mt-3 text-lg text-gray-900">★ <Zh text={question.q} pinyin={pinyin} /></p>}
 
-      {part.type === 'order' ? (
-        <OrderAnswer question={question} answer={answer} shown={shown} onAnswer={onAnswer} />
+      {isHand(question) ? (
+        shown ? <WrittenReview question={question} answer={answer} /> : <ExamWrite question={question} answer={answer} onAnswer={onAnswer} />
       ) : (
         <div className={`mt-4 ${grid}`} role="group" aria-label="Các lựa chọn">
           {options.map((o, i) => {

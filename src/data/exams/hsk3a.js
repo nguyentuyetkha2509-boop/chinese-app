@@ -121,23 +121,23 @@ export const HSK3_A = {
       key: 'write', name: 'Viết', hanzi: '书写', minutes: 20,
       parts: [
         {
-          type: 'choice', kind: 'char', guide: 'Tìm chữ đúng với phiên âm',
+          type: 'write', guide: 'Viết chữ Hán theo phiên âm vào chỗ trống',
           items: [
-            { text: '我 想 ___ 你 商量 一 件 事 。', py: 'gēn', o: ['跟', '很', '根', '更', '银', '眼'], vi: 'Tôi muốn bàn với bạn một việc.' },
-            { text: '他 是 一 个 很 ___ 真 的 学生 。', py: 'rèn', o: ['认', '人', '任', '让', '队', '以'], vi: 'Cậu ấy là một học sinh rất chăm chỉ (认真).' },
-            { text: '请 把 这个 句子 再 ___ 一 遍 。', py: 'dú', o: ['读', '卖', '续', '独', '订', '实'], vi: 'Hãy đọc lại câu này một lần nữa.' },
-            { text: '我 ___ 得 这个 办法 不错 。', py: 'jué', o: ['觉', '学', '决', '见', '宽', '角'], vi: 'Tôi thấy cách này không tệ (觉得).' },
-            { text: '下 课 以后 我们 一起 去 ___ 球 。', py: 'dǎ', o: ['打', '大', '达', '找', '扔', '拉'], vi: 'Tan học bọn mình cùng đi chơi bóng.' }
+            { text: '我 想 ___ 你 商量 一 件 事 。', py: 'gēn', a: '跟', vi: 'Tôi muốn bàn với bạn một việc.' },
+            { text: '他 是 一 个 很 ___ 真 的 学生 。', py: 'rèn', a: '认', vi: 'Cậu ấy là một học sinh rất chăm chỉ (认真).' },
+            { text: '请 把 这个 句子 再 ___ 一 遍 。', py: 'dú', a: '读', vi: 'Hãy đọc lại câu này một lần nữa.' },
+            { text: '我 ___ 得 这个 办法 不错 。', py: 'jué', a: '觉', vi: 'Tôi thấy cách này không tệ (觉得).' },
+            { text: '下 课 以后 我们 一起 去 ___ 球 。', py: 'dǎ', a: '打', vi: 'Tan học bọn mình cùng đi chơi bóng.' }
           ]
         },
         {
-          type: 'order', guide: 'Nhìn hình và từ cho sẵn, chạm các mảnh để ghép thành câu',
+          type: 'sentence', guide: 'Nhìn hình, dùng từ cho sẵn để viết một câu',
           items: [
-            { pic: '🌧️📱', word: '带', a: ['外面 下雨 了 ，', '别 忘 了', '带', '手机 。'], vi: 'Bên ngoài mưa rồi, đừng quên mang điện thoại.' },
-            { pic: '🎂🎁', word: '送', a: ['朋友', '送给 我', '一 件', '生日 礼物 。'], vi: 'Bạn tặng tôi một món quà sinh nhật.' },
-            { pic: '🚪', word: '把', a: ['请', '把', '门', '关上 。'], vi: 'Xin hãy đóng cửa lại.' },
-            { pic: '👨‍🍳🍜', word: '做', a: ['爸爸', '做 的 面条儿', '比 饭店 的', '还 好吃 。'], vi: 'Mì bố nấu còn ngon hơn ở quán.' },
-            { pic: '🏃', word: '坚持', a: ['他', '每天', '都 坚持', '跑步 。'], alt: ['每天 他 都 坚持 跑步 。'], vi: 'Ngày nào anh ấy cũng kiên trì chạy bộ.' }
+            { pic: '📸', word: '照片', a: ['这 张 照片 真 漂亮 。', '我 很 喜欢 这 张 照片 。'], vi: 'Tấm ảnh này đẹp thật. / Tôi rất thích tấm ảnh này.' },
+            { pic: '🎁', word: '礼物', a: ['朋友 送给 我 一 件 生日 礼物 。', '这 是 我 给 妈妈 买 的 礼物 。'], vi: 'Bạn tặng tôi một món quà sinh nhật. / Đây là quà tôi mua cho mẹ.' },
+            { pic: '🚪', word: '关', a: ['请 把 门 关上 。', '出去 的 时候 别 忘 了 关 门 。'], vi: 'Xin hãy đóng cửa lại. / Lúc ra ngoài đừng quên đóng cửa.' },
+            { pic: '🍜', word: '好吃', a: ['爸爸 做 的 面条儿 很 好吃 。', '这 家 饭馆 的 面条儿 又 便宜 又 好吃 。'], vi: 'Mì bố nấu rất ngon. / Mì ở quán này vừa rẻ vừa ngon.' },
+            { pic: '🏃', word: '跑步', a: ['他 每天 早上 都 去 跑步 。', '跑步 对 身体 很 好 。'], vi: 'Sáng nào anh ấy cũng đi chạy bộ. / Chạy bộ rất tốt cho sức khỏe.' }
           ]
         }
       ]

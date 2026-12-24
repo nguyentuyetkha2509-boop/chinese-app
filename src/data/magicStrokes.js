@@ -53,7 +53,7 @@ const PACKED = {
   飞: '123220335823592456375549586362727281838588838871 723075346247 595074587964'
 }
 
-const unpack = (text) => text.split(' ').map((stroke) => stroke.match(/.{4}/g).map((p) => [+p.slice(0, 2), +p.slice(2)]))
+export const unpack = (text) => text.split(' ').map((stroke) => stroke.match(/.{4}/g).map((p) => [+p.slice(0, 2), +p.slice(2)]))
 
 // { 火: [[[x, y], ...], ...] } theo dung thu tu net
 export const STROKES = Object.fromEntries(Object.entries(PACKED).map(([char, text]) => [char, unpack(text)]))

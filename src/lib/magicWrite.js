@@ -153,10 +153,11 @@ function strokeScore(mine, theirs) {
   return best
 }
 
-const TEMPLATES = Object.entries(STROKES).map(([char, strokes]) => ({ char, count: strokes.length, cloud: toCloud(strokes), strokes: fit(strokes).map((s) => pack(s)) }))
+export const makeTemplates = (strokesByChar) => Object.entries(strokesByChar).map(([char, strokes]) => ({ char, count: strokes.length, cloud: toCloud(strokes), strokes: fit(strokes).map((s) => pack(s)) }))
+const TEMPLATES = makeTemplates(STROKES)
 
 // strokes: [[[x, y], ...], ...] don vi nao cung duoc. Tra ve cac chu xep tu giong nhat, d cang nho cang giong.
-export function rank(strokes) {
+export function rank(strokes, templates = TEMPLATES) {
   const ink = strokes.filter((s) => s.length > 0)
   if (!ink.length) return []
   const all = ink.flat()
@@ -165,7 +166,7 @@ export function rank(strokes) {
   const cloud = toCloud(clean)
   const mine = fit(clean).map(pack)
   // So dam diem truoc de loc, roi moi so tung net vi buoc nay cham hon
-  return TEMPLATES.map((t) => ({ t, near: (oneWay(cloud, t.cloud) + oneWay(t.cloud, cloud)) / 2 + Math.abs(t.count - ink.length) * COUNT_WEIGHT }))
+  return templates.map((t) => ({ t, near: (oneWay(cloud, t.cloud) + oneWay(t.cloud, cloud)) / 2 + Math.abs(t.count - ink.length) * COUNT_WEIGHT }))
     .sort((a, b) => a.near - b.near)
     .slice(0, SHORTLIST)
     .map(({ t, near }) => ({ char: t.char, near, d: near * (1 - STROKE_SHARE) + strokeScore(mine, t.strokes) * STROKE_SHARE }))

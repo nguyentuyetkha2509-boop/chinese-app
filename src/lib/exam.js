@@ -1,5 +1,6 @@
 // Logic cua de thi thu: tra phien am, dung de, cham diem. Du lieu o src/data/exams.js.
 import { ALL_WORDS } from '../data/levels'
+import { writtenRight } from './examWrite'
 
 // Ten rieng, tu ghep don gian va so khong co muc rieng trong kho tu, hoac chu da am can doc dung cho nay.
 const EXAM_WORDS = {
@@ -88,31 +89,37 @@ export function buildPaper(exam, seed) {
       const pool = part.type === 'pool' ? shuffleWith([...part.items.map((it) => it.a), ...(part.extra ? [part.extra] : [])].map((value, id) => ({ id, value })), rnd) : null
       return part.items.map((item, i) => {
         no += 1
-        const source = part.type === 'order' ? item.a : item.o
-        let options = pool ?? shuffleWith(source.map((value, id) => ({ id, value })), rnd)
-        // Manh cau ma nam san dung thu tu thi thanh ra khong can nghi
-        if (part.type === 'order' && options.every((o, k) => o.id === k)) options = [...options.slice(1), options[0]]
+        const options = pool ?? (part.type === 'choice' ? shuffleWith(item.o.map((value, id) => ({ id, value })), rnd) : [])
         return { ...item, no, part, partIndex, options, right: pool ? i : 0 }
       })
     })
   }))
 }
 
-export const isAnswered = (question, answer) => (question.part.type === 'order' ? answer?.length === question.a.length : answer !== undefined)
+export const isHand = (question) => question.part.type === 'write' || question.part.type === 'sentence'
+// Bai viet tay: { chars: [cac net cua tung chu], checked, self }. Ban nhap cu co the con kieu khac nen loc.
+export const inkOf = (answer) => (Array.isArray(answer?.chars) ? answer.chars : [])
 
-export function isRight(question, answer) {
-  if (!isAnswered(question, answer)) return false
-  if (question.part.type !== 'order') return answer === question.right
-  const made = answer.map((id) => plain(question.a[id])).join('')
-  return [question.a.join(''), ...(question.alt ?? [])].some((s) => plain(s) === made)
+export const isAnswered = (question, answer) => (isHand(question) ? inkOf(answer).some((c) => c.length > 0) : typeof answer === 'number')
+
+// Cau tu dat thi may khong cham duoc nen nguoi hoc tu so voi cau mau; chu viet tay may cham, cham oan thi sua duoc.
+export const needsSelf = (question, answer) => question.part.type === 'sentence' && isAnswered(question, answer) && answer.self === undefined
+
+// Diem cua mot cau: 0, 0.5 hoac 1
+export function pointsOf(question, answer) {
+  if (!isAnswered(question, answer)) return 0
+  if (!isHand(question)) return answer === question.right ? 1 : 0
+  if (answer.self !== undefined) return answer.self
+  return question.part.type === 'write' && writtenRight(answer.chars[0], question.a) ? 1 : 0
 }
+export const isRight = (question, answer) => pointsOf(question, answer) === 1
 
 export const PASS_RATE = 0.6
 
 // Moi phan toi da 100 diem nhu de that, dat khi tong tu 60%
 export function gradePaper(paper, answers) {
   const sections = paper.map((s) => {
-    const correct = s.questions.filter((q) => isRight(q, answers[q.no])).length
+    const correct = s.questions.reduce((n, q) => n + pointsOf(q, answers[q.no]), 0)
     return { key: s.key, name: s.name, hanzi: s.hanzi, correct, total: s.questions.length, score: Math.round((correct / s.questions.length) * 100) }
   })
   const score = sections.reduce((n, s) => n + s.score, 0)
