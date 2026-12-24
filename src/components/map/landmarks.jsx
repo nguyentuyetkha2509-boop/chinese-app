@@ -1,8 +1,8 @@
 // Hinh ve dia danh tren ban do phieu luu. Moi hinh dung quanh goc (0,0) o giua chan, y am la len
 // cao, nam gon trong khung rong 124 va cao 88 de khong de len con duong ben canh.
-const INK = '#33284a'
-const E = { stroke: INK, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }
-const T = { stroke: INK, strokeWidth: 1.3, strokeLinejoin: 'round', strokeLinecap: 'round' }
+export const INK = '#33284a'
+export const E = { stroke: INK, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }
+export const T = { stroke: INK, strokeWidth: 1.3, strokeLinejoin: 'round', strokeLinecap: 'round' }
 
 const range = (n) => Array.from({ length: n }, (_, i) => i)
 
@@ -30,17 +30,17 @@ export const Cactus = ({ x = 0, y = 0, s = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-4 0 V-28 a4 4 0 0 1 8 0 V0z M-4 -10 h-6 v-9 M4 -14 h6 v-8" fill="#4caf6e" {...E} /></g>
 )
 
-const Cloud = ({ x, y, s = 1 }) => <path transform={`translate(${x} ${y}) scale(${s})`} d="M-16 0 a7 7 0 0 1 3 -13 a10 10 0 0 1 18 -3 a8 8 0 0 1 11 16z" fill="#fff" {...T} />
+export const Cloud = ({ x, y, s = 1 }) => <path transform={`translate(${x} ${y}) scale(${s})`} d="M-16 0 a7 7 0 0 1 3 -13 a10 10 0 0 1 18 -3 a8 8 0 0 1 11 16z" fill="#fff" {...T} />
 
 const Panes = ({ x, y, cols, rows, dx = 11, dy = 12, w = 7, h = 8, fill = '#fff3b8' }) => range(cols * rows).map((i) => (
   <rect key={i} x={x + (i % cols) * dx} y={y + Math.floor(i / cols) * dy} width={w} height={h} rx="1" fill={fill} {...T} strokeWidth="0.8" />
 ))
-const Sign = ({ y, text, w = 50, fill = '#fff', color = INK, size = 11 }) => (
+export const Sign = ({ y, text, w = 50, fill = '#fff', color = INK, size = 11 }) => (
   <g><rect x={-w / 2} y={y - 12} width={w} height="16" rx="4" fill={fill} {...T} /><text x="0" y={y} textAnchor="middle" fontSize={size} fontWeight="800" fill={color}>{text}</text></g>
 )
 
 // Tiem nho co mai hien soc: dung chung cho cac quan, khac nhau o mau, chu bien va mon bay truoc cua
-const Shop = ({ c, d = '#fff', wall = '#fff6e6', sign, icon }) => (
+export const Shop = ({ c, d = '#fff', wall = '#fff6e6', sign, icon }) => (
   <>
     <rect x="-46" y="-56" width="92" height="56" rx="3" fill={wall} {...E} />
     <path d="M-52 -56 L-44 -76 H44 L52 -56z" fill={c} {...E} />
@@ -52,7 +52,7 @@ const Shop = ({ c, d = '#fff', wall = '#fff6e6', sign, icon }) => (
   </>
 )
 // Nha cao tang kinh
-const Tower = ({ c = '#8ec5f4', sign, icon }) => (
+export const Tower = ({ c = '#8ec5f4', sign, icon }) => (
   <>
     <rect x="-48" y="-46" width="30" height="46" rx="2" fill="#d9e6f5" {...E} /><Panes x={-43} y={-40} cols={2} rows={3} />
     <rect x="-20" y="-84" width="42" height="84" rx="3" fill={c} {...E} /><Panes x={-14} y={-66} cols={3} rows={4} fill="#eaf7ff" />

@@ -343,6 +343,9 @@ export default function PandaMergeGame({ stage, worn, best, onAgain, onEnd }) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Ghép chữ"
       className={`fixed inset-0 z-40 mx-auto flex max-w-md flex-col overflow-hidden pt-[calc(max(env(safe-area-inset-top),20px)_+_4px)] transition-colors duration-500 ${
         combo >= 5 && !over ? 'bg-gradient-to-b from-gold-200 to-candy-200' : 'bg-gradient-to-b from-brand-100 to-sky-100'
       }`}

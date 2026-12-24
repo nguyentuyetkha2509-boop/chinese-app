@@ -71,7 +71,7 @@ export default function PandaCatchGame({ words, stage, worn, best, onAgain, onEn
   }
 
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-gradient-to-b from-sky-100 to-teal-100 pt-[calc(max(env(safe-area-inset-top),20px)_+_8px)]">
+    <div role="dialog" aria-modal="true" aria-label="Hứng trúc" className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-gradient-to-b from-sky-100 to-teal-100 pt-[calc(max(env(safe-area-inset-top),20px)_+_8px)]">
       <div className="flex items-center justify-between px-4">
         <button
           onClick={() => onEnd(correct)}
