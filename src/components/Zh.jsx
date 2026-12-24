@@ -7,7 +7,7 @@ export default function Zh({ text, pinyin = false, blank, blankPinyin, className
     <span lang="zh-CN" className={`${pinyin ? 'leading-[2.1]' : 'leading-relaxed'} ${className}`}>
       {tokens(text).map(({ t, p }, i) => {
         if (t === '___') {
-          const box = <span className="mx-1 inline-block min-w-[2.6em] rounded-lg border-b-2 border-brand-500 bg-brand-50 px-1 text-center text-brand-700">{blank || '\u00a0'}</span>
+          const box = <span className="mx-1 inline-block min-w-[2.6em] max-w-full rounded-lg border-b-2 border-brand-500 bg-brand-50 px-1 text-center text-brand-700">{blank || '\u00a0'}</span>
           return blankPinyin ? <ruby key={i}>{box}<rt className="text-sm text-brand-600">{blankPinyin}</rt></ruby> : <span key={i}>{box}</span>
         }
         return pinyin && p ? (

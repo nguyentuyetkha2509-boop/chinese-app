@@ -1,4 +1,5 @@
 import { isHand, speakers } from '../lib/exam'
+import ExamEssay from './ExamEssay'
 import ExamWrite, { WrittenReview } from './ExamWrite'
 import Zh from './Zh'
 
@@ -49,7 +50,9 @@ export default function ExamQuestion({ question, answer, shown = false, pinyin, 
       )}
       {question.q && question.text && <p className="mt-3 text-lg text-gray-900">★ <Zh text={question.q} pinyin={pinyin} /></p>}
 
-      {isHand(question) ? (
+      {part.type === 'essay' ? (
+        <ExamEssay question={question} answer={answer} shown={shown} onAnswer={onAnswer} />
+      ) : isHand(question) ? (
         shown ? <WrittenReview question={question} answer={answer} /> : <ExamWrite question={question} answer={answer} onAnswer={onAnswer} />
       ) : (
         <div className={`mt-4 ${grid}`} role="group" aria-label="Các lựa chọn">
@@ -70,7 +73,7 @@ export default function ExamQuestion({ question, answer, shown = false, pinyin, 
               >
                 <span className={kind === 'text' ? 'shrink-0 text-base text-gray-600' : 'absolute left-2 top-1 text-sm text-gray-600'}>{LETTERS[i]}</span>
                 {kind === 'pic' ? (
-                  <span className={o.value.includes('📕📕') ? 'text-3xl' : 'text-5xl'}>{o.value}</span>
+                  <span className={/^(.+?)\1+$/u.test(o.value) ? 'text-3xl' : 'text-5xl'}>{o.value}</span>
                 ) : kind === 'char' ? (
                   <span className="text-4xl text-gray-900" lang="zh-CN">{o.value}</span>
                 ) : (

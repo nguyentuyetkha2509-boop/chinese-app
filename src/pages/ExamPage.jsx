@@ -4,7 +4,7 @@ import BackButton from '../components/BackButton'
 import ExamQuestion, { Lines } from '../components/ExamQuestion'
 import Zh from '../components/Zh'
 import { getExam } from '../data/exams'
-import { audioLines, buildPaper, countQuestions, gradePaper, isAnswered, isHand, isRight, needsSelf, pointsOf, totalMinutes } from '../lib/exam'
+import { audioLines, buildPaper, countQuestions, gradePaper, isAnswered, isHand, isRight, isSelfGraded, needsSelf, pointsOf, totalMinutes } from '../lib/exam'
 import { XP_REWARDS } from '../lib/gamification'
 import { playCelebrate, playPop, playWrong } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
@@ -18,6 +18,15 @@ const RESULTS = 'examResults'
 const EXAM_PLAYS = 2
 const LEARN = { listen: ['/nghe-chep-chinh-ta', 'Nghe chép chính tả'], read: ['/truyen', 'Đọc truyện'], write: ['/viet-chu', 'Luyện viết chữ'] }
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+function writeNote(exam) {
+  const types = exam.sections.flatMap((s) => s.parts.map((p) => p.type))
+  return [
+    types.includes('write') && ' Phần Viết: chữ theo phiên âm bạn viết tay, máy chấm.',
+    types.includes('sentence') && ' Câu tự đặt thì viết tay rồi so với câu mẫu để tự chấm.',
+    types.includes('essay') && ' Đoạn văn thì gõ bằng bàn phím tiếng Trung.'
+  ].filter(Boolean).join('')
+}
 
 export default function ExamPage() {
   const { examKey } = useParams()
@@ -113,7 +122,7 @@ function ExamInner({ exam }) {
         <span className="block text-sm text-gray-700">Không tính giờ, nghe thoải mái, xem giải thích ngay sau mỗi câu</span>
       </button>
       <p className="mt-4 text-sm text-gray-600">
-        Đề do app tự soạn, không phải đề chính thức.{exam.sections.some((s) => s.key === 'write') && ' Phần Viết bạn viết tay như thi thật. Máy chấm từng chữ'}{exam.sections.some((s) => s.parts.some((p) => p.type === 'sentence')) && ', còn câu tự đặt thì bạn so với câu mẫu rồi tự chấm'}{exam.sections.some((s) => s.key === 'write') && '.'}
+        Đề do app tự soạn, không phải đề chính thức.{writeNote(exam)}
         {exam.hsk >= 3 && ' Phần thi Nói tổ chức riêng nên không có ở đây.'}
       </p>
     </div>
@@ -187,7 +196,7 @@ function ExamRunner({ exam, initial, onFinish, onExit }) {
   function check() {
     const value = { ...answer, checked: true }
     setState((s) => ({ ...s, answers: { ...s.answers, [question.no]: value } }))
-    if (question.part.type === 'sentence' || isRight(question, value)) playPop()
+    if (isSelfGraded(question) || isRight(question, value)) playPop()
     else playWrong()
   }
   const selfGrade = (no, self) => setState((s) => ({ ...s, answers: { ...s.answers, [no]: { ...s.answers[no], self } } }))
@@ -252,24 +261,28 @@ function ExamRunner({ exam, initial, onFinish, onExit }) {
   )
 }
 
+const SENTENCE_MARKS = [[1, 'Đúng hết'], [0.5, 'Sai chút'], [0, 'Chưa được']]
+const ESSAY_MARKS = [[1, 'Tốt'], [0.5, 'Tạm được'], [0, 'Chưa được']]
+
 function Explain({ question, answer, pinyin, onSelf }) {
   const points = pointsOf(question, answer)
   const pending = needsSelf(question, answer)
   const { type } = question.part
-  const title = !isAnswered(question, answer) ? 'Chưa trả lời' : pending ? 'So với câu mẫu rồi tự chấm nhé' : points === 1 ? 'Đúng rồi! 🎉' : points > 0 ? 'Đúng một nửa' : 'Chưa đúng'
+  const self = isSelfGraded(question)
+  const title = !isAnswered(question, answer) ? 'Chưa trả lời' : pending ? `So với ${type === 'essay' ? 'bài' : 'câu'} mẫu rồi tự chấm nhé` : points === 1 ? 'Đúng rồi! 🎉' : points > 0 ? 'Đúng một nửa' : 'Chưa đúng'
   const good = !pending && points > 0
   return (
     <div className={`animate-pop-in mt-4 rounded-2xl p-4 ${good ? 'bg-teal-100' : 'bg-gold-100'}`} role="status">
       <p className={`text-base ${good ? 'text-teal-700' : 'text-gold-700'}`}>{title}</p>
       {question.say && <div className="mt-1"><Lines text={question.say} pinyin className="text-lg" />{question.q && <p className="text-lg text-gray-900">问：<Zh text={question.q} pinyin /></p>}</div>}
       {question.text && (!pinyin || question.text.includes('___')) && <div className="mt-1"><Lines text={question.text} pinyin blank={question.text.includes('___') ? (question.o?.[0] ?? question.a) : null} blankPinyin={question.py} className="text-lg" /></div>}
-      {type === 'sentence' && <div className="mt-1 text-lg text-gray-900"><p className="text-sm text-gray-700">Câu mẫu, câu của bạn khác vẫn có thể đúng:</p>{question.a.map((s) => <p key={s}><Zh text={s} pinyin /></p>)}</div>}
+      {self && <div className="mt-1 text-lg text-gray-900"><p className="text-sm text-gray-700">{type === 'essay' ? 'Bài mẫu, bài của bạn khác vẫn có thể hay:' : 'Câu mẫu, câu của bạn khác vẫn có thể đúng:'}</p>{question.a.map((s) => <p key={s}><Zh text={s} pinyin /></p>)}</div>}
       <p className="mt-1 text-base text-gray-800">{question.vi}</p>
-      {type === 'sentence' && isAnswered(question, answer) && (
+      {self && isAnswered(question, answer) && (
         <div className="mt-3">
-          <p className="text-sm text-gray-800">Có dùng từ đã cho, đủ ý và viết đúng chữ không?</p>
+          <p className="text-sm text-gray-800">{type === 'essay' ? `Có đủ ${question.part.min} chữ, đúng đề, câu rõ ý không?` : 'Có dùng từ đã cho, đủ ý và viết đúng chữ không?'}</p>
           <div className="mt-1.5 flex gap-2">
-            {[[1, 'Đúng hết'], [0.5, 'Sai chút'], [0, 'Chưa được']].map(([v, label]) => (
+            {(type === 'essay' ? ESSAY_MARKS : SENTENCE_MARKS).map(([v, label]) => (
               <button key={v} onClick={() => { playPop(); onSelf(question.no, v) }} aria-pressed={answer.self === v} className={`min-h-[46px] flex-1 rounded-xl text-base ${answer.self === v ? 'bg-brand-700 text-white' : 'bg-white text-gray-800'}`}>{label}</button>
             ))}
           </div>
@@ -298,7 +311,7 @@ function ExamResult({ exam, result, onSelf, onAgain }) {
         <p className="text-base">HSK{exam.hsk} · {exam.title}{mode === 'practice' ? ' · Luyện từng câu' : ''}</p>
         <p className="mt-1 text-5xl">{grade.score}<span className="text-2xl">/{grade.max}</span></p>
         <p className="mt-2 text-xl">{grade.passed ? '🎉 Đủ điểm đạt!' : `Còn ${Math.ceil(grade.max * 0.6) - grade.score} điểm nữa là đạt`}</p>
-        {waiting.length > 0 && <p className="mt-1 text-base">Chưa tính {waiting.length} câu tự đặt</p>}
+        {waiting.length > 0 && <p className="mt-1 text-base">Chưa tính {waiting.length} câu tự viết</p>}
         {xp > 0 && <p className="mt-1 text-base">+{xp} XP</p>}
       </div>
       <div className="mt-3 space-y-3 rounded-2xl bg-white p-4 shadow-sm">
@@ -310,7 +323,7 @@ function ExamResult({ exam, result, onSelf, onAgain }) {
         ))}
       </div>
       {waiting.length > 0 && (
-        <button onClick={() => { setFilter('all'); setTimeout(() => document.getElementById(`cau-${waiting[0].no}`)?.scrollIntoView({ block: 'start' }), 60) }} className="mt-3 w-full rounded-2xl bg-sun-600 p-4 text-left text-base text-white">Còn {waiting.length} câu bạn tự đặt chưa có điểm. Chấm luôn trước khi rời trang nhé →</button>
+        <button onClick={() => { setFilter('all'); setTimeout(() => document.getElementById(`cau-${waiting[0].no}`)?.scrollIntoView({ block: 'start' }), 60) }} className="mt-3 w-full rounded-2xl bg-sun-600 p-4 text-left text-base text-white">Còn {waiting.length} câu bạn tự viết chưa có điểm. Chấm luôn trước khi rời trang nhé →</button>
       )}
       {waiting.length === 0 && weakest.score < 100 && (
         <Link to={LEARN[weakest.key][0]} className="mt-3 block rounded-2xl bg-sun-100 p-4 text-base text-sun-700">Phần {weakest.name} đang thấp nhất. Luyện thêm ở {LEARN[weakest.key][1]} →</Link>
