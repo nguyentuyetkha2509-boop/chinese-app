@@ -41,7 +41,8 @@ export const SYNCED_KEYS = [
   'lessonStages',
   'dailyCombo',
   'journeyProgress',
-  'pandaPet'
+  'pandaPet',
+  'examResults'
 ]
 
 // Xuat tien do hoc de day len dam may. Chi gom SYNCED_KEYS.

@@ -59,6 +59,7 @@ function emojiIcon(emoji) {
 }
 const MapIcon = emojiIcon('🗺️')
 const BrainIcon = emojiIcon('🧠')
+const ExamIcon = emojiIcon('💯')
 
 // Vong lap hoc chinh moi ngay - hien ngay sau nut "tiep tuc hoc", khong can cuon.
 // Moi the la mot cap mau chuyen sac. Bang mau gom 5 tong: tim, hong, xanh duong,
@@ -109,10 +110,16 @@ const CORE_CARDS = [
 
 
 // Noi dung phu / mo rong - luyen them khi da xong vong hoc chinh, dat cuoi trang.
-// 12 the xep thanh 8 hang: 2 vuong (hoc), 1 dai (so do chu), 2 vuong (AI), 1 dai (truyen), 2 vuong
+// 13 the xep thanh 9 hang: 1 dai (thi thu), 2 vuong (hoc), 1 dai (so do chu), 2 vuong (AI), 1 dai (truyen), 2 vuong
 // (thu, nghe chep), 2 vuong (tro choi), roi 2 thanh dai lien nhau o cuoi (dua
 // toc do, bang xep hang).
 const EXTRA_CARDS = [
+  {
+    to: '/thi-thu',
+    icon: ExamIcon,
+    title: 'Thi thử HSK',
+    className: 'col-span-2 bg-gradient-to-br from-sky-600 to-brand-700'
+  },
   {
     to: '/chu-de',
     icon: TopicIcon,
@@ -273,6 +280,7 @@ export default function HomePage() {
     if (to === '/tro-chuyen-ai') return 'Nói chuyện bằng giọng nói với AI'
     if (to === '/cham-bai-viet') return 'AI chấm và sửa câu văn bạn viết'
     if (to === '/so-do-chu') return '1 chữ mở ra 10 từ, kèm ví dụ'
+    if (to === '/thi-thu') return 'Đề đầy đủ, chấm điểm và giải thích từng câu'
     if (to === '/hanh-trinh') return 'Một ngày làm môi giới ở Thượng Hải'
     return null
   }

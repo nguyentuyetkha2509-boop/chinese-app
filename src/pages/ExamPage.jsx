@@ -1,0 +1,297 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import BackButton from '../components/BackButton'
+import ExamQuestion, { Lines } from '../components/ExamQuestion'
+import Zh from '../components/Zh'
+import { getExam } from '../data/exams'
+import { audioLines, buildPaper, countQuestions, gradePaper, isAnswered, isRight, totalMinutes } from '../lib/exam'
+import { XP_REWARDS } from '../lib/gamification'
+import { playCelebrate, playPop, playWrong } from '../lib/sfx'
+import { loadJSON, saveJSON } from '../lib/storage'
+import { todayKey } from '../lib/date'
+import { subscribeTtsFailure } from '../lib/tts'
+import { useSequencePlayer } from '../lib/useSequencePlayer'
+import { useProgress } from '../store/ProgressContext'
+
+const DRAFT = 'examDraft'
+const RESULTS = 'examResults'
+const EXAM_PLAYS = 2
+const LEARN = { listen: ['/nghe-chep-chinh-ta', 'Nghe chép chính tả'], read: ['/truyen', 'Đọc truyện'], write: ['/viet-chu', 'Luyện viết chữ'] }
+const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+export default function ExamPage() {
+  const { examKey } = useParams()
+  return <ExamInner key={examKey} exam={getExam(examKey)} />
+}
+
+function ExamInner({ exam }) {
+  const { addXp } = useProgress()
+  const [run, setRun] = useState(null) // { mode, seed, section, index, left, answers, plays }
+  const [done, setDone] = useState(null) // { paper, answers, grade, xp, mode }
+  const [draft, setDraft] = useState(() => loadJSON(DRAFT, null))
+
+  if (!exam) {
+    return (
+      <div className="px-4 pt-6">
+        <p>Không tìm thấy đề thi.</p>
+        <Link to="/thi-thu" className="text-brand-600">Quay lại danh sách đề</Link>
+      </div>
+    )
+  }
+
+  function start(mode) {
+    playPop()
+    setDone(null)
+    setRun({ examKey: exam.key, mode, seed: Date.now(), section: 0, index: 0, left: exam.sections[0].minutes * 60, answers: {}, plays: {} })
+  }
+
+  function finish(state, paper) {
+    const grade = gradePaper(paper, state.answers)
+    const all = loadJSON(RESULTS, {})
+    const old = all[exam.key] ?? {}
+    const answered = paper.flatMap((s) => s.questions).filter((q) => isAnswered(q, state.answers[q.no])).length
+    // Nop giay trang thi khong co XP; moi loai thuong chi nhan mot lan
+    const firstDone = !old.done && answered * 2 >= countQuestions(exam)
+    const firstPass = state.mode === 'exam' && grade.passed && !old.passed
+    const xp = (firstDone ? XP_REWARDS.examDone : 0) + (firstPass ? XP_REWARDS.examPassed : 0)
+    const next = { ...old, done: old.done || firstDone }
+    // Che do luyen xem duoc dap an nen khong tinh vao diem cao nhat
+    if (state.mode === 'exam') Object.assign(next, { best: Math.max(old.best ?? 0, grade.score), passed: old.passed || grade.passed, last: grade.score, date: todayKey() })
+    saveJSON(RESULTS, { ...all, [exam.key]: next })
+    saveJSON(DRAFT, null)
+    setDraft(null)
+    if (xp) addXp(xp)
+    if (grade.passed) playCelebrate()
+    setRun(null)
+    setDone({ paper, answers: state.answers, grade, xp, mode: state.mode })
+    window.scrollTo(0, 0)
+  }
+
+  if (run) return <ExamRunner exam={exam} initial={run} onFinish={finish} onExit={() => { setDraft(loadJSON(DRAFT, null)); setRun(null) }} />
+  if (done) return <ExamResult exam={exam} result={done} onAgain={() => { setDone(null); window.scrollTo(0, 0) }} />
+
+  const mine = draft?.examKey === exam.key ? draft : null
+  return (
+    <div className="px-4 pt-6">
+      <div className="mb-3 flex items-center gap-2">
+        <BackButton />
+        <h1 className="text-2xl text-brand-800">HSK{exam.hsk} · {exam.title}</h1>
+      </div>
+      <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <p className="text-lg text-gray-900">{countQuestions(exam)} câu, {totalMinutes(exam)} phút</p>
+        <ul className="mt-2 space-y-1.5">
+          {exam.sections.map((s) => (
+            <li key={s.key} className="flex justify-between text-base text-gray-700">
+              <span>{s.name} <span lang="zh-CN">{s.hanzi}</span></span>
+              <span>{s.parts.reduce((n, p) => n + p.items.length, 0)} câu · {s.minutes} phút · 100 điểm</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 border-t border-gray-100 pt-3 text-sm text-gray-600">Đạt khi được từ {exam.sections.length * 60}/{exam.sections.length * 100} điểm. Nên đeo tai nghe khi làm phần nghe.</p>
+      </div>
+
+      {mine && (
+        <button onClick={() => { playPop(); setRun(mine) }} className="mt-3 w-full rounded-2xl bg-sun-600 p-4 text-left text-white shadow-sm">
+          <span className="block text-lg">Làm tiếp bài đang dở →</span>
+          <span className="block text-sm">Đã trả lời {Object.keys(mine.answers).length}/{countQuestions(exam)} câu</span>
+        </button>
+      )}
+      {draft && !mine && <p className="mt-3 rounded-2xl bg-sun-100 p-3 text-sm text-sun-700">Bạn đang làm dở một đề khác. Bắt đầu đề này thì bài dở đó sẽ mất.</p>}
+      <button onClick={() => start('exam')} className="mt-3 w-full rounded-2xl bg-brand-700 p-4 text-left text-white shadow-sm">
+        <span className="block text-lg">Thi như thật</span>
+        <span className="block text-sm">Tính giờ, mỗi bài nghe {EXAM_PLAYS} lượt, nộp bài mới biết điểm</span>
+      </button>
+      <button onClick={() => start('practice')} className="mt-3 w-full rounded-2xl border-2 border-brand-300 bg-white p-4 text-left text-brand-800 shadow-sm">
+        <span className="block text-lg">Luyện từng câu</span>
+        <span className="block text-sm text-gray-700">Không tính giờ, nghe thoải mái, xem giải thích ngay sau mỗi câu</span>
+      </button>
+      <p className="mt-4 text-sm text-gray-600">
+        Đề do app tự soạn, không phải đề chính thức.{exam.sections.some((s) => s.key === 'write') && ' Phần Viết đổi sang chọn chữ và ghép câu để app chấm được; thi thật bạn phải tự viết.'}
+        {exam.hsk >= 3 && ' Phần thi Nói tổ chức riêng nên không có ở đây.'}
+      </p>
+    </div>
+  )
+}
+
+function ExamRunner({ exam, initial, onFinish, onExit }) {
+  const [state, setState] = useState(initial)
+  const [ask, setAsk] = useState(null) // section | exit
+  const paper = useMemo(() => buildPaper(exam, initial.seed), [exam, initial.seed])
+  const practice = state.mode === 'practice'
+  const section = paper[state.section]
+  const question = section.questions[state.index]
+  const answer = state.answers[question.no]
+  const last = state.section === paper.length - 1
+  const atEnd = state.index === section.questions.length - 1
+  const shown = practice && isAnswered(question, answer)
+  const part = section.parts[question.partIndex]
+  const siblings = section.questions.filter((q) => q.partIndex === question.partIndex && q.no !== question.no)
+  const used = part.type === 'pool' ? siblings.map((q) => state.answers[q.no]).filter((x) => x !== undefined) : []
+  const blankCount = section.questions.filter((q) => !isAnswered(q, state.answers[q.no])).length
+  const box = useRef(null)
+  const current = useRef(null)
+
+  const lines = useMemo(() => (question.say ? audioLines(question) : null), [question])
+  const { playingAll, playAll, stop } = useSequencePlayer({ lines })
+  // May khong co giong tieng Trung thi hien loi, neu khong ca phan nghe thanh vo ich
+  const [mute, setMute] = useState(false)
+  useEffect(() => subscribeTtsFailure(() => setMute(true)), [])
+  const playsLeft = practice ? Infinity : EXAM_PLAYS - (state.plays[question.no] ?? 0)
+
+  useEffect(() => saveJSON(DRAFT, state), [state])
+  useEffect(() => {
+    box.current?.scrollTo(0, 0)
+    current.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [state.index, state.section])
+
+  // Dem giay con lai thay vi moc gio, nen roi app giua chung thi dong ho cung dung
+  useEffect(() => {
+    if (practice) return undefined
+    const t = setInterval(() => setState((s) => ({ ...s, left: Math.max(0, s.left - 1) })), 1000)
+    return () => clearInterval(t)
+  }, [practice])
+
+  function nextSection() {
+    stop()
+    setAsk(null)
+    if (last) return onFinish(state, paper)
+    setState((s) => ({ ...s, section: s.section + 1, index: 0, left: paper[s.section + 1].minutes * 60 }))
+  }
+  const timeUp = useRef(nextSection)
+  timeUp.current = nextSection
+  const out = !practice && state.left === 0
+  useEffect(() => { if (out) timeUp.current() }, [out])
+
+  function go(index) {
+    stop()
+    setState((s) => ({ ...s, index }))
+  }
+
+  function choose(value) {
+    setState((s) => ({ ...s, answers: { ...s.answers, [question.no]: value } }))
+    if (!practice || !isAnswered(question, value)) return playPop()
+    if (isRight(question, value)) playPop()
+    else playWrong()
+  }
+
+  function listen() {
+    if (playingAll || playsLeft <= 0) return
+    if (!practice) setState((s) => ({ ...s, plays: { ...s.plays, [question.no]: (s.plays[question.no] ?? 0) + 1 } }))
+    playAll(0)
+  }
+
+  const forward = () => (atEnd ? (blankCount && !practice ? setAsk('section') : nextSection()) : go(state.index + 1))
+  return (
+    <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-canvas pt-[calc(max(env(safe-area-inset-top),20px)_+_4px)]" role="dialog" aria-modal="true" aria-label={`Bài thi HSK${exam.hsk}`}>
+      <div className="flex shrink-0 items-center gap-2 px-4 pb-2">
+        <button onClick={() => { stop(); setAsk('exit') }} aria-label="Tạm dừng, thoát bài thi" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl text-gray-600">✕</button>
+        <p className="min-w-0 flex-1 truncate text-base text-brand-800">{section.name} · {state.index + 1}/{section.questions.length}</p>
+        <span className={`shrink-0 rounded-full px-3 py-1.5 text-base ${!practice && state.left <= 60 ? 'bg-red-100 text-red-700' : 'bg-brand-100 text-brand-800'}`}>{practice ? 'Luyện' : `⏱ ${clock(state.left)}`}</span>
+      </div>
+      <div className="flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-2 pt-1" role="group" aria-label="Các câu trong phần này">
+        {section.questions.map((q, i) => {
+          const has = isAnswered(q, state.answers[q.no])
+          const color = practice && has ? (isRight(q, state.answers[q.no]) ? 'bg-teal-600 text-white' : 'bg-red-600 text-white') : has ? 'bg-brand-600 text-white' : 'bg-white text-gray-700'
+          return (
+            <button key={q.no} ref={i === state.index ? current : null} onClick={() => go(i)} aria-label={`Câu ${q.no}${has ? ', đã trả lời' : ''}`} aria-current={i === state.index} className={`h-9 w-9 shrink-0 rounded-lg text-sm ${color} ${i === state.index ? 'ring-2 ring-sun-500 ring-offset-1' : ''}`}>{q.no}</button>
+          )
+        })}
+      </div>
+
+      <div ref={box} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+        <p className="mb-3 rounded-xl bg-brand-100 px-3 py-2 text-sm text-brand-800">Phần {question.partIndex + 1}. {part.guide}</p>
+        {question.say && (
+          <div className="flex flex-col items-center">
+            <button onClick={listen} disabled={playingAll || playsLeft <= 0} className="flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 text-lg text-white shadow-md transition active:scale-[0.98] disabled:bg-gray-500">
+              {playingAll ? '🔊 Đang đọc...' : playsLeft <= 0 ? 'Đã hết lượt nghe' : `🔊 Nghe${practice ? '' : ` (còn ${playsLeft} lượt)`}`}
+            </button>
+            {mute && !shown && <div className="mt-2 w-full rounded-2xl bg-sun-100 p-3 text-sm text-sun-700">Máy chưa đọc được tiếng Trung nên hiện lời để bạn vẫn làm được bài:<Lines text={question.say} pinyin={exam.pinyin} className="text-lg" />{question.q && <p className="text-lg text-gray-900">问：<Zh text={question.q} pinyin={exam.pinyin} /></p>}</div>}
+          </div>
+        )}
+        <div className={question.say ? 'mt-1' : ''}>
+          <ExamQuestion key={question.no} question={question} answer={answer} shown={shown} pinyin={exam.pinyin} used={used} onAnswer={choose} />
+        </div>
+        {shown && <Explain question={question} answer={answer} pinyin={exam.pinyin} />}
+      </div>
+
+      <div className="flex shrink-0 gap-2 border-t border-gray-200 bg-white px-4 pb-[calc(12px_+_env(safe-area-inset-bottom))] pt-3">
+        <button onClick={() => go(state.index - 1)} disabled={state.index === 0} className="min-h-[50px] flex-1 rounded-2xl bg-gray-100 text-base text-gray-800 disabled:opacity-40">← Câu trước</button>
+        <button onClick={forward} className="min-h-[50px] flex-[1.4] rounded-2xl bg-brand-700 text-base text-white">{!atEnd ? 'Câu sau →' : last ? (practice ? 'Xem kết quả' : 'Nộp bài') : `Sang phần ${paper[state.section + 1].name} →`}</button>
+      </div>
+
+      {ask && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 px-6">
+          <div className="animate-pop-in w-full rounded-3xl bg-white p-5 text-center" role="alertdialog" aria-label="Xác nhận">
+            <p className="text-lg text-gray-900">{ask === 'exit' ? 'Tạm dừng bài thi?' : `Còn ${blankCount} câu chưa trả lời`}</p>
+            <p className="mt-1 text-base text-gray-600">{ask === 'exit' ? 'Bài làm được giữ lại, đồng hồ dừng. Bạn quay lại làm tiếp lúc nào cũng được.' : last ? 'Nộp bài rồi thì không sửa được nữa.' : 'Sang phần sau rồi thì không quay lại phần này được.'}</p>
+            <button onClick={() => setAsk(null)} className="mt-4 min-h-[50px] w-full rounded-2xl bg-brand-700 text-base text-white">Làm tiếp</button>
+            <button onClick={ask === 'exit' ? onExit : nextSection} className="mt-2 min-h-[50px] w-full rounded-2xl bg-gray-100 text-base text-gray-800">{ask === 'exit' ? 'Thoát' : last ? 'Nộp luôn' : 'Sang phần sau'}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Explain({ question, answer, pinyin }) {
+  const ok = isRight(question, answer)
+  return (
+    <div className={`animate-pop-in mt-4 rounded-2xl p-4 ${ok ? 'bg-teal-100' : 'bg-gold-100'}`} role="status">
+      <p className={`text-base ${ok ? 'text-teal-700' : 'text-gold-700'}`}>{ok ? 'Đúng rồi! 🎉' : isAnswered(question, answer) ? 'Chưa đúng' : 'Chưa trả lời'}</p>
+      {question.say && <div className="mt-1"><Lines text={question.say} pinyin className="text-lg" />{question.q && <p className="text-lg text-gray-900">问：<Zh text={question.q} pinyin /></p>}</div>}
+      {question.text && (!pinyin || question.text.includes('___')) && <div className="mt-1"><Lines text={question.text} pinyin blank={question.text.includes('___') ? (question.o?.[0] ?? question.a) : null} blankPinyin={question.py} className="text-lg" /></div>}
+      {question.part.type === 'order' && <p className="mt-1 text-lg text-gray-900">Câu đúng: <Zh text={question.a.join(' ')} pinyin /></p>}
+      <p className="mt-1 text-base text-gray-800">{question.vi}</p>
+    </div>
+  )
+}
+
+function ExamResult({ exam, result, onAgain }) {
+  const { paper, answers, grade, xp, mode } = result
+  const [filter, setFilter] = useState('wrong')
+  const questions = paper.flatMap((s) => s.questions.map((q) => ({ ...q, section: s.name })))
+  const wrong = questions.filter((q) => !isRight(q, answers[q.no]))
+  const list = filter === 'wrong' ? wrong : questions
+  const weakest = [...grade.sections].sort((a, b) => a.score - b.score)[0]
+  return (
+    <div className="px-4 pt-6">
+      <div className={`rounded-3xl p-6 text-center text-white shadow-lg ${grade.passed ? 'bg-gradient-to-br from-brand-600 to-teal-600' : 'bg-gradient-to-br from-brand-600 to-sky-600'}`}>
+        <p className="text-base">HSK{exam.hsk} · {exam.title}{mode === 'practice' ? ' · Luyện từng câu' : ''}</p>
+        <p className="mt-1 text-5xl">{grade.score}<span className="text-2xl">/{grade.max}</span></p>
+        <p className="mt-2 text-xl">{grade.passed ? '🎉 Đủ điểm đạt!' : `Còn ${Math.ceil(grade.max * 0.6) - grade.score} điểm nữa là đạt`}</p>
+        {xp > 0 && <p className="mt-1 text-base">+{xp} XP</p>}
+      </div>
+      <div className="mt-3 space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+        {grade.sections.map((s) => (
+          <div key={s.key}>
+            <p className="flex justify-between text-base text-gray-800"><span>{s.name}</span><span>{s.correct}/{s.total} câu · {s.score} điểm</span></p>
+            <div className="mt-1 h-3 overflow-hidden rounded-full bg-gray-100"><div className={`h-full rounded-full ${s.score >= 60 ? 'bg-teal-600' : 'bg-sun-500'}`} style={{ width: `${s.score}%` }} /></div>
+          </div>
+        ))}
+      </div>
+      {weakest.score < 100 && (
+        <Link to={LEARN[weakest.key][0]} className="mt-3 block rounded-2xl bg-sun-100 p-4 text-base text-sun-700">Phần {weakest.name} đang thấp nhất. Luyện thêm ở {LEARN[weakest.key][1]} →</Link>
+      )}
+
+      <div className="mt-5 flex gap-2">
+        {[['wrong', `Câu sai (${wrong.length})`], ['all', `Tất cả (${questions.length})`]].map(([k, label]) => (
+          <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k} className={`min-h-[44px] rounded-full px-4 text-base ${filter === k ? 'bg-brand-700 text-white' : 'bg-white text-gray-800'}`}>{label}</button>
+        ))}
+      </div>
+      {list.length === 0 && <p className="mt-4 rounded-2xl bg-teal-100 p-4 text-center text-lg text-teal-700">Không sai câu nào, giỏi quá! 🐼</p>}
+      <div className="mt-3 space-y-5">
+        {list.map((q) => (
+          <section key={q.no} className="rounded-2xl border border-gray-200 bg-white p-3">
+            <p className="mb-2 text-base text-brand-800">Câu {q.no} · {q.section}</p>
+            <ExamQuestion question={q} answer={answers[q.no]} shown pinyin={exam.pinyin} onAnswer={() => {}} />
+            <Explain question={q} answer={answers[q.no]} pinyin={exam.pinyin} />
+          </section>
+        ))}
+      </div>
+      <div className="mt-5 flex gap-2">
+        <button onClick={onAgain} className="min-h-[50px] flex-1 rounded-2xl bg-brand-700 text-base text-white">Làm lại đề này</button>
+        <Link to="/thi-thu" className="flex min-h-[50px] flex-1 items-center justify-center rounded-2xl bg-white text-base text-brand-800 shadow-sm">Đề khác</Link>
+      </div>
+    </div>
+  )
+}

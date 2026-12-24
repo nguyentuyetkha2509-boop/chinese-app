@@ -90,6 +90,7 @@ export function useSequencePlayer({ lines, onFinish, onFirstLine, onFailed }) {
       }, WATCHDOG_MIN_MS + text.length * WATCHDOG_MS_PER_CHAR)
 
       speakChinese(text, {
+        pitch: list[index].pitch,
         onEnd: () => {
           clearTimeout(watchdogRef.current)
           watchdogRef.current = null

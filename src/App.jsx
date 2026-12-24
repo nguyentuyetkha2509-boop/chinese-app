@@ -34,6 +34,8 @@ const StoriesPage = lazy(() => import('./pages/StoriesPage'))
 const StoryDetailPage = lazy(() => import('./pages/StoryDetailPage'))
 const LettersPage = lazy(() => import('./pages/LettersPage'))
 const LetterDetailPage = lazy(() => import('./pages/LetterDetailPage'))
+const ExamsPage = lazy(() => import('./pages/ExamsPage'))
+const ExamPage = lazy(() => import('./pages/ExamPage'))
 const GrammarPage = lazy(() => import('./pages/GrammarPage'))
 const GrammarDetailPage = lazy(() => import('./pages/GrammarDetailPage'))
 const SentenceBuilderPage = lazy(() => import('./pages/SentenceBuilderPage'))
@@ -112,6 +114,8 @@ export default function App() {
           <Route path="/truyen/:storyKey" element={<StoryDetailPage />} />
           <Route path="/thu" element={<LettersPage />} />
           <Route path="/thu/:letterKey" element={<LetterDetailPage />} />
+          <Route path="/thi-thu" element={<ExamsPage />} />
+          <Route path="/thi-thu/:examKey" element={<ExamPage />} />
           <Route path="/ngu-phap" element={<GrammarPage />} />
           <Route path="/ngu-phap/:pointKey" element={<GrammarDetailPage />} />
           <Route path="/sap-xep-cau" element={<SentenceBuilderPage />} />

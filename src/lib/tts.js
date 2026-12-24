@@ -128,7 +128,7 @@ function rememberVoice(voice) {
 
 // Doc text len. Tra ve true neu da goi duoc bo doc (khong bao dam co tieng - xem
 // phan thu lan luot o duoi).
-export function speakChinese(text, { rate = 0.85, onError, onEnd } = {}) {
+export function speakChinese(text, { rate = 0.85, pitch = 1, onError, onEnd } = {}) {
   if (typeof window === 'undefined' || !window.speechSynthesis) {
     onError?.('unsupported')
     return false
@@ -183,6 +183,7 @@ export function speakChinese(text, { rate = 0.85, onError, onEnd } = {}) {
     const utter = new SpeechSynthesisUtterance(text)
     utter.lang = 'zh-CN'
     utter.rate = rate
+    utter.pitch = pitch
     // Dat ro am luong toi da, khong de trinh duyet tu chon
     utter.volume = 1
     if (voice) utter.voice = voice

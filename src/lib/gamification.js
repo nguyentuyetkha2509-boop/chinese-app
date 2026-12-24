@@ -48,5 +48,7 @@ export const XP_REWARDS = {
   dictationCorrect: 5,
   memoryMatchDone: 10,
   memoryMatchStar: 5,
-  journeyStation: 30
+  journeyStation: 30,
+  examDone: 40,
+  examPassed: 60
 }
