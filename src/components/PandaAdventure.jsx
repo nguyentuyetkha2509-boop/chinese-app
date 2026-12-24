@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ADVENTURES } from '../data/adventures'
-import { TRIP_MILESTONE } from '../lib/gamification'
-import { tripState } from '../lib/pet'
 import { shuffle } from '../lib/quiz'
 import { playCelebrate, playCorrect, playPop, playWrong } from '../lib/sfx'
 import { speakChinese } from '../lib/tts'
 import PandaPet from './PandaPet'
+import TripMap from './TripMap'
 
 const WALK_MS = 1700
 // Khoang cach hai vat trang tri, theo % be ngang. Moi chang truot dung 2 buoc nen luc dung lai
@@ -22,74 +21,6 @@ const SKIES = {
 
 // Cho giong doc cau cua gau xong roi nhan vat moi dap, neu khong hai cau de len nhau
 const replyDelay = (hanzi) => 700 + hanzi.length * 220
-
-// So noi ke tiep cho xem truoc. Bay ca danh sach dai nhung o khoa thi vua dai vua mat bat ngo.
-const PREVIEW = 4
-
-function TripMap({ pet, dailyXp, onPick, onExit }) {
-  const nextRef = useRef(null)
-  // Phai co ngoac nhon: trinh duyet moi cho scrollIntoView tra ve Promise, React se tuong do la ham don dep
-  useEffect(() => {
-    nextRef.current?.scrollIntoView({ block: 'center' })
-  }, [])
-  const found = ADVENTURES.findIndex((a) => pet.trips?.[a.key] === undefined)
-  const nextIndex = found === -1 ? ADVENTURES.length : found
-  const hidden = Math.max(0, ADVENTURES.length - nextIndex - 1 - PREVIEW)
-  const doneCount = ADVENTURES.filter((a) => pet.trips?.[a.key] !== undefined).length
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 px-4">
-        <button onClick={onExit} aria-label="Đóng bản đồ" className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-2xl text-gray-600">
-          ✕
-        </button>
-        <h2 className="flex-1 whitespace-nowrap text-lg text-brand-800">Bản đồ phiêu lưu</h2>
-        <span className="text-sm text-gray-600">{doneCount}/{ADVENTURES.length} nơi</span>
-      </div>
-      <p className="px-4 pb-2 text-sm text-gray-600">Mỗi ngày mở một nơi mới, học đủ {TRIP_MILESTONE} XP thì mở thêm nơi nữa. Nơi đã đi thì lúc nào cũng quay lại được.</p>
-      <ol className="flex-1 space-y-2 overflow-y-auto px-4 pb-8">
-        {ADVENTURES.slice(0, ADVENTURES.length - hidden).map((a, i) => {
-          const state = tripState(pet, i, ADVENTURES, dailyXp)
-          const shut = state !== 'done' && state !== 'open'
-          return (
-            <li key={a.key} ref={i === nextIndex ? nextRef : undefined}>
-              <button
-                onClick={() => onPick(a)}
-                disabled={shut}
-                className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left shadow-sm ${
-                  state === 'open' ? 'bg-brand-700 text-white' : shut ? 'bg-white/60 text-gray-500' : 'bg-white text-gray-800'
-                }`}
-              >
-                <span className={`text-4xl ${shut ? 'opacity-50 grayscale' : ''}`}>{a.emoji}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg leading-tight">
-                    {a.hanzi} <span className="text-sm opacity-80">{a.pinyin}</span>
-                  </span>
-                  <span className="block text-sm opacity-90">{a.meaning} · {a.level}</span>
-                </span>
-                <span className="shrink-0 text-right text-sm">
-                  {state === 'done' && (
-                    <>
-                      <span className="block text-2xl">{a.souvenir.emoji}</span>⭐ {pet.trips[a.key]}/5
-                    </>
-                  )}
-                  {state === 'open' && 'Đi thôi →'}
-                  {state === 'tomorrow' && 'Mai mở'}
-                  {state === 'earn' && <>Học đủ<br />{TRIP_MILESTONE} XP</>}
-                  {state === 'locked' && '🔒'}
-                </span>
-              </button>
-            </li>
-          )
-        })}
-        {hidden > 0 && (
-          <li className="rounded-2xl border-2 border-dashed border-brand-200 p-4 text-center text-base text-brand-700">
-            ❓ Còn {hidden} nơi bí mật phía trước
-          </li>
-        )}
-      </ol>
-    </div>
-  )
-}
 
 function Trip({ trip, stage, worn, onFinish, onExit }) {
   const [index, setIndex] = useState(-1) // -1 la man gioi thieu
@@ -303,6 +234,11 @@ function Trip({ trip, stage, worn, onFinish, onExit }) {
 
 export default function PandaAdventure({ pet, dailyXp, stage, worn, onFinish, onExit }) {
   const [trip, setTrip] = useState(null)
+  // Gau dung o noi moi nhat da di; di xong chuyen nao thi dung lai o do
+  const [at, setAt] = useState(() => {
+    const next = ADVENTURES.findIndex((a) => pet.trips?.[a.key] === undefined)
+    return (next === -1 ? ADVENTURES.length : next) - 1
+  })
   return (
     <div
       className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col overflow-hidden bg-canvas pt-[calc(max(env(safe-area-inset-top),20px)_+_8px)]"
@@ -313,7 +249,7 @@ export default function PandaAdventure({ pet, dailyXp, stage, worn, onFinish, on
       {trip ? (
         <Trip trip={trip} stage={stage} worn={worn} onFinish={onFinish} onExit={() => setTrip(null)} />
       ) : (
-        <TripMap pet={pet} dailyXp={dailyXp} onPick={setTrip} onExit={onExit} />
+        <TripMap pet={pet} dailyXp={dailyXp} stage={stage} worn={worn} at={at} onArrive={(t, i) => { setAt(i); setTrip(t) }} onExit={onExit} />
       )}
     </div>
   )
