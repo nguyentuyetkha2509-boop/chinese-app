@@ -199,7 +199,7 @@ function ExamRunner({ exam, initial, onFinish, onExit }) {
       </div>
 
       <div ref={box} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-        <p className="mb-3 rounded-xl bg-brand-100 px-3 py-2 text-sm text-brand-800">Phần {question.partIndex + 1}. {part.guide}</p>
+        <p className="mb-3 rounded-xl bg-brand-100 px-3 py-2 text-sm text-brand-800">Phần {section.partNos[question.partIndex]}. {part.guide}</p>
         {question.say && (
           <div className="flex flex-col items-center">
             <button onClick={listen} disabled={playingAll || playsLeft <= 0} className="flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 text-lg text-white shadow-md transition active:scale-[0.98] disabled:bg-gray-500">

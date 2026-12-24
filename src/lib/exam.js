@@ -82,6 +82,8 @@ export function buildPaper(exam, seed) {
   let no = 0
   return exam.sections.map((section) => ({
     ...section,
+    // same: nhom cau thu hai cua cung mot phan, giu so phan nhu de that
+    partNos: section.parts.map((_, i) => section.parts.slice(0, i + 1).filter((p) => !p.same).length),
     questions: section.parts.flatMap((part, partIndex) => {
       const pool = part.type === 'pool' ? shuffleWith([...part.items.map((it) => it.a), ...(part.extra ? [part.extra] : [])].map((value, id) => ({ id, value })), rnd) : null
       return part.items.map((item, i) => {

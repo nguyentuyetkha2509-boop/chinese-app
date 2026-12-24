@@ -60,7 +60,7 @@ export default function ExamQuestion({ question, answer, shown = false, pinyin, 
       {question.glyph && (
         <div className="rounded-2xl bg-white py-5 text-center shadow-sm">
           <p className="text-lg text-brand-600">{question.py}</p>
-          <p className="text-4xl text-gray-900" lang="zh-CN">{question.glyph.replace('□', chosen?.value ?? '□')} = {shown ? question.full : '?'}</p>
+          <p className="text-4xl text-gray-900" lang="zh-CN">{question.glyph.replace('□', chosen?.value ?? '□')} → {shown ? question.full : '?'}</p>
         </div>
       )}
       {question.text && (

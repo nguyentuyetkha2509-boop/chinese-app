@@ -1,4 +1,5 @@
-// De thi thu theo cau truc HSK 3.0 (dung tu 12/2026), noi dung tu soan.
+// De thi thu theo cau truc HSK 3.0, noi dung tu soan. So cau, thoi gian, dang cau tung phan da doi chieu voi de mau
+// chinh thuc (chinesetest.cn). same: nhom cau thu hai cua cung mot phan.
 // - Chu Han viet CACH NHAU THEO TU de tu tra phien am (src/lib/exam.js), luc hien va doc se bo dau cach.
 // - say: loi doc cua bai nghe (chi hien khi xem lai); text: de in san; q: cau hoi. Hoi thoai: '男： .../女： ...'.
 // - choice: dap an DAU TIEN la dung, duoc xao khi hien. pool: moi cau mot dap an a, them extra la dap an thua.

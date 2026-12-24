@@ -26,7 +26,7 @@ export const HSK2_A = {
           ]
         },
         {
-          type: 'pool', kind: 'pic', guide: 'Nghe hội thoại, chọn hình đúng. Mỗi hình dùng một lần', extra: null,
+          type: 'pool', kind: 'pic', guide: 'Nghe hội thoại, chọn hình đúng. Mỗi hình dùng một lần', extra: null, same: true,
           items: [
             { say: '女： 你 看见 我 的 眼睛 了 吗 ？ 红 不 红 ？/男： 有点儿 红 ， 休息 一会儿 吧 。', a: '👁️', vi: 'Bạn thấy mắt mình không? Có đỏ không? Hơi đỏ, nghỉ một chút đi.' },
             { say: '男： 现在 几 点 了 ？/女： 你 看 ， 已经 十 点 了 。', a: '🕙', vi: 'Mấy giờ rồi? Bạn xem, đã 10 giờ rồi.' },
@@ -86,7 +86,7 @@ export const HSK2_A = {
           ]
         },
         {
-          type: 'pool', kind: 'text', guide: 'Chọn câu hợp với câu đã cho. Mỗi câu dùng một lần', extra: null,
+          type: 'pool', kind: 'text', guide: 'Chọn câu hợp với câu đã cho. Mỗi câu dùng một lần', extra: null, same: true,
           items: [
             { text: '你 觉得 这个 电影 怎么样 ？', a: '很 有意思 ， 我 想 再 看 一 次 。', vi: 'Bạn thấy phim này thế nào? Rất hay, mình muốn xem lại lần nữa.' },
             { text: '你 住 几 楼 ？', a: '三 楼 ， 走 上去 很 快 。', vi: 'Bạn ở tầng mấy? Tầng 3, đi bộ lên rất nhanh.' },
@@ -113,11 +113,11 @@ export const HSK2_A = {
         {
           type: 'pool', kind: 'char', guide: 'Chọn bộ phận còn thiếu của chữ. Mỗi bộ dùng một lần', extra: '木',
           items: [
-            { glyph: '□ + 青', full: '请', py: 'qǐng', a: '讠', vi: 'mời: 请 = 讠 + 青' },
-            { glyph: '□ + 马', full: '妈', py: 'mā', a: '女', vi: 'mẹ: 妈 = 女 + 马' },
-            { glyph: '□ + 包', full: '跑', py: 'pǎo', a: '足', vi: 'chạy: 跑 = 足 + 包' },
-            { glyph: '□ + 可', full: '河', py: 'hé', a: '氵', vi: 'sông: 河 = 氵 + 可' },
-            { glyph: '□ + 反', full: '饭', py: 'fàn', a: '饣', vi: 'cơm: 饭 = 饣 + 反' }
+            { glyph: '（□青）问', full: '请问', py: 'qǐngwèn', a: '讠', vi: 'xin hỏi: 请 = 讠 + 青' },
+            { glyph: '（□也）们', full: '她们', py: 'tāmen', a: '女', vi: 'họ (nữ): 她 = 女 + 也' },
+            { glyph: '（□包）步', full: '跑步', py: 'pǎobù', a: '足', vi: 'chạy bộ: 跑 = 足 + 包' },
+            { glyph: '（□先）手', full: '洗手', py: 'xǐshǒu', a: '氵', vi: 'rửa tay: 洗 = 氵 + 先' },
+            { glyph: '（□反）店', full: '饭店', py: 'fàndiàn', a: '饣', vi: 'nhà hàng: 饭 = 饣 + 反' }
           ]
         },
         {

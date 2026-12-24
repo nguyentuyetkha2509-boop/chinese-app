@@ -16,7 +16,7 @@ export const HSK3_A = {
           ]
         },
         {
-          type: 'pool', kind: 'pic', guide: 'Nghe hội thoại, chọn hình đúng. Mỗi hình dùng một lần', extra: null,
+          type: 'pool', kind: 'pic', guide: 'Nghe hội thoại, chọn hình đúng. Mỗi hình dùng một lần', extra: null, same: true,
           items: [
             { say: '女： 这个 菜 是 用 什么 做 的 ？/男： 用 鱼 做 的 ， 你 也 吃 一点儿 。', a: '🐟', vi: 'Món này làm bằng gì? Làm bằng cá, bạn cũng ăn một chút đi.' },
             { say: '男： 我 的 手表 呢 ？ 你 看见 没有 ？/女： 不 就 在 你 的 手 上 吗 ？', a: '⌚', vi: 'Đồng hồ của anh đâu rồi? Em thấy không? Chẳng phải ở trên tay anh sao?' },
@@ -71,7 +71,7 @@ export const HSK3_A = {
           ]
         },
         {
-          type: 'pool', kind: 'text', guide: 'Chọn câu hợp với câu đã cho. Mỗi câu dùng một lần', extra: null,
+          type: 'pool', kind: 'text', guide: 'Chọn câu hợp với câu đã cho. Mỗi câu dùng một lần', extra: null, same: true,
           items: [
             { text: '你 为什么 不 喝 可乐 ？', a: '医生 让 我 少 喝 甜 的 。', vi: 'Sao bạn không uống coca? Bác sĩ bảo mình uống ít đồ ngọt.' },
             { text: '这个 周末 的 音乐会 你 去 吗 ？', a: '去 ， 我 已经 买 好 票 了 。', vi: 'Buổi hòa nhạc cuối tuần này bạn đi không? Đi, mình mua vé rồi.' },
@@ -91,7 +91,7 @@ export const HSK3_A = {
           ]
         },
         {
-          type: 'pool', kind: 'text', guide: 'Chọn từ điền vào hội thoại. Mỗi từ dùng một lần', extra: '安全',
+          type: 'pool', kind: 'text', guide: 'Chọn từ điền vào hội thoại. Mỗi từ dùng một lần', extra: '安全', same: true,
           items: [
             { text: '女： 你 ___ 打算 去 哪儿 ？/男： 我 打算 去 南方 旅行 。', a: '假期', vi: 'Kỳ nghỉ bạn định đi đâu? Mình định đi du lịch miền Nam.' },
             { text: '男： 这 次 考试 难 吗 ？/女： 不 难 ， 我 ___ 都 会 做 。', a: '差不多', vi: 'Kỳ thi này khó không? Không khó, mình gần như làm được hết.' },
@@ -109,10 +109,10 @@ export const HSK3_A = {
             { text: '春天 来 了 ， 公园 里 的 花 都 开 了 ， 有 红 的 、 有 黄 的 。 周末 来 照相 的 人 特别 多 ， 如果 你 想 安静 地 看 花 ， 最好 早上 来 。', q: '想 安静 地 看 花 应该 ：', o: ['早上 来', '周末 来', '晚上 来'], vi: 'Xuân về, hoa trong công viên nở cả, có đỏ có vàng. Cuối tuần rất đông người đến chụp ảnh, muốn yên tĩnh ngắm hoa tốt nhất đến buổi sáng. Hỏi: Muốn ngắm hoa yên tĩnh nên làm gì?' },
             { text: '小王 以前 身体 不 好 ， 医生 说 他 应该 多 运动 。 他 坚持 每天 跑步 ， 半 年 以后 ， 他 很 少 生病 ， 人 也 更 快乐 了 。', q: '小王 的 身体 为什么 变 好 了 ？', o: ['坚持 跑步', '每天 吃 药', '工作 很 少'], vi: 'Trước đây Tiểu Vương sức khỏe không tốt, bác sĩ bảo nên vận động nhiều. Anh kiên trì chạy bộ mỗi ngày, nửa năm sau rất ít ốm, người cũng vui hơn. Hỏi: Vì sao sức khỏe Tiểu Vương tốt lên?' },
             { text: '爷爷 常常 忘 了 手机 放 在 哪儿 。 我 就 在 门 旁边 放 了 一 张 小 桌子 ， 让 他 一 回家 就 把 手机 放 在 上边 。', q: '小 桌子 是 用 来 做 什么 的 ？', o: ['放 手机', '放 药', '吃饭'], vi: 'Ông hay quên để điện thoại ở đâu. Tôi bèn đặt một cái bàn nhỏ cạnh cửa, để ông về nhà là đặt điện thoại lên đó. Hỏi: Cái bàn nhỏ dùng để làm gì?' },
-            { text: '网上 买 东西 又 快 又 方便 ， 可是 衣服 和 鞋 最好 去 商店 买 ， 因为 可以 先 试 一下 ， 不 合适 就 不 买 。', q: '为什么 衣服 最好 去 商店 买 ？', o: ['可以 试 穿', '比较 便宜', '颜色 更 多'], vi: 'Mua đồ trên mạng vừa nhanh vừa tiện, nhưng quần áo và giày tốt nhất nên ra cửa hàng mua, vì được thử trước, không hợp thì không mua. Hỏi: Vì sao quần áo nên ra cửa hàng mua?' },
-            { text: '昨天 是 我 第一 次 一 个 人 坐 飞机 ， 开始 有点儿 害怕 。 旁边 的 奶奶 一直 跟 我 说话 ， 我 很 快 就 不 紧张 了 。', q: '“ 我 ” 后来 为什么 不 紧张 了 ？', o: ['有 人 跟 我 说话', '我 睡觉 了', '飞机 到 了'], vi: 'Hôm qua lần đầu tôi đi máy bay một mình, lúc đầu hơi sợ. Bà bên cạnh nói chuyện với tôi suốt, tôi nhanh chóng hết căng thẳng. Hỏi: Sau đó vì sao "tôi" hết căng thẳng?' },
-            { text: '这 家 饭馆 已经 开 了 三十 年 。 老板 说 ， 他 不 想 开 更 大 的 店 ， 只 想 把 每 一 碗 面 做 好 ， 让 老 客人 满意 。', q: '老板 最 关心 什么 ？', o: ['把 面 做 好', '开 大 店', '卖 得 更 多'], vi: 'Quán này mở 30 năm rồi. Ông chủ nói không muốn mở tiệm lớn hơn, chỉ muốn nấu ngon từng bát mì để khách quen hài lòng. Hỏi: Ông chủ quan tâm nhất điều gì?' },
-            { text: '北京 的 冬天 比较 干 ， 也 很 冷 ， 不过 房间 里 很 暖和 ， 很 舒服 。 我 刚 来 的 时候 不 习惯 ， 现在 觉得 北京 的 冬天 也 不错 。', q: '他 现在 觉得 北京 的 冬天 ：', o: ['还 不错', '太 冷 ， 不 习惯', '不 冷'], vi: 'Mùa đông Bắc Kinh khá khô, cũng rất lạnh, nhưng trong phòng ấm nên dễ chịu. Lúc mới đến tôi không quen, giờ thấy mùa đông Bắc Kinh cũng ổn. Hỏi: Giờ anh ấy thấy mùa đông Bắc Kinh thế nào?' }
+            { text: '这 家 饭馆 已经 开 了 三十 年 。 老板 说 ， 他 不 想 开 更 大 的 店 ， 只 想 把 每 一 碗 面 做 好 ， 让 老 客人 满意 。 很多 客人 从小 就 在 这儿 吃 ， 现在 又 带 自己 的 孩子 来 。', q: '老板 最 关心 什么 ？', o: ['把 面 做 好', '开 大 店', '卖 得 更 多'], vi: 'Quán này mở 30 năm rồi. Ông chủ nói không muốn mở tiệm lớn hơn, chỉ muốn nấu ngon từng bát mì để khách quen hài lòng. Nhiều khách ăn ở đây từ nhỏ, giờ lại dẫn con mình đến. Hỏi: Ông chủ quan tâm nhất điều gì?' },
+            { text: '这 家 饭馆 已经 开 了 三十 年 。 老板 说 ， 他 不 想 开 更 大 的 店 ， 只 想 把 每 一 碗 面 做 好 ， 让 老 客人 满意 。 很多 客人 从小 就 在 这儿 吃 ， 现在 又 带 自己 的 孩子 来 。', q: '很多 老 客人 现在 ：', o: ['带 孩子 来 吃', '第一 次 来', '想 自己 开 店'], vi: 'Quán này mở 30 năm rồi. Ông chủ nói không muốn mở tiệm lớn hơn, chỉ muốn nấu ngon từng bát mì để khách quen hài lòng. Nhiều khách ăn ở đây từ nhỏ, giờ lại dẫn con mình đến. Hỏi: Nhiều khách quen bây giờ thế nào?' },
+            { text: '北京 的 冬天 比较 干 ， 也 很 冷 ， 不过 房间 里 很 暖和 ， 很 舒服 。 我 刚 来 的 时候 不 习惯 ， 常常 感冒 。 后来 我 每天 多 喝 水 ， 还 坚持 运动 ， 身体 越来越 好 。 现在 我 觉得 北京 的 冬天 也 不错 。', q: '他 刚 来 的 时候 ：', o: ['常常 感冒', '不 喜欢 房间', '每天 运动'], vi: 'Mùa đông Bắc Kinh khá khô, cũng rất lạnh, nhưng trong phòng ấm nên dễ chịu. Lúc mới đến tôi không quen, hay bị cảm. Sau đó mỗi ngày tôi uống nhiều nước và kiên trì vận động, sức khỏe ngày càng tốt. Giờ tôi thấy mùa đông Bắc Kinh cũng ổn. Hỏi: Lúc mới đến anh ấy thế nào?' },
+            { text: '北京 的 冬天 比较 干 ， 也 很 冷 ， 不过 房间 里 很 暖和 ， 很 舒服 。 我 刚 来 的 时候 不 习惯 ， 常常 感冒 。 后来 我 每天 多 喝 水 ， 还 坚持 运动 ， 身体 越来越 好 。 现在 我 觉得 北京 的 冬天 也 不错 。', q: '他 现在 觉得 北京 的 冬天 ：', o: ['还 不错', '太 冷 ， 不 习惯', '不 冷'], vi: 'Mùa đông Bắc Kinh khá khô, cũng rất lạnh, nhưng trong phòng ấm nên dễ chịu. Lúc mới đến tôi không quen, hay bị cảm. Sau đó mỗi ngày tôi uống nhiều nước và kiên trì vận động, sức khỏe ngày càng tốt. Giờ tôi thấy mùa đông Bắc Kinh cũng ổn. Hỏi: Giờ anh ấy thấy mùa đông Bắc Kinh thế nào?' }
           ]
         }
       ]
