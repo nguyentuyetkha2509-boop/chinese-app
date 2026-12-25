@@ -1,11 +1,14 @@
+import { BROKER_DIALOGUES } from './dialoguesBroker'
+
 // Hoi thoai ngan theo tinh huong thuc te, tu soan va kiem tra pinyin/thanh dieu
 // thu cong (giong cach lam vi du cau da co), giup thay tieng Trung duoc dung
 // nhu the nao trong cau chuyen that thay vi chi hoc tu rieng le.
-export const DIALOGUES = [
+const DIALOGUES = [
   {
     key: 'greeting',
     icon: '👋',
     title: 'Chào hỏi làm quen',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '你好！你叫什么名字？', pinyin: 'Nǐ hǎo! Nǐ jiào shénme míngzi?', meaning: 'Chào bạn! Bạn tên là gì?' },
       { speaker: 'B', hanzi: '我叫李明。你呢？', pinyin: 'Wǒ jiào Lǐ Míng. Nǐ ne?', meaning: 'Tôi tên là Lý Minh. Còn bạn?' },
@@ -17,6 +20,7 @@ export const DIALOGUES = [
     key: 'health',
     icon: '🙋',
     title: 'Hỏi thăm sức khỏe',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '你好吗？', pinyin: 'Nǐ hǎo ma?', meaning: 'Bạn khỏe không?' },
       { speaker: 'B', hanzi: '我很好，谢谢。你呢？', pinyin: 'Wǒ hěn hǎo, xièxie. Nǐ ne?', meaning: 'Tôi khỏe, cảm ơn. Còn bạn?' },
@@ -27,6 +31,7 @@ export const DIALOGUES = [
     key: 'shopping',
     icon: '🛍️',
     title: 'Mua đồ, hỏi giá',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '这个多少钱？', pinyin: 'Zhège duōshao qián?', meaning: 'Cái này bao nhiêu tiền?' },
       { speaker: 'B', hanzi: '二十块。', pinyin: 'Èrshí kuài.', meaning: 'Hai mươi đồng.' },
@@ -38,6 +43,7 @@ export const DIALOGUES = [
     key: 'food',
     icon: '🍽️',
     title: 'Gọi món ăn',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '你想吃什么？', pinyin: 'Nǐ xiǎng chī shénme?', meaning: 'Bạn muốn ăn gì?' },
       { speaker: 'B', hanzi: '我想吃米饭和菜。你呢？', pinyin: 'Wǒ xiǎng chī mǐfàn hé cài. Nǐ ne?', meaning: 'Tôi muốn ăn cơm và món ăn. Còn bạn?' },
@@ -48,6 +54,7 @@ export const DIALOGUES = [
     key: 'direction',
     icon: '🧭',
     title: 'Hỏi đường',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '请问，医院在哪儿？', pinyin: 'Qǐngwèn, yīyuàn zài nǎr?', meaning: 'Xin hỏi, bệnh viện ở đâu?' },
       { speaker: 'B', hanzi: '在前面，不远。', pinyin: 'Zài qiánmiàn, bù yuǎn.', meaning: 'Ở phía trước, không xa.' },
@@ -59,6 +66,7 @@ export const DIALOGUES = [
     key: 'plan',
     icon: '📅',
     title: 'Hẹn gặp mặt',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '你今天忙吗？', pinyin: 'Nǐ jīntiān máng ma?', meaning: 'Hôm nay bạn có bận không?' },
       { speaker: 'B', hanzi: '不忙。你想做什么？', pinyin: 'Bù máng. Nǐ xiǎng zuò shénme?', meaning: 'Không bận. Bạn muốn làm gì?' },
@@ -70,6 +78,7 @@ export const DIALOGUES = [
     key: 'weather',
     icon: '🌦️',
     title: 'Nói về thời tiết',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '今天天气怎么样？', pinyin: 'Jīntiān tiānqì zěnmeyàng?', meaning: 'Hôm nay thời tiết thế nào?' },
       { speaker: 'B', hanzi: '今天很冷，下雪了。', pinyin: 'Jīntiān hěn lěng, xiàxuě le.', meaning: 'Hôm nay rất lạnh, có tuyết rơi.' },
@@ -80,6 +89,7 @@ export const DIALOGUES = [
     key: 'family',
     icon: '👨‍👩‍👧',
     title: 'Giới thiệu gia đình',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '你家有几口人？', pinyin: 'Nǐ jiā yǒu jǐ kǒu rén?', meaning: 'Nhà bạn có mấy người?' },
       { speaker: 'B', hanzi: '我家有四口人：爸爸、妈妈、哥哥和我。', pinyin: 'Wǒjiā yǒu sì kǒu rén: bàba, māma, gēge hé wǒ.', meaning: 'Nhà tôi có bốn người: bố, mẹ, anh trai và tôi.' },
@@ -91,6 +101,7 @@ export const DIALOGUES = [
     key: 'phone',
     icon: '📞',
     title: 'Gọi điện thoại',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '喂，你好，是王芳吗？', pinyin: 'Wéi, nǐ hǎo, shì Wáng Fāng ma?', meaning: 'Alo, xin chào, có phải Vương Phương không?' },
       { speaker: 'B', hanzi: '是，我是。你是谁？', pinyin: 'Shì, wǒ shì. Nǐ shì shéi?', meaning: 'Đúng, là tôi. Bạn là ai?' },
@@ -102,6 +113,7 @@ export const DIALOGUES = [
     key: 'learning',
     icon: '📖',
     title: 'Học tiếng Trung',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '你会说汉语吗？', pinyin: 'Nǐ huì shuō Hànyǔ ma?', meaning: 'Bạn biết nói tiếng Hán không?' },
       { speaker: 'B', hanzi: '我会说一点儿。', pinyin: 'Wǒ huì shuō yìdiǎnr.', meaning: 'Tôi biết nói một chút.' },
@@ -113,6 +125,7 @@ export const DIALOGUES = [
     key: 'taxi',
     icon: '🚕',
     title: 'Đi taxi',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '师傅，我要去火车站。', pinyin: 'Shīfu, wǒ yào qù huǒchēzhàn.', meaning: 'Bác tài, tôi muốn đi ga tàu.' },
       { speaker: 'B', hanzi: '好的，请上车。', pinyin: 'Hǎo de, qǐng shàng chē.', meaning: 'Được, mời lên xe.' },
@@ -124,6 +137,7 @@ export const DIALOGUES = [
     key: 'birthday',
     icon: '🎂',
     title: 'Sinh nhật',
+    level: 'HSK1-2',
     lines: [
       { speaker: 'A', hanzi: '今天是我的生日。', pinyin: 'Jīntiān shì wǒ de shēngrì.', meaning: 'Hôm nay là sinh nhật tôi.' },
       { speaker: 'B', hanzi: '生日快乐！', pinyin: 'Shēngrì kuàilè!', meaning: 'Chúc mừng sinh nhật!' },
@@ -136,12 +150,14 @@ export const DIALOGUES = [
     icon: '🏢',
     title: 'Xem căn hộ và thương lượng giá',
     level: 'HSK7-9',
+    group: 'realestate',
+    roles: { A: 'Môi giới', B: 'Khách' },
     lines: [
       { speaker: 'A', hanzi: '王先生，您好！欢迎光临，这套房子就是我昨天在电话里向您介绍的那一套。', pinyin: 'Wáng xiānsheng, nín hǎo! Huānyíng guānglín, zhè tào fángzi jiùshì wǒ zuótiān zài diànhuà lǐ xiàng nín jièshào de nà yí tào.', meaning: 'Chào anh Vương! Hoan nghênh anh, căn này chính là căn hôm qua tôi đã giới thiệu với anh qua điện thoại.' },
       { speaker: 'B', hanzi: '看起来采光不错，不过小区好像有点旧了，房龄多少年了？', pinyin: 'Kànqǐlái cǎiguāng búcuò, búguò xiǎoqū hǎoxiàng yǒudiǎn jiù le, fánglíng duōshao nián le?', meaning: 'Trông lấy sáng khá tốt, nhưng khu dân cư hình như hơi cũ rồi, tuổi nhà bao nhiêu năm rồi?' },
       { speaker: 'A', hanzi: '房龄八年，属于次新房。楼盘是由大型开发商建造的，物业管理也很规范，您放心。', pinyin: 'Fánglíng bā nián, shǔyú cìxīnfáng. Lóupán shì yóu dàxíng kāifāshāng jiànzào de, wùyè guǎnlǐ yě hěn guīfàn, nín fàngxīn.', meaning: 'Tuổi nhà tám năm, thuộc loại nhà gần mới. Dự án do chủ đầu tư lớn xây dựng, quản lý vận hành cũng rất bài bản, anh yên tâm.' },
       { speaker: 'B', hanzi: '户型我挺满意的，就是总价超出了我的预算。挂牌价是三百八十万，能不能再让一点？', pinyin: 'Hùxíng wǒ tǐng mǎnyì de, jiùshì zǒngjià chāochū le wǒ de yùsuàn. Guàpáijià shì sānbǎi bāshí wàn, néng bù néng zài ràng yìdiǎn?', meaning: 'Thiết kế căn hộ tôi khá ưng, chỉ là tổng giá vượt ngân sách. Giá niêm yết là 3,8 triệu tệ, có thể bớt thêm chút nữa không?' },
-      { speaker: 'A', hanzi: '王先生，这个价位已经低于同小区的市场均价了。业主急着换房，才愿意把价格压得这么低。', pinyin: 'Wáng xiānsheng, zhège jiàwèi yǐjīng dīyú tóng xiǎoqū de shìchǎng jūnjià le. Yèzhǔ zhízhe huànfáng, cái yuànyì bǎ jiàgé yā de zhème dī.', meaning: 'Anh Vương, mức giá này đã thấp hơn giá trung bình thị trường cùng khu rồi. Chủ nhà đang gấp đổi nhà nên mới chịu ép giá xuống thấp thế này.' },
+      { speaker: 'A', hanzi: '王先生，这个价位已经低于同小区的市场均价了。业主急着换房，才愿意把价格压得这么低。', pinyin: 'Wáng xiānsheng, zhège jiàwèi yǐjīng dīyú tóng xiǎoqū de shìchǎng jūnjià le. Yèzhǔ jízhe huànfáng, cái yuànyì bǎ jiàgé yā de zhème dī.', meaning: 'Anh Vương, mức giá này đã thấp hơn giá trung bình thị trường cùng khu rồi. Chủ nhà đang gấp đổi nhà nên mới chịu ép giá xuống thấp thế này.' },
       { speaker: 'B', hanzi: '话虽如此，我手头的资金毕竟有限，而且还得向银行申请按揭贷款。如果您能谈到三百五十万，我今天就可以定下来。', pinyin: 'Huà suī rúcǐ, wǒ shǒutóu de zījīn bìjìng yǒuxiàn, érqiě hái děi xiàng yínháng shēnqǐng ànjiē dàikuǎn. Rúguǒ nín néng tándào sānbǎi wǔshí wàn, wǒ jīntiān jiù kěyǐ dìng xiàlái.', meaning: 'Nói thì nói vậy, nhưng vốn trong tay tôi rốt cuộc có hạn, lại còn phải vay thế chấp ngân hàng. Nếu chị thương lượng được 3,5 triệu, hôm nay tôi chốt luôn.' },
       { speaker: 'A', hanzi: '三百五十万恐怕业主不会接受。这样吧，我再跟他沟通一下，争取给您降到三百六十五万，您看怎么样？', pinyin: 'Sānbǎi wǔshí wàn kǒngpà yèzhǔ bú huì jiēshòu. Zhèyàng ba, wǒ zài gēn tā gōutōng yíxià, zhēngqǔ gěi nín jiàngdào sānbǎi liùshí wǔ wàn, nín kàn zěnmeyàng?', meaning: '3,5 triệu e là chủ nhà sẽ không chấp nhận. Thế này nhé, tôi trao đổi lại với chủ nhà, cố gắng xuống 3,65 triệu cho anh, anh thấy sao?' },
       { speaker: 'B', hanzi: '可以，不过我有个条件：家具和家电都要留下，而且过户产生的税费由卖方承担。', pinyin: 'Kěyǐ, búguò wǒ yǒu gè tiáojiàn: jiājù hé jiādiàn dōu yào liúxià, érqiě guòhù chǎnshēng de shuìfèi yóu màifāng chéngdān.', meaning: 'Được, nhưng tôi có một điều kiện: nội thất và đồ điện gia dụng đều phải để lại, và thuế phí phát sinh khi sang tên do bên bán chịu.' },
@@ -156,6 +172,8 @@ export const DIALOGUES = [
     icon: '📝',
     title: 'Đặt cọc và đọc hợp đồng mua bán',
     level: 'HSK7-9',
+    group: 'realestate',
+    roles: { A: 'Môi giới', B: 'Khách' },
     lines: [
       { speaker: 'A', hanzi: '李女士，这是买卖合同的初稿，请您仔细阅读每一项条款，有不明白的地方随时问我。', pinyin: 'Lǐ nǚshì, zhè shì mǎimài hétong de chūgǎo, qǐng nín zǐxì yuèdú měi yí xiàng tiáokuǎn, yǒu bù míngbai de dìfang suíshí wèn wǒ.', meaning: 'Chị Lý, đây là bản thảo hợp đồng mua bán, mời chị đọc kỹ từng điều khoản, chỗ nào chưa rõ cứ hỏi tôi bất cứ lúc nào.' },
       { speaker: 'B', hanzi: '好的。第三条写着定金是二十万，如果我反悔，定金就不退了，对吗？', pinyin: 'Hǎo de. Dì sān tiáo xiězhe dìngjīn shì èrshí wàn, rúguǒ wǒ fǎnhuǐ, dìngjīn jiù bú tuì le, duì ma?', meaning: 'Vâng. Điều 3 ghi tiền đặt cọc là 200 nghìn tệ, nếu tôi đổi ý thì cọc sẽ không được hoàn lại, đúng không?' },
@@ -176,6 +194,8 @@ export const DIALOGUES = [
     icon: '🏦',
     title: 'Pháp lý sổ đỏ, quy hoạch và vay thế chấp',
     level: 'HSK7-9',
+    group: 'realestate',
+    roles: { A: 'Khách', B: 'Môi giới' },
     lines: [
       { speaker: 'A', hanzi: '陈经理，我看中了一套二手房，想先了解一下产权方面的情况。卖家提供的是红本，这和以前的房产证有什么区别？', pinyin: 'Chén jīnglǐ, wǒ kànzhòng le yí tào èrshǒufáng, xiǎng xiān liǎojiě yíxià chǎnquán fāngmiàn de qíngkuàng. Màijiā tígōng de shì hóngběn, zhè hé yǐqián de fángchǎnzhèng yǒu shénme qūbié?', meaning: 'Giám đốc Trần, tôi ưng một căn nhà cũ, muốn tìm hiểu trước về tình trạng quyền sở hữu. Người bán đưa sổ đỏ, cái này khác gì giấy chứng nhận nhà ở trước đây?' },
       { speaker: 'B', hanzi: '现在统一称为不动产权证书，俗称“红本”，把房屋所有权和土地使用权登记在同一本证书上。您可以到登记中心查询它是否存在抵押或查封。', pinyin: 'Xiànzài tǒngyī chēngwéi búdòngchǎn quánzhèngshū, súchēng "hóngběn", bǎ fángwū suǒyǒuquán hé tǔdì shǐyòngquán dēngjì zài tóng yì běn zhèngshū shàng. Nín kěyǐ dào dēngjì zhōngxīn cháxún tā shìfǒu cúnzài dǐyā huò cháfēng.', meaning: 'Hiện nay thống nhất gọi là giấy chứng nhận quyền sở hữu bất động sản, tục gọi là "sổ đỏ", ghi quyền sở hữu nhà và quyền sử dụng đất trên cùng một quyển. Anh có thể đến trung tâm đăng ký tra xem có đang thế chấp hay bị phong tỏa không.' },
@@ -253,6 +273,13 @@ export const DIALOGUES = [
   }
 ]
 
+// Xep tu de den kho trong tung nhom. Bai khong ghi group thi thuoc nhom doi song.
+export const DIALOGUE_GROUPS = [
+  { key: 'realestate', label: '🏠 Nghề môi giới', items: [...BROKER_DIALOGUES, ...DIALOGUES.filter((d) => d.group === 'realestate')] },
+  { key: 'life', label: '☕ Đời sống', items: DIALOGUES.filter((d) => d.group !== 'realestate') }
+]
+const ALL_DIALOGUES = DIALOGUE_GROUPS.flatMap((g) => g.items)
+
 export function getDialogue(key) {
-  return DIALOGUES.find((d) => d.key === key)
+  return ALL_DIALOGUES.find((d) => d.key === key)
 }

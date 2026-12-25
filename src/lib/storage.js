@@ -31,6 +31,7 @@ export const SYNCED_KEYS = [
   'writingPerfectCount',
   'completedGrammar',
   'completedDialogues',
+  'spokenDialogues',
   'completedStories',
   'completedLetters',
   'completedTopics',

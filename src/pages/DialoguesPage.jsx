@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
-import { DIALOGUES } from '../data/dialogues'
+import { DIALOGUE_GROUPS } from '../data/dialogues'
 import { useProgress } from '../store/ProgressContext'
 import { accentFor } from '../lib/colors'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons'
@@ -8,13 +8,13 @@ import { useScrollRestoration } from '../lib/useScrollRestoration'
 
 export default function DialoguesPage() {
   useScrollRestoration('dialogues')
-  const { completedDialogues } = useProgress()
-  const doneCount = DIALOGUES.filter((d) => completedDialogues.includes(d.key)).length
-  // Cac hoi thoai deu dung tu vung co ban muc do tuong duong (da kiem tra tu
-  // du lieu thuc), khong co gradient de-kho ro ret de sap xep - nhung van
-  // danh so + danh dau "Tiep theo" de biet dang nghe den dau, khong con cam
-  // giac roi rac, khong bam thu tu lung tung.
-  const nextKey = DIALOGUES.find((d) => !completedDialogues.includes(d.key))?.key
+  const { completedDialogues, spokenDialogues } = useProgress()
+  const [params, setParams] = useSearchParams()
+  const group = DIALOGUE_GROUPS.find((g) => g.key === params.get('muc')) ?? DIALOGUE_GROUPS[0]
+  const { items } = group
+  const doneCount = items.filter((d) => completedDialogues.includes(d.key)).length
+  // Trong tung nhom bai da xep tu de den kho, danh dau "Tiep theo" de biet dang nghe den dau.
+  const nextKey = items.find((d) => !completedDialogues.includes(d.key))?.key
 
   return (
     <div className="px-4 pt-6">
@@ -23,11 +23,24 @@ export default function DialoguesPage() {
         <h1 className="text-2xl text-brand-800">Hội thoại</h1>
       </div>
       <p className="mb-4 text-sm text-gray-500">
-        Xem tiếng Trung được dùng thế nào trong tình huống thật. Đã nghe {doneCount}/{DIALOGUES.length}.
+        Xem tiếng Trung được dùng thế nào trong tình huống thật. Đã nghe {doneCount}/{items.length}.
       </p>
 
+      <div className="mb-4 grid grid-cols-2 gap-2">
+        {DIALOGUE_GROUPS.map((g) => (
+          <button
+            key={g.key}
+            onClick={() => setParams({ muc: g.key }, { replace: true })}
+            aria-pressed={g === group}
+            className={`rounded-xl py-2.5 text-sm ${g === group ? 'bg-brand-700 text-white' : 'bg-white text-gray-600 shadow-sm'}`}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-2 gap-3">
-        {DIALOGUES.map((d, i) => {
+        {items.map((d, i) => {
           const accent = accentFor(i)
           const done = completedDialogues.includes(d.key)
           const isNext = !done && d.key === nextKey
@@ -51,7 +64,7 @@ export default function DialoguesPage() {
               <span className="mt-4 block text-3xl">{d.icon}</span>
               <p className="mt-2 text-base text-gray-800">{d.title}</p>
               <div className="flex items-center justify-between">
-                <p className={`text-xs ${accent.text}`}>{d.level ? `${d.level} · ` : ''}{d.lines.length} câu</p>
+                <p className={`text-xs ${accent.text}`}>{d.level ? `${d.level} · ` : ''}{d.lines.length} câu{spokenDialogues.includes(d.key) ? ' · 🎭 ✓' : ''}</p>
                 {isNext && (
                   <span className="flex items-center gap-1 text-[10px] font-semibold text-brand-600">
                     <ArrowRightIcon width={18} height={18} /> Tiếp theo

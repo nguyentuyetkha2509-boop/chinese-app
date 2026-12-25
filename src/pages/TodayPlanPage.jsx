@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { LEVELS } from '../data/levels'
+import { DIALOGUE_GROUPS } from '../data/dialogues'
 import { useProgress } from '../store/ProgressContext'
 import { todayKey } from '../lib/date'
 import { getLeftoverWriting, getNextVocabCombo, getComboByUnitKey } from '../lib/curriculum'
@@ -16,7 +17,7 @@ import { ArrowRightIcon, CheckIcon } from '../components/Icons'
 import CelebrationBadge from '../components/CelebrationBadge'
 
 export default function TodayPlanPage() {
-  const { srsState, completedUnits, writingStats, completedGrammar, reviewsToday, lessonStages, dailyCombo, lockDailyCombo } =
+  const { srsState, completedUnits, writingStats, completedGrammar, reviewsToday, lessonStages, dailyCombo, lockDailyCombo, spokenDialogues } =
     useProgress()
 
   // Bai "song" (khong bi khoa theo ngay): bai som nhat con TU VUNG CHUA HOC -
@@ -47,6 +48,8 @@ export default function TodayPlanPage() {
   const allSteps = buildSessionSteps({ srsState, reviewsToday, lessonStages, combo })
   const steps = allSteps.filter((s) => !s.optional)
   const extras = allSteps.filter((s) => s.optional)
+  // Phien chi co on the va hoc tu, khong co phan noi, nen luon moi san mot doan de dong vai
+  const talk = DIALOGUE_GROUPS.flatMap((g) => g.items).find((d) => !spokenDialogues.includes(d.key))
   const currentStep = getCurrentStep(steps)
   const currentIndex = currentStep ? steps.findIndex((s) => s.key === currentStep.key) : -1
   const allDone = currentIndex === -1
@@ -136,10 +139,22 @@ export default function TodayPlanPage() {
         )}
       </div>
 
-      {extras.length > 0 && (
+      {(extras.length > 0 || talk) && (
         <section className="mt-4">
           <p className="mb-2 text-sm font-semibold text-gray-500">Còn sức thì học thêm (không bắt buộc)</p>
           <div className="space-y-2">
+            {talk && (
+              <Link to={`/hoi-thoai/${talk.key}`} className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xl">🎭</span>
+                <span className="flex-1">
+                  <span className="block text-sm text-gray-800">Tập nói</span>
+                  <span className="block text-xs text-gray-500">
+                    {talk.level} · {talk.title}
+                  </span>
+                </span>
+                <ArrowRightIcon width={20} height={20} className="shrink-0 text-gray-400" />
+              </Link>
+            )}
             {extras.map((step) => {
               const meta = SESSION_STEP_META[step.key]
               const Icon = meta.icon

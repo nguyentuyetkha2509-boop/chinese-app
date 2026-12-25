@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { getDialogue } from '../data/dialogues'
@@ -5,6 +6,8 @@ import { useProgress } from '../store/ProgressContext'
 import { speakChinese } from '../lib/tts'
 import { useSequencePlayer } from '../lib/useSequencePlayer'
 import { playFlip } from '../lib/sfx'
+import { XP_REWARDS } from '../lib/gamification'
+import DialogueRoleplay from '../components/DialogueRoleplay'
 import { CheckIcon, VolumeIcon } from '../components/Icons'
 
 // Xem ghi chu tuong tu trong LessonDetailPage.jsx: dat key theo dialogueKey
@@ -17,7 +20,8 @@ export default function DialogueDetailPage() {
 function DialogueDetailPageInner() {
   const { dialogueKey } = useParams()
   const dialogue = getDialogue(dialogueKey)
-  const { completedDialogues, markDialogueComplete } = useProgress()
+  const { completedDialogues, spokenDialogues, markDialogueComplete, markDialogueSpoken, addXp } = useProgress()
+  const [role, setRole] = useState(null)
   const done = dialogue ? completedDialogues.includes(dialogue.key) : false
 
   const { playingAll, activeLine, failed, playAll, stop, setActiveLine } = useSequencePlayer({
@@ -37,6 +41,34 @@ function DialogueDetailPageInner() {
         </Link>
       </div>
     )
+  }
+
+  const spoken = spokenDialogues.includes(dialogue.key)
+
+  if (role) {
+    return (
+      <div className="px-4 pt-6">
+        <h1 className="mb-2 text-xl text-brand-800">
+          {dialogue.icon} {dialogue.title}
+        </h1>
+        <DialogueRoleplay
+          key={role}
+          dialogue={dialogue}
+          role={role}
+          onDone={() => {
+            // Chi cong XP lan dau, dong vai lai de luyen thi khong mat gi
+            if (!spoken) addXp(XP_REWARDS.dialogueSpoken)
+            markDialogueSpoken(dialogue.key)
+          }}
+          onExit={() => setRole(null)}
+        />
+      </div>
+    )
+  }
+
+  function startRole(next) {
+    stop()
+    setRole(next)
   }
 
   return (
@@ -106,6 +138,18 @@ function DialogueDetailPageInner() {
             </div>
           )
         })}
+      </div>
+
+      <div className="mt-5 rounded-2xl bg-white p-4 shadow-sm">
+        <p className="text-base text-gray-800">🎭 Đóng vai: nghe rồi tự nói {spoken && <span className="text-teal-700">✓</span>}</p>
+        <p className="mt-0.5 text-sm text-gray-600">Máy nói lời người kia, bạn nói lời của mình. Chọn vai:</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {['A', 'B'].map((r) => (
+            <button key={r} onClick={() => startRole(r)} className="rounded-xl bg-teal-600 py-3 text-base text-white">
+              {dialogue.roles?.[r] ?? `Vai ${r}`}
+            </button>
+          ))}
+        </div>
       </div>
 
       {done && (

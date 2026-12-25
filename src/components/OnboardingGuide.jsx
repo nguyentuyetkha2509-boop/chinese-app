@@ -16,7 +16,7 @@ const STEPS = [
   {
     emoji: '1️⃣',
     title: 'Học hôm nay',
-    desc: 'Mỗi ngày mở mục này trước tiên: ôn tối đa 10 thẻ, rồi chơi một chặng ngắn để học vài từ mới. Xong là hoàn thành nhiệm vụ trong ngày, còn sức thì học thêm ngữ pháp và viết chữ.'
+    desc: 'Mỗi ngày mở mục này trước tiên: ôn các thẻ đến hạn (tối đa 30), rồi chơi một chặng ngắn để học vài từ mới. Xong là hoàn thành nhiệm vụ trong ngày, còn sức thì học thêm ngữ pháp và viết chữ.'
   },
   {
     emoji: '2️⃣',

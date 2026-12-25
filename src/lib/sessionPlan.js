@@ -1,5 +1,5 @@
-// "Phien hoc" - mot mach hoc lien tuc trong ngay: On tap (toi da DAILY_REVIEW_GOAL
-// the) -> Tu vung (mot chang toi da 5 tu). Hai buoc nay la du de xong phien. Ngu phap
+// "Phien hoc" - mot mach hoc lien tuc trong ngay: On tap (so the theo
+// getReviewProgress) -> Tu vung (mot chang toi da 5 tu). Hai buoc nay la du de xong phien. Ngu phap
 // va Viet chu cua bai la phan them (optional): van nam trong danh sach nhung khong
 // chan viec chot phien, de ngay ban ron van giu duoc nhip hoc.
 //
@@ -17,7 +17,7 @@
 // gia dinh phien co dung 4 buoc.
 import { useSearchParams } from 'react-router-dom'
 import { ALL_WORDS, LEVELS } from '../data/levels'
-import { DAILY_REVIEW_GOAL, getCardStats } from './srs'
+import { getCardStats, getReviewProgress } from './srs'
 import { getComboByUnitKey, getNextVocabCombo } from './curriculum'
 import { splitStages } from './lessonGame'
 import { todayKey } from './date'
@@ -58,9 +58,9 @@ export function buildSessionSteps({ srsState, reviewsToday, lessonStages, combo 
   const allIds = ALL_WORDS.map((w) => w.id)
   const dueCount = getCardStats(allIds, srsState).due
   const today = todayKey()
-  const reviewed = reviewsToday?.date === today ? reviewsToday.count : 0
-  const reviewDone = dueCount === 0 || reviewed >= DAILY_REVIEW_GOAL
-  const reviewLeft = Math.max(0, Math.min(dueCount, DAILY_REVIEW_GOAL - reviewed))
+  const { done: reviewed, goal } = getReviewProgress(reviewsToday, dueCount, today)
+  const reviewDone = dueCount === 0 || reviewed >= goal
+  const reviewLeft = Math.max(0, Math.min(dueCount, goal - reviewed))
   const unitKey = combo ? `${combo.levelId}:${combo.unit.id}` : null
 
   const steps = [

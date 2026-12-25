@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { loadJSON, saveJSON } from '../lib/storage'
-import { isDue, loadSrsState, saveSrsState, nextSchedule } from '../lib/srs'
+import { ALL_WORDS } from '../data/levels'
+import { isDue, loadSrsState, saveSrsState, nextSchedule, getCardStats, reviewGoalFor } from '../lib/srs'
 import { COMPLETED_UNITS_KEY, loadCompletedUnits } from '../lib/unitProgress'
 import { todayKey } from '../lib/date'
 import { getLevelInfo } from '../lib/gamification'
@@ -24,6 +25,7 @@ export function ProgressProvider({ children }) {
   const [writingPerfectCount, setWritingPerfectCount] = useState(() => loadJSON('writingPerfectCount', 0))
   const [completedGrammar, setCompletedGrammar] = useState(() => loadJSON('completedGrammar', []))
   const [completedDialogues, setCompletedDialogues] = useState(() => loadJSON('completedDialogues', []))
+  const [spokenDialogues, setSpokenDialogues] = useState(() => loadJSON('spokenDialogues', []))
   const [completedStories, setCompletedStories] = useState(() => loadJSON('completedStories', []))
   const [completedLetters, setCompletedLetters] = useState(() => loadJSON('completedLetters', []))
   const [completedTopics, setCompletedTopics] = useState(() => loadJSON('completedTopics', []))
@@ -44,6 +46,7 @@ export function ProgressProvider({ children }) {
   useEffect(() => saveJSON('writingPerfectCount', writingPerfectCount), [writingPerfectCount])
   useEffect(() => saveJSON('completedGrammar', completedGrammar), [completedGrammar])
   useEffect(() => saveJSON('completedDialogues', completedDialogues), [completedDialogues])
+  useEffect(() => saveJSON('spokenDialogues', spokenDialogues), [spokenDialogues])
   useEffect(() => saveJSON('completedStories', completedStories), [completedStories])
   useEffect(() => saveJSON('completedLetters', completedLetters), [completedLetters])
   useEffect(() => saveJSON('completedTopics', completedTopics), [completedTopics])
@@ -74,7 +77,9 @@ export function ProgressProvider({ children }) {
     if (isDue(srsState[wordId])) {
       setReviewsToday((prev) => {
         const today = todayKey()
-        return { date: today, count: prev.date === today ? prev.count + 1 : 1 }
+        if (prev.date === today && prev.count > 0) return { ...prev, count: prev.count + 1 }
+        const { due } = getCardStats(ALL_WORDS.map((w) => w.id), srsState)
+        return { date: today, count: 1, goal: reviewGoalFor(due) }
       })
     }
     setSrsState((prev) => ({
@@ -142,6 +147,12 @@ export function ProgressProvider({ children }) {
     setCompletedDialogues((prev) => (prev.includes(key) ? prev : [...prev, key]))
   }
 
+  // Dong vai ca doan. Doc duoc ca doan thi cung tinh la da nghe.
+  function markDialogueSpoken(key) {
+    markDialogueComplete(key)
+    setSpokenDialogues((prev) => (prev.includes(key) ? prev : [...prev, key]))
+  }
+
   function markStoryComplete(key) {
     touchStreak()
     setCompletedStories((prev) => (prev.includes(key) ? prev : [...prev, key]))
@@ -205,6 +216,7 @@ export function ProgressProvider({ children }) {
       writingPerfectCount,
       completedGrammar,
       completedDialogues,
+      spokenDialogues,
       completedStories,
       completedLetters,
       completedTopics,
@@ -220,6 +232,7 @@ export function ProgressProvider({ children }) {
       recordWritingPractice,
       markGrammarComplete,
       markDialogueComplete,
+      markDialogueSpoken,
       markStoryComplete,
       markLetterComplete,
       markTopicComplete,
@@ -243,6 +256,7 @@ export function ProgressProvider({ children }) {
       writingPerfectCount,
       completedGrammar,
       completedDialogues,
+      spokenDialogues,
       completedStories,
       completedLetters,
       completedTopics,

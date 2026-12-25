@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ALL_WORDS, LEVELS, getWordById } from '../data/levels'
 import { useProgress } from '../store/ProgressContext'
-import { DAILY_REVIEW_GOAL, getDueWordIds, getLeechWordIds, isDue } from '../lib/srs'
+import { getDueWordIds, getLeechWordIds, getReviewProgress, isDue, isReverseCard, getCardStats } from '../lib/srs'
 import { speakChinese } from '../lib/tts'
 import { playCorrect, playWrong, playCelebrate, playFlip } from '../lib/sfx'
 import { accentFor } from '../lib/colors'
@@ -19,7 +19,7 @@ import flashcardPanda from '../assets/panda/flashcard_panda.webp'
 // len goc duoi ben trai o vung trang, nen ca chu Han, phien am va nghia xep
 // thanh mot cot can giua o nua tren (ben tren dau gau). Anh co le trong suot
 // o tren/duoi nen dung margin am de keo khung sat len (chip nam tren de van bam duoc).
-function PandaFrame({ hanzi, pinyin, meaning, pinyinClass = '', small = false, onClick }) {
+function PandaFrame({ hanzi, prompt, pinyin, meaning, pinyinClass = '', small = false, onClick }) {
   const Tag = onClick ? 'button' : 'div'
   return (
     <Tag
@@ -28,7 +28,11 @@ function PandaFrame({ hanzi, pinyin, meaning, pinyinClass = '', small = false, o
     >
       <img src={flashcardPanda} alt="Gấu trúc cầm thẻ từ vựng" className="w-full select-none" draggable="false" />
       <div className="absolute left-[33.5%] right-[21%] top-[18.5%] flex h-[35%] flex-col items-center justify-center overflow-hidden">
-        <p className={`leading-tight text-gray-800 ${small ? 'text-2xl' : 'text-4xl'}`}>{hanzi}</p>
+        {hanzi ? (
+          <p className={`leading-tight text-gray-800 ${small ? 'text-2xl' : 'text-4xl'}`}>{hanzi}</p>
+        ) : (
+          <p className={`leading-snug text-gray-800 ${prompt.length > 40 ? 'text-sm' : 'text-lg'}`}>{prompt}</p>
+        )}
         {pinyin && <p className={`mt-1 leading-tight ${small ? 'text-xs' : 'text-lg'} ${pinyinClass}`}>{pinyin}</p>}
         {meaning && <p className={`mt-1 leading-snug text-gray-700 ${small ? 'text-[10px]' : 'text-sm'}`}>{meaning}</p>}
       </div>
@@ -41,6 +45,9 @@ function PandaFrame({ hanzi, pinyin, meaning, pinyinClass = '', small = false, o
 // the chua den han, khong gioi han thi se on lai ca danh sach dai.
 const SESSION_SIZE = Infinity
 const LEECH_SESSION_SIZE = 20
+const EXTRA_SESSION_SIZE = 10
+// The bam "Quen roi" quay lai sau vai the ngay trong luot nay, de con kip nho lai
+const FORGOT_GAP = 4
 
 const RATINGS = [
   { value: 0, label: 'Quên rồi', hint: 'gặp lại ngay', className: 'bg-red-500' },
@@ -89,20 +96,26 @@ export default function FlashcardsPage() {
   const allIds = useMemo(() => ALL_WORDS.map((w) => w.id), [])
   const leechIds = useMemo(() => getLeechWordIds(allIds, srsState), [allIds, srsState])
 
+  function sessionSize() {
+    const { done, goal } = getReviewProgress(reviewsToday, getCardStats(allIds, srsState).due, todayKey())
+    return done < goal ? goal - done : EXTRA_SESSION_SIZE
+  }
+
   const [scope, setScope] = useState('all')
   // Trong phien chi on phan con thieu cua hom nay; mo On tap rieng thi van on het.
   const [queue, setQueue] = useState(() => {
-    const done = reviewsToday.date === todayKey() ? reviewsToday.count : 0
-    const left = done < DAILY_REVIEW_GOAL ? DAILY_REVIEW_GOAL - done : DAILY_REVIEW_GOAL
-    return getDueWordIds(wordIdsForScope('all', srsState), srsState, inSession ? left : SESSION_SIZE)
+    return getDueWordIds(wordIdsForScope('all', srsState), srsState, inSession ? sessionSize() : SESSION_SIZE)
   })
   const [sessionTotal, setSessionTotal] = useState(queue.length)
   const [ratingCounts, setRatingCounts] = useState({ 0: 0, 1: 0, 2: 0, 3: 0 })
   const [sessionXp, setSessionXp] = useState(0)
   const [flipped, setFlipped] = useState(false)
+  // Moi the chi quay lai mot lan, tranh ket mai o mot tu qua kho
+  const [retried, setRetried] = useState([])
 
   const currentId = queue[0]
   const currentWord = currentId ? getWordById(currentId) : null
+  const reverse = isReverseCard(srsState[currentId])
   const reviewed = sessionTotal - queue.length
   const accent = accentFor(reviewed)
 
@@ -114,7 +127,7 @@ export default function FlashcardsPage() {
   function buildQueueForScope(nextScope, { keepSummary = false } = {}) {
     const ids = nextScope === 'leech' ? leechIds : wordIdsForScope(nextScope, srsState)
     const nextQueue =
-      nextScope === 'leech' ? ids.slice(0, LEECH_SESSION_SIZE) : getDueWordIds(ids, srsState, inSession ? DAILY_REVIEW_GOAL : SESSION_SIZE)
+      nextScope === 'leech' ? ids.slice(0, LEECH_SESSION_SIZE) : getDueWordIds(ids, srsState, inSession ? sessionSize() : SESSION_SIZE)
     if (!keepSummary || nextQueue.length > 0) {
       setRatingCounts({ 0: 0, 1: 0, 2: 0, 3: 0 })
       setSessionXp(0)
@@ -122,6 +135,7 @@ export default function FlashcardsPage() {
     setQueue(nextQueue)
     setSessionTotal(nextQueue.length)
     setFlipped(false)
+    setRetried([])
   }
 
   function handleScopeChange(nextScope) {
@@ -142,10 +156,18 @@ export default function FlashcardsPage() {
       addXp(XP_REWARDS.flashcardReview)
       setSessionXp((n) => n + XP_REWARDS.flashcardReview)
     }
-    setRatingCounts((c) => ({ ...c, [rating]: c[rating] + 1 }))
-    if (queue.length === 1) setTimeout(playCelebrate, 350)
+    const isRetry = retried.includes(currentId)
+    // Lan quay lai chi de nho lai, khong dem thanh mot the nua trong bang tong ket
+    if (!isRetry) setRatingCounts((c) => ({ ...c, [rating]: c[rating] + 1 }))
+    const comeBack = rating === 0 && !isRetry
+    if (queue.length === 1 && !comeBack) setTimeout(playCelebrate, 350)
     setFlipped(false)
-    setQueue((q) => q.slice(1))
+    if (comeBack) setRetried((list) => [...list, currentId])
+    setQueue((q) => {
+      const rest = q.slice(1)
+      if (comeBack) rest.splice(FORGOT_GAP, 0, currentId)
+      return rest
+    })
   }
 
   function handleFlip() {
@@ -274,11 +296,20 @@ export default function FlashcardsPage() {
 
       <PandaFrame
         onClick={handleFlip}
-        hanzi={currentWord.hanzi}
+        hanzi={flipped || !reverse ? currentWord.hanzi : null}
+        prompt={currentWord.meaning}
         pinyin={flipped ? currentWord.pinyin : null}
         meaning={flipped ? currentWord.meaning : null}
         pinyinClass={accent.text}
       />
+
+      {!flipped && (
+        <p className="mt-2 text-center text-sm text-gray-600">
+          {reverse
+            ? `🗣️ Nói to bằng tiếng Trung (${[...currentWord.hanzi].length} chữ), rồi chạm vào thẻ để so.`
+            : 'Nhớ cách đọc và nghĩa, rồi chạm vào thẻ để xem.'}
+        </p>
+      )}
 
       {flipped && (
         <div className="mt-2 flex flex-col gap-3">

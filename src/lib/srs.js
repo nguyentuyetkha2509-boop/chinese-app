@@ -60,9 +60,29 @@ export function saveSrsState(state) {
   saveJSON(KEY, state)
 }
 
-// So the on moi ngay de xong phien. Nghi vai ngay la the don dong, bat on het moi
-// duoc tinh xong thi de nan va bo han; phan con lai van on them duoc neu muon.
-export const DAILY_REVIEW_GOAL = 10
+// So the on moi ngay de xong phien, tang theo so the den han: moi ngay hoc them tu moi ma chi
+// on 10 the thi the don lai mai. Van co tran, vi nghi vai ngay the don dong ma bat on het thi
+// de nan va bo han; phan con lai van on them duoc neu muon.
+const MIN_REVIEW_GOAL = 10
+const MAX_REVIEW_GOAL = 30
+
+export function reviewGoalFor(dueCount) {
+  return Math.min(MAX_REVIEW_GOAL, Math.max(MIN_REVIEW_GOAL, dueCount))
+}
+
+// Hom nay da on may the tren muc tieu may the. Muc tieu chot tu the dau tien trong ngay
+// (reviewsToday.goal): the vua quen se den han lai sau 30 phut, khong chot thi phien da xong
+// lai thanh chua xong.
+export function getReviewProgress(reviewsToday, dueCount, today) {
+  if (reviewsToday?.date !== today || !reviewsToday.count) return { done: 0, goal: reviewGoalFor(dueCount) }
+  return { done: reviewsToday.count, goal: reviewsToday.goal ?? MIN_REVIEW_GOAL }
+}
+
+// Nhin chu Han nho ra nghia la chieu de. Tu da nho duoc vai lan thi cu cach mot lan lai hoi
+// nguoc: nhin nghia, tu noi ra tieng Trung.
+export function isReverseCard(card) {
+  return (card?.reps ?? 0) >= 2 && card.reps % 2 === 0
+}
 
 export function getDueWordIds(allWordIds, srsState, limit = 20) {
   const now = Date.now()
