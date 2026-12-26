@@ -2,6 +2,7 @@ import { Suspense, lazy, useLayoutEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
 import TopBar from './components/TopBar'
+import SyncNotice from './components/SyncNotice'
 import TtsWarning from './components/TtsWarning'
 import WelcomeScreen, { hasSeenWelcome } from './components/WelcomeScreen'
 import OnboardingGuide, { hasSeenOnboarding } from './components/OnboardingGuide'
@@ -78,6 +79,7 @@ export default function App() {
   return (
     <div className="mx-auto min-h-screen max-w-md bg-canvas pb-[calc(80px_+_env(safe-area-inset-bottom))] pt-[max(env(safe-area-inset-top),20px)]">
       <TopBar />
+      <SyncNotice />
       <TtsWarning />
       <NicknamePrompt />
       <DailyReminder />

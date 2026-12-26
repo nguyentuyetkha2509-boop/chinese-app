@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth'
 import { auth, googleProvider } from '../lib/firebase'
 import { useProgress } from './ProgressContext'
-import { pushToFirestore, pullFromFirestore, checkRemote } from '../lib/firebaseSync'
+import { pushToFirestore, pullFromFirestore, syncWithFirestore } from '../lib/firebaseSync'
+import { setProgressListener } from '../lib/storage'
 import { getMyEntry, setNickname as saveNickname, updateMyStats } from '../lib/leaderboard'
 import { oldLevelOf } from '../lib/gamification'
 import { friendlyError } from '../lib/friendlyError'
@@ -17,6 +19,11 @@ const FirebaseSyncContext = createContext(null)
 const FirebaseAuthContext = createContext(null)
 
 const AUTO_PUSH_DELAY_MS = 4000
+// Vua mo app thi tai lai trang ngay de hien tien do moi; qua luc do nguoi hoc co the dang do bai.
+const FRESH_MS = 10000
+const RESUME_GAP_MS = 20000
+// Trang khong co viec gi do dang, tai lai khong lam mat gi
+const RELOAD_PATHS = ['/', '/cai-dat']
 export const ADMIN_EMAIL = 'nguyentuyetkha2509@gmail.com'
 
 export function FirebaseSyncProvider({ children }) {
@@ -28,87 +35,94 @@ export function FirebaseSyncProvider({ children }) {
   const [lastSyncedAt, setLastSyncedAt] = useState(null)
   const [needsNickname, setNeedsNickname] = useState(false)
   const [nickname, setNicknameState] = useState(null)
-  const debounceRef = useRef(null)
-  const reconciledUidRef = useRef(null)
-  // Cong tac an toan: chi khi BAT thi tien do moi duoc TU DONG day len dam may.
-  // Xem khoi doi chieu khi dang nhap ben duoi de biet khi nao duoc bat.
-  const [autoPushArmed, setAutoPushArmed] = useState(false)
-  // Tang len moi khi trinh duyet co mang tro lai (xem effect ben duoi).
-  const [onlineTick, setOnlineTick] = useState(0)
+  // Du lieu tren may thuoc tai khoan khac: { remoteUpdatedAt }, cho nguoi dung chon ban nao
+  const [conflict, setConflict] = useState(null)
+  const sync = useRef({ uid: null, running: null, dirty: false, pending: null, freshUntil: 0, last: 0, timer: null }).current
 
   useEffect(() => onAuthStateChanged(auth, (u) => {
     setUser(u)
     setAuthReady(true)
   }), [])
 
-  // Khi trinh duyet co mang tro lai thi tang so nay de khoi doi chieu ben duoi
-  // chay lai. Khong co no thi chi can 1 lan mat mang dung luc dang nhap la viec
-  // sao luu bi khoa suot ca phien, du sau do mang da tro lai binh thuong.
-  useEffect(() => {
-    const handleOnline = () => setOnlineTick((t) => t + 1)
-    window.addEventListener('online', handleOnline)
-    return () => window.removeEventListener('online', handleOnline)
-  }, [])
+  // Nap phan cua may khac ve roi tai lai trang, de moi state doc lai so moi
+  const applyPending = useCallback(() => {
+    if (!sync.pending) return
+    sync.pending()
+    sync.pending = null
+    window.location.reload()
+  }, [sync])
 
-  function isLocalProgressEmpty() {
-    return progress.xp === 0 && progress.completedUnits.length === 0 && Object.keys(progress.srsState).length === 0
-  }
-
-  // Doi chieu khi dang nhap - day la cho QUYET DINH xem tien do co duoc phep
-  // tu dong day len dam may hay khong.
-  //
-  // Truoc day cho nay dung co "skipNextAutoPush" chi chan duoc luot day dau
-  // tien trong moi phien mo trang, va co do KHONG BAO GIO duoc dat lai khi
-  // dang xuat. Ket hop voi reconciledUidRef cung khong duoc xoa khi dang xuat
-  // (nen dang nhap lai cung tai khoan thi bo qua luon buoc doi chieu nay),
-  // thanh ra: dang xuat roi dang nhap lai = 4 giay sau tien do CU tu dong de
-  // len ban sao MOI HON tren dam may, khong hoi gi. Do la mat du lieu that.
-  //
-  // Cach lam moi: mac dinh KHOA. Chi mo khoa khi biet chac khong the mat gi.
-  // Phien dang nhap Google co the duoc khoi phuc tu dinh danh da luu (vd.
-  // localStorage bi xoa rieng nhung phien Firebase Auth van con), khien app
-  // vao thang giao dien chinh voi tien do local rong ma khong qua man hinh
-  // Chao mung/Cai dat - noi von co logic hoi Tai ve/Day len.
-  useEffect(() => {
-    if (!user) {
-      // Dang xuat: khoa lai va quen uid cu, de lan dang nhap sau - ke ca cung
-      // tai khoan - van duoc doi chieu lai tu dau.
-      setAutoPushArmed(false)
-      reconciledUidRef.current = null
-      return
-    }
-    if (reconciledUidRef.current === user.uid) return
-
-    setAutoPushArmed(false)
-    let cancelled = false
-    checkRemote(user.uid)
-      .then((info) => {
-        if (cancelled) return
-        reconciledUidRef.current = user.uid
-        if (!info.hasRemoteData) {
-          // Tren may chua co ban sao nao -> khong co gi de mat, mo khoa ngay.
-          setAutoPushArmed(true)
+  // Mot luot dong bo: gop hai chieu, khong ghi de. Luot dang chay thi dung chung.
+  const syncNow = useCallback(() => {
+    const uid = sync.uid
+    if (!uid) return Promise.resolve()
+    if (sync.running) return sync.running
+    clearTimeout(sync.timer)
+    sync.dirty = false
+    sync.last = Date.now()
+    setStatus('syncing')
+    let failed = false
+    sync.running = syncWithFirestore(uid)
+      .then(async (res) => {
+        if (sync.uid !== uid) return
+        setError(null)
+        setConflict(res.conflict ?? null)
+        if (res.conflict) {
+          setStatus('idle')
           return
         }
-        if (isLocalProgressEmpty()) {
-          // May nay dang trong ma tren may co ban sao that su -> keo ve truoc.
-          // pullNow() tu tai lai trang va mo khoa sau khi tai xong.
-          return pullNow(user.uid)
-        }
-        // Ca hai ben deu co du lieu -> giu khoa, cho nguoi dung tu chon
-        // "Tai ve" hay "Day len" o man hinh Cai dat.
+        setStatus('synced')
+        setLastSyncedAt(Date.now())
+        sync.pending = res.apply ?? null
+        const path = window.location.hash.slice(1).split('?')[0] || '/'
+        if (Date.now() < sync.freshUntil || RELOAD_PATHS.includes(path)) applyPending()
       })
       .catch((e) => {
-        // Khong kiem tra duoc (vd. mat mang). Giu khoa: tha khong sao luu con
-        // hon am tham ghi de mat ban sao that su. Se thu lai khi co mang.
-        // reconciledUidRef co y KHONG duoc dat o day, de lan co mang con chay lai.
-        if (!cancelled) console.error('Không kiểm tra được bản sao trên mây:', e)
+        failed = true
+        console.error('Không đồng bộ được:', e)
+        if (sync.uid !== uid) return
+        sync.dirty = true
+        setError(friendlyError(e))
+        setStatus('error')
       })
-    return () => {
-      cancelled = true
+      .finally(() => {
+        sync.running = null
+        // Hoc them trong luc dang gui thi gui tiep. Dang loi thi doi co mang hoac luot hoc sau.
+        if (sync.dirty && !failed) sync.timer = setTimeout(syncNow, AUTO_PUSH_DELAY_MS)
+      })
+    return sync.running
+  }, [sync, applyPending])
+
+  // Dang nhap (hoac mo app khi da dang nhap) la dong bo ngay
+  useEffect(() => {
+    sync.uid = user?.uid ?? null
+    sync.pending = null
+    setConflict(null)
+    if (!user) return
+    sync.freshUntil = Date.now() + FRESH_MS
+    syncNow()
+  }, [user, sync, syncNow])
+
+  useEffect(() => {
+    // Hoc gi, choi gi cung sao luu sau vai giay
+    setProgressListener(() => {
+      sync.dirty = true
+      clearTimeout(sync.timer)
+      sync.timer = setTimeout(syncNow, AUTO_PUSH_DELAY_MS)
+    })
+    const handleVisible = () => {
+      // Roi app: gui ngay phan chua kip gui. Quay lai app: xem may khac co gi moi.
+      if (document.hidden ? sync.dirty : Date.now() - sync.last > RESUME_GAP_MS) syncNow()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, onlineTick])
+    window.addEventListener('online', syncNow)
+    document.addEventListener('visibilitychange', handleVisible)
+    return () => {
+      setProgressListener(null)
+      clearTimeout(sync.timer)
+      window.removeEventListener('online', syncNow)
+      document.removeEventListener('visibilitychange', handleVisible)
+    }
+  }, [sync, syncNow])
 
   // Moi khi co phien dang nhap (dang nhap moi hoac khoi phuc tu session cu),
   // kiem tra xem da dat bi danh cho bang xep hang chua.
@@ -155,10 +169,7 @@ export function FirebaseSyncProvider({ children }) {
   }
 
   // Bang xep hang chi la so lieu tong quan, khong chua tien do chi tiet, nen
-  // khong can cho cong tac an toan cua viec sao luu tien do (autoPushArmed).
-  // Truoc day neu hai ben deu co du lieu thi cong tac bi khoa cho den khi nguoi
-  // dung vao Cai dat chon, khien bang xep hang dung yen o so cu (vd. Cap 5 trong
-  // khi may dang la Cap 80). Chi ghi khi XP local cao hon ban tren bang, de may
+  // di rieng, khong cho viec sao luu tien do. Chi ghi khi XP local cao hon ban tren bang, de may
   // co it tien do hon khong lam tut hang cua chinh minh.
   useEffect(() => {
     if (!user || nickname === null || progress.xp === 0) return
@@ -204,101 +215,50 @@ export function FirebaseSyncProvider({ children }) {
     [user]
   )
 
+  // Dang nhap xong thi effect theo `user` o tren tu dong bo
   async function signIn() {
     setStatus('syncing')
     setError(null)
     try {
-      const result = await signInWithPopup(auth, googleProvider)
-      const info = await checkRemote(result.user.uid)
-      setStatus('idle')
-      return { ...info, uid: result.user.uid }
+      await signInWithPopup(auth, googleProvider)
     } catch (e) {
-      setError(friendlyError(e))
+      const message = friendlyError(e)
+      setError(message)
       setStatus('error')
-      throw e
+      throw new Error(message)
     }
   }
 
   async function signOutUser() {
+    // Gui not phan chua kip gui, vi dang xuat roi thi khong ghi duoc nua
+    if (sync.dirty) await syncNow()
     await firebaseSignOut(auth)
     setStatus('idle')
     setError(null)
     setLastSyncedAt(null)
   }
 
-  async function pushNow() {
+  // Hai ham GHI DE duoi day chi dung khi nguoi dung chon ban nao luc co conflict
+  async function overwrite(action, reload) {
     if (!user) return
     setStatus('syncing')
     setError(null)
     try {
-      const ts = await pushToFirestore(user.uid)
-      await pushLeaderboardStats()
-      setLastSyncedAt(ts)
+      await action(user.uid)
+      if (reload) {
+        window.location.reload()
+        return
+      }
+      setConflict(null)
+      setLastSyncedAt(Date.now())
       setStatus('synced')
-      // Nguoi dung da chu dong chon huong di (hoac bam sao luu ngay) -> tu day
-      // tro di cho phep dong bo tu dong.
-      setAutoPushArmed(true)
     } catch (e) {
       setError(friendlyError(e))
       setStatus('error')
     }
   }
-
-  // Nhan uidOverride de goi ngay sau signIn() ma khong phai cho user state
-  // (tu onAuthStateChanged) cap nhat xong - tranh dua giua 2 luong bat dong
-  // bo nay khien pullNow() vo tinh no-op ngay sau khi vua dang nhap.
-  async function pullNow(uidOverride) {
-    const uid = uidOverride || user?.uid
-    if (!uid) return
-    setStatus('syncing')
-    setError(null)
-    try {
-      const remoteUpdatedAt = await pullFromFirestore(uid)
-      setLastSyncedAt(remoteUpdatedAt)
-      setStatus('synced')
-      // Da tai xong ban tren dam may ve may nay -> khong con gi de ghi de mat,
-      // cho phep dong bo tu dong tu day tro di.
-      setAutoPushArmed(true)
-      // Tai ve se ghi de tien do dang co trong bo nho, phai tai lai trang de
-      // moi state trong app doc lai dung so lieu vua nhap.
-      setTimeout(() => window.location.reload(), 800)
-      return remoteUpdatedAt
-    } catch (e) {
-      setError(friendlyError(e))
-      setStatus('error')
-      throw e
-    }
-  }
-
-  // Tu dong day len Firestore (debounce) moi khi tien do hoc thay doi.
-  useEffect(() => {
-    if (!user) return
-    // Chi day khi cong tac an toan da BAT (xem khoi doi chieu khi dang nhap).
-    // autoPushArmed nam trong danh sach phu thuoc ben duoi, nen ngay khi vua
-    // duoc mo khoa thi tien do dang cho cung duoc day di luon, khong phai doi
-    // them mot thao tac hoc nua moi kich hoat.
-    if (!autoPushArmed) return
-    // Khong bao gio tu dong day tien do RONG len - tranh ghi de mat ban sao
-    // luu that su khi tien do local bi mat (vd. do trinh duyet xoa du lieu)
-    // truoc khi kip doi chieu voi dam may.
-    if (isLocalProgressEmpty()) return
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => {
-      pushNow()
-    }, AUTO_PUSH_DELAY_MS)
-    return () => clearTimeout(debounceRef.current)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    user,
-    autoPushArmed,
-    progress.srsState,
-    progress.completedUnits,
-    progress.streak,
-    progress.xp,
-    progress.toneStats,
-    progress.writingStats,
-    progress.writingPerfectCount
-  ])
+  const pushNow = () => overwrite(pushToFirestore, false)
+  const pullNow = () => overwrite(pullFromFirestore, true)
 
   const value = {
     user,
@@ -310,6 +270,8 @@ export function FirebaseSyncProvider({ children }) {
     needsNickname,
     nickname,
     isAdmin: user?.email === ADMIN_EMAIL,
+    conflict,
+    syncNow,
     signIn,
     signOut: signOutUser,
     pushNow,
@@ -332,9 +294,21 @@ export function FirebaseSyncProvider({ children }) {
 
   return (
     <FirebaseAuthContext.Provider value={authValue}>
-      <FirebaseSyncContext.Provider value={value}>{children}</FirebaseSyncContext.Provider>
+      <FirebaseSyncContext.Provider value={value}>
+        <HomeWatcher onHome={applyPending} />
+        {children}
+      </FirebaseSyncContext.Provider>
     </FirebaseAuthContext.Provider>
   )
+}
+
+// Tach rieng de doi trang khong lam ca provider ve lai
+function HomeWatcher({ onHome }) {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (RELOAD_PATHS.includes(pathname)) onHome()
+  }, [pathname, onHome])
+  return null
 }
 
 export function useFirebaseSync() {

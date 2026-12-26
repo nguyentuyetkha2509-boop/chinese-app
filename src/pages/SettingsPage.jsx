@@ -158,19 +158,13 @@ function formatTime(ts) {
 }
 
 function FirebaseSyncSection() {
-  const { user, authReady, status, error, lastSyncedAt, signIn, signOut, pushNow, pullNow, nickname, submitNickname } = useFirebaseSync()
-  const [connectChoice, setConnectChoice] = useState(null) // { hasRemoteData, remoteUpdatedAt } | null
+  const { user, authReady, status, error, lastSyncedAt, conflict, signIn, signOut, syncNow, pushNow, pullNow, nickname, submitNickname } = useFirebaseSync()
   const [busy, setBusy] = useState(false)
 
   async function handleSignIn() {
     setBusy(true)
     try {
-      const info = await signIn()
-      if (info.hasRemoteData) {
-        setConnectChoice(info)
-      } else {
-        await pushNow()
-      }
+      await signIn()
       playCorrect()
     } catch {
       playWrong()
@@ -180,36 +174,27 @@ function FirebaseSyncSection() {
   }
 
   async function handleChoicePull() {
+    if (!window.confirm('Dùng bản của tài khoản này sẽ THAY tiến độ đang có trên máy. Tiếp tục?')) return
     setBusy(true)
-    await pullNow(connectChoice?.uid).catch(() => playWrong())
-    setConnectChoice(null)
+    await pullNow()
     setBusy(false)
   }
 
   async function handleChoicePush() {
-    if (!window.confirm('Đẩy lên sẽ GHI ĐÈ bản sao lưu trên đám mây bằng tiến độ trên máy này. Tiếp tục?')) return
+    if (!window.confirm('Dùng bản trên máy sẽ GHI ĐÈ tiến độ đã lưu của tài khoản này. Tiếp tục?')) return
     setBusy(true)
     await pushNow()
-    setConnectChoice(null)
     setBusy(false)
-    playCorrect()
   }
 
   async function handleManualSync() {
     setBusy(true)
-    await pushNow()
-    setBusy(false)
-  }
-
-  async function handleManualPull() {
-    if (!window.confirm('Tải về sẽ GHI ĐÈ tiến độ hiện tại trên máy này bằng bản trên đám mây. Tiếp tục?')) return
-    setBusy(true)
-    await pullNow().catch(() => playWrong())
+    await syncNow()
     setBusy(false)
   }
 
   function handleSignOut() {
-    if (!window.confirm('Đăng xuất? App sẽ không còn tự động sao lưu nữa cho đến khi bạn đăng nhập lại.')) return
+    if (!window.confirm('Đăng xuất? App sẽ không còn tự động đồng bộ nữa cho đến khi bạn đăng nhập lại.')) return
     signOut()
   }
 
@@ -219,8 +204,8 @@ function FirebaseSyncSection() {
     <div className="mb-4 rounded-2xl bg-white p-4 shadow-sm">
       <p className="text-base text-gray-800">Đồng bộ tài khoản (khuyến nghị)</p>
       <p className="mt-1 text-xs text-gray-500">
-        Đăng nhập Google để tự động sao lưu tiến độ lên đám mây. Mở app trên điện thoại hay máy tính khác, đăng nhập
-        đúng tài khoản là lấy ngay bản mới nhất - không sợ Safari tự xóa dữ liệu hay đổi máy bị mất.
+        Đăng nhập cùng một tài khoản Google trên mọi máy. App tự gộp tiến độ học, gấu và đồ trong tủ của các máy lại,
+        không máy nào mất gì.
       </p>
 
       {!user ? (
@@ -240,11 +225,11 @@ function FirebaseSyncSection() {
           </button>
           {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
         </div>
-      ) : connectChoice ? (
+      ) : conflict ? (
         <div className="mt-3 rounded-xl bg-sun-100 p-3">
           <p className="text-xs text-gray-700">
-            Tìm thấy bản sao lưu trên đám mây (cập nhật lúc {formatTime(connectChoice.remoteUpdatedAt)}). Bạn muốn
-            dùng bản nào?
+            Tiến độ trên máy này là của một tài khoản khác, còn {user.email} đã có tiến độ riêng (lưu lúc{' '}
+            {formatTime(conflict.remoteUpdatedAt)}). Bạn muốn dùng bản nào? Nếu đăng nhập nhầm thì bấm Đăng xuất.
           </p>
           <div className="mt-2 flex gap-2">
             <button
@@ -252,16 +237,19 @@ function FirebaseSyncSection() {
               disabled={busy}
               className="flex-1 rounded-lg bg-white py-2 text-xs font-semibold text-brand-700"
             >
-              Tải về (ghi đè máy này)
+              Bản của tài khoản này
             </button>
             <button
               onClick={handleChoicePush}
               disabled={busy}
               className="flex-1 rounded-lg bg-brand-700 py-2 text-xs font-semibold text-white"
             >
-              Đẩy lên (ghi đè bản trên mây)
+              Bản trên máy này
             </button>
           </div>
+          <button onClick={handleSignOut} className="mt-2 w-full rounded-lg bg-white py-2 text-xs text-gray-600">
+            Đăng xuất
+          </button>
         </div>
       ) : (
         <div className="mt-3">
@@ -283,14 +271,7 @@ function FirebaseSyncSection() {
               disabled={busy}
               className="flex-1 rounded-xl bg-brand-700 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
             >
-              Sao lưu ngay
-            </button>
-            <button
-              onClick={handleManualPull}
-              disabled={busy}
-              className="flex-1 rounded-xl border border-brand-300 py-2.5 text-xs font-semibold text-brand-700 disabled:opacity-50"
-            >
-              Tải về từ đám mây
+              Đồng bộ ngay
             </button>
           </div>
           {/* Truoc day la chu 11px gach chan, khong co padding - vua kho doc vua

@@ -29,6 +29,7 @@ Không có bộ test tự động. Mỗi thay đổi nên chạy lint và build,
 - Hình trong `src/assets/` do chủ dự án tự làm rất công phu: không xóa, không nén, không thay bằng hình khác; bỏ một ô có hình thì phải chắc hình đó vẫn hiện ở nơi khác.
 - `src/pages/` mỗi trang một file. `src/components/` là thành phần dùng chung.
 - `src/lib/` là logic dùng chung: `quiz.js`, `sfx.js`, `tts.js`, `storage.js`, `gamification.js`, `srs.js`.
+- Đồng bộ giữa các máy: `src/store/FirebaseSyncContext.jsx`, `src/lib/firebaseSync.js`, luật gộp ở `src/lib/mergeProgress.js` (gộp hai chiều, không ghi đè; thêm khoá mới thì thêm vào `SYNCED_KEYS` trong `storage.js` và luật gộp nếu không phải danh sách). Lưu lên Firestore thành một chuỗi JSON vì Firestore từ chối mảng lồng mảng. Không bao giờ khóa đồng bộ mà không báo: `SyncNotice.jsx`.
 - `src/store/ProgressContext.jsx` giữ tiến độ học và hàm `addXp`.
 - `src/data/` là dữ liệu nội dung.
 

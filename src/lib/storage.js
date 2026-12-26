@@ -9,9 +9,24 @@ export function loadJSON(key, fallback) {
   }
 }
 
+// Bat len khi vua nhap tien do gop va sap tai lai trang: state cu con trong bo nho khong
+// duoc ghi de len so lieu moi trong khoang cho do.
+let frozen = false
+let onProgressSaved = null
+
+// Goi lai moi khi mot khoa dong bo THAT SU doi. Nghe o day thi them tinh nang moi chi can
+// them vao SYNCED_KEYS; truoc day phai liet ke tung state nen gau, thi thu, chu de bi sot.
+export function setProgressListener(fn) {
+  onProgressSaved = fn
+}
+
 export function saveJSON(key, value) {
+  if (frozen && SYNCED_KEYS.includes(key)) return
   try {
-    localStorage.setItem(PREFIX + key, JSON.stringify(value))
+    const raw = JSON.stringify(value)
+    if (localStorage.getItem(PREFIX + key) === raw) return
+    localStorage.setItem(PREFIX + key, raw)
+    if (SYNCED_KEYS.includes(key)) onProgressSaved?.()
   } catch {
     // localStorage day hoac bi chan - bo qua, du lieu chi mat khi reload
   }
@@ -61,7 +76,7 @@ export function exportProgressData() {
   return data
 }
 
-// Nhap tien do tu dam may. Loc theo SYNCED_KEYS o CA HAI chieu: ban sao luu cu
+// Nhap tien do tu dam may, goi xong PHAI tai lai trang. Loc theo SYNCED_KEYS o CA HAI chieu: ban sao luu cu
 // (lo chua ca cai dat) cung khong the ghi de nguoc lai cai dat cua may nay.
 export function importProgressData(data) {
   if (!data || typeof data !== 'object') throw new Error('Dữ liệu sao lưu không hợp lệ')
@@ -69,4 +84,5 @@ export function importProgressData(data) {
     if (!SYNCED_KEYS.includes(key)) continue
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
   }
+  frozen = true
 }
