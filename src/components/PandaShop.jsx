@@ -10,12 +10,14 @@ const FOOT = 'shrink-0 space-y-2 px-4 pb-[calc(12px_+_env(safe-area-inset-bottom
 const MAIN_BUTTON = 'w-full rounded-2xl bg-brand-700 py-3 text-lg text-white disabled:opacity-40'
 const pickOf = (list) => list[Math.floor(Math.random() * list.length)]
 
-// Cau tieng Trung: cham de nghe, phien am va nghia chi hien khi mo
-function Say({ text, open, className = 'text-xl' }) {
+// Cau tieng Trung: cham de nghe, phien am va nghia chi hien khi mo.
+// pinyin: chi hien phien am, dung cho dap an de goi y cach doc ma khong lo nghia
+function Say({ text, open, pinyin, className = 'text-xl' }) {
   return (
     <>
       <span className={`block leading-snug text-gray-900 ${className}`} lang="zh-CN">{text[0]}</span>
       {open && <span className="mt-0.5 block text-sm leading-snug text-gray-600"><span className="text-brand-700">{text[1]}</span><br />{text[2]}</span>}
+      {!open && pinyin && <span className="mt-0.5 block text-sm leading-snug text-brand-700">{text[1]}</span>}
     </>
   )
 }
@@ -213,6 +215,9 @@ function Serve({ order, state, special, index, size, pet, stage, worn, onSave, o
   const [reply, setReply] = useState(null)
   const [change, setChange] = useState(null)
   const [paid, setPaid] = useState(null)
+  // Tach khoi `open` cua luc goi mon: xem nghia o buoc truoc khong duoc lam lo dap an buoc thoi tien
+  const [payOpen, setPayOpen] = useState(false)
+  const [payPinyin, setPayPinyin] = useState(false)
   const [result, setResult] = useState(null)
   const [thanks] = useState(() => pickOf(THANKS))
   const later = useRef(null)
@@ -270,11 +275,11 @@ function Serve({ order, state, special, index, size, pet, stage, worn, onSave, o
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2">
         <div className="flex items-start gap-2">
           <div className="w-16 shrink-0 text-center"><span className="animate-pop-in block text-5xl leading-tight">{order.face}</span><span className="block text-xs leading-tight text-gray-600" lang="zh-CN">{order.name[0]}</span></div>
-          <button onClick={() => { speakChinese(result ? thanks[0] : change ? change.say[0] : order.hello[0] + order.say[0]); if (!result) setOpen(true) }} className="min-w-0 flex-1 rounded-2xl rounded-tl-none bg-white p-3 text-left shadow-sm">
+          <button onClick={() => { speakChinese(result ? thanks[0] : change ? change.say[0] : order.hello[0] + order.say[0]); if (change) setPayOpen(true); else if (!result) setOpen(true) }} className="min-w-0 flex-1 rounded-2xl rounded-tl-none bg-white p-3 text-left shadow-sm">
             {result
               ? <Say text={thanks} open />
               : change
-                ? <Say text={change.say} open={open} />
+                ? <><Say text={change.say} open={payOpen} />{!payOpen && <span className="mt-1 block text-xs text-brand-700">🔊 Nghe, xem nghĩa</span>}</>
                 : <><span className="block text-sm text-gray-600" lang="zh-CN">{order.hello[0]}</span><Say text={order.say} open={open} />{!open && <span className="mt-1 block text-xs text-brand-700">🔊 Nghe, xem nghĩa (mất boa)</span>}</>}
           </button>
         </div>
@@ -290,6 +295,7 @@ function Serve({ order, state, special, index, size, pet, stage, worn, onSave, o
             {result.cost > 0 && <p className="text-sm text-teal-700">Vốn {result.cost}, lãi {fee.total - result.cost}元</p>}
             {(result.leaves > 0 || result.xp > 0) && <p className="mt-1 text-sm text-teal-700">{result.xp > 0 && `+${result.xp} XP`}{result.leaves > 0 && ` +${result.leaves} 🍃`}</p>}
             {change && paid !== change.back && <p className="mt-2 text-sm text-red-700">Khách đưa {change.paid}, hàng {change.bill}, phải thối {change.back} tệ nhé.</p>}
+            {change && <div className="mt-3 border-t border-gray-100 pt-3 text-left"><Say text={change.options.find((o) => o.n === change.back).say} open className="text-lg" /></div>}
             <div className="mt-3 border-t border-gray-100 pt-3 text-left">
               <Say text={order.say} open className="text-lg" />
               <p className="mt-2 flex flex-wrap gap-1.5">
@@ -303,7 +309,7 @@ function Serve({ order, state, special, index, size, pet, stage, worn, onSave, o
           <div className="mt-3 space-y-2">
             <p className="text-base text-gray-800">Hàng hết <b>{change.bill}元</b>, khách đưa tiền rồi. Nói câu nào đây?</p>
             {change.options.map((o) => (
-              <button key={o.n} onClick={() => giveBack(o)} className="block w-full rounded-2xl bg-white p-3 text-left shadow-sm"><Say text={o.say} open={open} className="text-lg" /></button>
+              <button key={o.n} onClick={() => giveBack(o)} className="block w-full rounded-2xl bg-white p-3 text-left shadow-sm"><Say text={o.say} pinyin={payPinyin} className="text-lg" /></button>
             ))}
           </div>
         ) : order.aisle ? (
@@ -313,7 +319,7 @@ function Serve({ order, state, special, index, size, pet, stage, worn, onSave, o
               return (
                 <button key={k} onClick={() => (k === order.aisle ? finish(null) : miss('Thử nghĩ xem món đó nằm ở khu nào.'))} className={`rounded-2xl p-3 text-center shadow-sm ${reveal && k === order.aisle ? 'bg-teal-100 ring-2 ring-teal-500' : 'bg-white'}`}>
                   <span className="block text-xl leading-tight" lang="zh-CN">{g.name[0]}</span>
-                  {(open || names) && <span className="block text-xs text-gray-600">{g.name[1]} · {g.name[2]}</span>}
+                  {names && <span className="block text-xs text-gray-600">{g.name[1]} · {g.name[2]}</span>}
                 </button>
               )
             })}
@@ -350,6 +356,7 @@ function Serve({ order, state, special, index, size, pet, stage, worn, onSave, o
             <div className="flex items-end gap-2">
               <PandaPet mood={reply ? 'sad' : 'happy'} stage={stage} worn={worn} className="h-16 shrink-0" />
               {!change && !names && (order.aisle || order.shelf.some((k) => isKnown(state, k))) && <button onClick={() => { playFlip(); setNames(true) }} className="min-h-[52px] shrink-0 rounded-2xl bg-white px-3 text-sm leading-tight text-brand-700 shadow-sm">🏷️ Xem<br />tên</button>}
+              {change && !payPinyin && <button onClick={() => { playFlip(); setPayPinyin(true) }} className="min-h-[52px] shrink-0 rounded-2xl bg-white px-3 text-sm leading-tight text-brand-700 shadow-sm">🏷️ Xem<br />phiên âm</button>}
               {order.aisle || change
                 ? <p className="flex-1 pb-3 text-sm text-gray-700">{change ? 'Đọc kỹ hai con số nhé.' : `${pet.name} chỉ đường cho khách nào!`}</p>
                 : <button onClick={hand} disabled={!count} className={`${MAIN_BUTTON} min-h-[52px] !py-1.5 leading-tight`}>给您！<span className="block text-sm">Đưa hàng</span></button>}
