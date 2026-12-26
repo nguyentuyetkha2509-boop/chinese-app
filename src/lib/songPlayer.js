@@ -7,7 +7,6 @@ import { enablePlaybackAudio } from './audioSession'
 
 const SCALE = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 }
 const CHORDS = { C: [0, 4, 7], F: [5, 9, 12], G: [-5, -1, 2] }
-const ROUNDS = 2
 const RATE = 32000
 const LEAD_IN = 0.1
 const TAIL = 1.2
@@ -37,7 +36,7 @@ export function parseNotes(text) {
 export function layoutSong(song) {
   const notes = []
   const syllables = []
-  let beat = 0
+  let beat = song.countIn ?? 0
   song.lines.forEach((line, index) => {
     parseNotes(line.notes).forEach((group, char) => {
       syllables.push({ line: index, char, at: beat })
@@ -47,14 +46,17 @@ export function layoutSong(song) {
       }
     })
   })
-  const backing = song.chords.split(' ').flatMap((name, i) => {
+  // Go nhip lay da, chi co o phan tap hat
+  const ticks = Array.from({ length: song.countIn ?? 0 }, (_, i) => ({ at: i, midi: 84 }))
+  const chords = song.chords ? song.chords.split(' ') : []
+  const backing = chords.flatMap((name, i) => {
     const at = (song.pickup ?? 0) + i * song.step
     const [low, ...rest] = CHORDS[name]
     // Bai lay da thi hop am cuoi co the dai qua het bai, cat o cuoi vong
     const arp = [low, ...rest, rest[0]].map((semi, k) => ({ at: at + (k * song.step) / 4, midi: song.root - 12 + semi, soft: k > 0 }))
     return arp.filter((n) => n.at < beat - 0.01)
   })
-  return { notes, syllables, backing, beats: beat }
+  return { notes, syllables, backing: [...ticks, ...backing], beats: beat, rounds: song.rounds ?? 2 }
 }
 
 const WAVES = {
@@ -103,6 +105,14 @@ function voice(buf, kind, midi, at, length, level) {
   }
 }
 
+// Doi toc do ca bai. Khoa phai khac de khong lay nham ban da dung.
+export const atSpeed = (song, speed) => (speed === 1 ? song : { ...song, key: `${song.key}@${speed}`, bpm: song.bpm * speed })
+
+// Cat rieng mot cau de tap: khong dem hop am cho de nghe giai dieu, countIn la so phach go lay da.
+export function oneLine(song, index, countIn) {
+  return { key: `${song.key}#${index}+${countIn}`, bpm: song.bpm, root: song.root, step: song.step, rounds: 1, countIn, lines: [song.lines[index]] }
+}
+
 // Mau 16 bit mot kenh. Can theo do to trung binh de nhac cu nao cung nghe ngang nhau, dinh khong qua nguong vo tieng.
 function toWav(samples) {
   let peak = 0.001
@@ -133,14 +143,14 @@ function toWav(samples) {
 // Tu tinh song am chu khong nho OfflineAudioContext: cach do mat vai giay va bat dong bo, dung xong thi
 // Safari da coi nhu het lan cham nen khong cho phat.
 function render(song, kind) {
-  const { notes, backing, beats } = layoutSong(song)
+  const { notes, backing, beats, rounds } = layoutSong(song)
   const sec = 60 / song.bpm
   const once = new Float32Array(Math.ceil((LEAD_IN + beats * sec + TAIL) * RATE))
   for (const n of notes) voice(once, kind, n.midi, LEAD_IN + n.at * sec, n.beats * sec, 0.24)
   for (const n of backing) voice(once, 'piano', n.midi, LEAD_IN + n.at * sec, sec, n.soft ? 0.05 : 0.09)
   const shift = Math.round(beats * sec * RATE)
-  const all = new Float32Array(once.length + shift * (ROUNDS - 1))
-  for (let round = 0; round < ROUNDS; round += 1) once.forEach((v, i) => { all[round * shift + i] += v })
+  const all = new Float32Array(once.length + shift * (rounds - 1))
+  for (let round = 0; round < rounds; round += 1) once.forEach((v, i) => { all[round * shift + i] += v })
   return toWav(all)
 }
 
@@ -164,9 +174,9 @@ let audio = null
 // Phat mot bai, tra ve { stop, position, setInstrument }. position(): { beat, round, share }, null khi chua keu.
 // PHAI goi ngay trong lan cham. onStop: may khong cho phat hoac bi ngat giua chung (co cuoc goi den...).
 export function playSong(song, { instrument = 'box', onEnd, onStop } = {}) {
-  const { beats } = layoutSong(song)
+  const { beats, rounds } = layoutSong(song)
   const sec = 60 / song.bpm
-  const length = ROUNDS * beats
+  const length = rounds * beats
   let stopped = false
   let sounding = false
   let turn = 0
@@ -187,7 +197,7 @@ export function playSong(song, { instrument = 'box', onEnd, onStop } = {}) {
       if (!sounding || stopped) return null
       const beat = (player.currentTime - LEAD_IN) / sec
       if (beat < 0) return null
-      const round = Math.min(ROUNDS - 1, Math.floor(beat / beats))
+      const round = Math.min(rounds - 1, Math.floor(beat / beats))
       return { round, beat: beat - round * beats, share: Math.min(1, beat / length) }
     },
     setInstrument(next) {

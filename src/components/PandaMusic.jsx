@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SONGS } from '../data/songs'
 import { playCelebrate, playPop, playTryAgain } from '../lib/sfx'
-import { INSTRUMENTS, layoutSong, playSong } from '../lib/songPlayer'
+import { atSpeed, INSTRUMENTS, layoutSong, playSong } from '../lib/songPlayer'
 import { loadJSON, saveJSON } from '../lib/storage'
 import { speakChinese, stopSpeaking } from '../lib/tts'
 import PandaPet from './PandaPet'
+import PandaSing from './PandaSing'
 import PetScene from './PetScene'
 import ShowQuiz from './ShowQuiz'
 import ShowResult from './ShowResult'
@@ -40,7 +41,7 @@ function Lyric({ text, sung }) {
   )
 }
 
-function Player({ song, room, stage, worn, loop, onLoop, onSkip, onQuiz }) {
+function Player({ song, room, stage, worn, loop, onLoop, slow, onSlow, onSkip, onQuiz, onSing }) {
   const [instrument, setInstrument] = useState(() => loadJSON(INSTRUMENT_KEY, 'box'))
   const [playing, setPlaying] = useState(true)
   const [spot, setSpot] = useState(null) // { line, char, move, share }
@@ -53,7 +54,7 @@ function Player({ song, room, stage, worn, loop, onLoop, onSkip, onQuiz }) {
   useEffect(() => {
     if (!playing) return undefined
     stopSpeaking()
-    const now = playSong(song, {
+    const now = playSong(atSpeed(song, slow ? 0.7 : 1), {
       instrument: latest.current.instrument,
       onStop: () => setPlaying(false),
       onEnd: () => (latest.current.loop ? latest.current.onSkip(1) : setPlaying(false))
@@ -80,7 +81,7 @@ function Player({ song, room, stage, worn, loop, onLoop, onSkip, onQuiz }) {
       player.current = null
       setSpot(null)
     }
-  }, [playing, song, plan])
+  }, [playing, song, plan, slow])
 
   useEffect(() => {
     const hide = () => document.hidden && setPlaying(false)
@@ -146,14 +147,18 @@ function Player({ song, room, stage, worn, loop, onLoop, onSkip, onQuiz }) {
             </button>
           ))}
         </div>
-        <div className="flex items-center justify-center gap-2 px-3">
+        <div className="flex items-center justify-center gap-1.5 px-2">
           <button onClick={() => setMeaning(!meaning)} aria-pressed={meaning} className={`h-12 rounded-full px-4 text-sm ${meaning ? 'bg-white text-gray-900' : 'bg-white/15 text-white'}`}>Nghĩa</button>
+          <button onClick={() => onSlow(!slow)} aria-pressed={slow} aria-label="Phát chậm" className={`h-12 w-12 rounded-full text-xl ${slow ? 'bg-white' : 'bg-white/15'}`}>🐢</button>
           <button onClick={() => onSkip(-1)} aria-label="Bài trước" className="h-12 w-12 rounded-full bg-white/15 text-xl text-white">⏮</button>
           <button onClick={() => { stopSpeaking(); setPlaying(!playing) }} aria-label={playing ? 'Dừng nhạc' : 'Phát nhạc'} className="h-14 w-14 rounded-full bg-sun-400 text-2xl text-gray-900">{playing ? '⏸' : '▶'}</button>
           <button onClick={() => onSkip(1)} aria-label="Bài sau" className="h-12 w-12 rounded-full bg-white/15 text-xl text-white">⏭</button>
           <button onClick={() => { playPop(); onLoop(!loop) }} aria-pressed={loop} aria-label="Phát liên tục cả danh sách" className={`h-12 w-12 rounded-full text-xl ${loop ? 'bg-white' : 'bg-white/15'}`}>🔁</button>
         </div>
-        <div className="px-4 pt-2"><button onClick={onQuiz} className="w-full rounded-2xl bg-candy-600 py-2.5 text-base text-white">✍️ Điền lời bài hát</button></div>
+        <div className="grid grid-cols-2 gap-2 px-4 pt-2">
+          <button onClick={onSing} className="rounded-2xl bg-candy-600 py-2.5 text-base text-white">🎤 Tập hát</button>
+          <button onClick={onQuiz} className="rounded-2xl bg-white/15 py-2.5 text-base text-white">✍️ Điền lời</button>
+        </div>
       </div>
     </>
   )
@@ -163,8 +168,9 @@ function Player({ song, room, stage, worn, loop, onLoop, onSkip, onQuiz }) {
 // onDone(key, correct) luu va tra ve { first, leaves, xp }.
 export default function PandaMusic({ pet, stage, worn, onDone, onExit }) {
   const [index, setIndex] = useState(0)
-  const [view, setView] = useState('list') // list | play | quiz | result
+  const [view, setView] = useState('list') // list | play | sing | quiz | result
   const [loop, setLoop] = useState(false)
+  const [slow, setSlow] = useState(false)
   const [result, setResult] = useState(null)
   const song = SONGS[index]
   const questions = useMemo(() => gapQuestions(song), [song])
@@ -172,7 +178,7 @@ export default function PandaMusic({ pet, stage, worn, onDone, onExit }) {
   function back() {
     stopSpeaking()
     if (view === 'list') return onExit()
-    setView(view === 'quiz' ? 'play' : 'list')
+    setView(view === 'quiz' || view === 'sing' ? 'play' : 'list')
   }
 
   function finish(correct) {
@@ -214,7 +220,8 @@ export default function PandaMusic({ pet, stage, worn, onDone, onExit }) {
           </div>
         </div>
       )}
-      {view === 'play' && <Player key={song.key} song={song} room={worn.room} stage={stage} worn={worn} loop={loop} onLoop={setLoop} onSkip={(d) => setIndex((i) => (i + d + SONGS.length) % SONGS.length)} onQuiz={() => setView('quiz')} />}
+      {view === 'play' && <Player key={song.key} song={song} room={worn.room} stage={stage} worn={worn} loop={loop} onLoop={setLoop} slow={slow} onSlow={setSlow} onSing={() => setView('sing')} onSkip={(d) => setIndex((i) => (i + d + SONGS.length) % SONGS.length)} onQuiz={() => setView('quiz')} />}
+      {view === 'sing' && <PandaSing song={song} stage={stage} worn={worn} onDone={() => setView('play')} />}
       {view === 'quiz' && <ShowQuiz questions={questions} onDone={finish} />}
       {view === 'result' && <ShowResult result={result} stage={stage} worn={worn} again="Nghe lại bài này" onAgain={() => setView('play')} onExit={() => setView('list')} />}
     </div>
