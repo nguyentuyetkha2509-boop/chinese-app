@@ -16,9 +16,9 @@ function EndCard({ index, result, onNext, onExit }) {
   return (
     <div className="fixed inset-0 z-50 mx-auto max-w-md overflow-y-auto bg-[#120f38] text-center text-white">
       <div className="relative h-[42%] min-h-[240px] overflow-hidden">
-        <SeriesScene name={following?.cover ?? 'town'} className="absolute inset-0" />
+        <SeriesScene name={following?.cover ?? episode.cover} className="absolute inset-0" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#120f38] to-transparent" />
-        <div className="absolute inset-x-0 bottom-2"><p className="text-3xl" lang="zh-CN">未完待续……</p><p className="text-base">Còn tiếp</p></div>
+        <div className="absolute inset-x-0 bottom-2"><p className="text-3xl" lang="zh-CN">{following ? '未完待续……' : '第一季 · 完'}</p><p className="text-base">{following ? 'Còn tiếp' : 'Hết phần 1'}</p></div>
       </div>
       <div className="px-4 pb-[calc(24px_+_env(safe-area-inset-bottom))]">
         <p className="mt-2 text-3xl" aria-label={`${result.stars} sao`}>{'⭐'.repeat(result.stars)}</p>

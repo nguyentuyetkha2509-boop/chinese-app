@@ -10,7 +10,9 @@
 //   canh sau dung `if`. Phai co 2 lua chon.
 // - Cau do: code (ma so), find (cham dung cho trong canh, key o SPOTS), order (xep cau, dap an la thu tu ghi).
 //   Loi giai luon nam trong cau tieng Trung vua nghe.
-// - Cuoi tap phai dung o cho khien nguoi xem muon mo tap sau.
+// - Cuoi tap phai dung o cho khien nguoi xem muon mo tap sau. Tap cuoi phan thi go het bi mat cu, chi he mo chuyen moi.
+import { LETTER_LATE } from './seriesLetter2'
+
 const say = (who) => (hanzi, pinyin, meaning, more) => ({ who, line: [hanzi, pinyin, meaning], ...more })
 const tell = say(null)
 const me = say('me')
@@ -27,7 +29,10 @@ export const SERIES = {
     granny: ['奶奶', 'Bà'],
     man: ['黑衣人', 'Người áo đen'],
     yu: ['小雨', 'Tiểu Vũ'],
-    chen: ['老陈', 'Ông Trần']
+    chen: ['老陈', 'Ông Trần'],
+    bro: ['大陈', 'Anh trai ông Trần'],
+    dad: ['小雨爸爸', 'Bố Tiểu Vũ'],
+    aunt: ['阿姨', 'Cô áo đỏ']
   },
   episodes: [
     {
@@ -168,6 +173,7 @@ export const SERIES = {
         granny('快来！别告诉老陈！', 'Kuài lái! Bié gàosu Lǎo Chén!', 'Đến mau! Đừng nói cho lão Trần biết!', { sfx: 'thunder' })
       ],
       words: [['记得', 'jìde', 'nhớ'], ['电话', 'diànhuà', 'điện thoại, cuộc gọi'], ['左边', 'zuǒbian', 'bên trái'], ['岁', 'suì', 'tuổi'], ['照片', 'zhàopiàn', 'tấm ảnh'], ['告诉', 'gàosu', 'nói cho biết']]
-    }
+    },
+    ...LETTER_LATE
   ]
 }

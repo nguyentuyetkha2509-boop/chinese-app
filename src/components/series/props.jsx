@@ -1,4 +1,5 @@
 // Do vat cam tren tay trong phim bo, khung 240x200, hien to giua man.
+const range5 = [0, 1, 2, 3, 4]
 const Paper = ({ x = 0, w = 240, children }) => <g transform={`translate(${x} 0)`}><rect x="6" y="10" width={w - 12} height="180" rx="4" fill="#f3e2bd" /><rect x="13" y="17" width={w - 26} height="166" rx="3" fill="none" stroke="#c89d62" strokeWidth="2" />{children}</g>
 
 function MapArt({ half }) {
@@ -59,7 +60,20 @@ const Phone = ({ children, ring }) => <g className={ring ? 'pet-shiver' : ''}><r
 const CallButtons = () => <><circle cx="98" cy="164" r="12" fill="#e5484d" /><circle cx="142" cy="164" r="12" fill="#3dbb6d" /></>
 const Name = ({ children }) => <text x="120" y="122" textAnchor="middle" fontSize="20" fill="#fff" lang="zh-CN">{children}</text>
 
+const Glasses = <g fill="none" stroke="#4b3a2c" strokeWidth="2"><circle cx="-8" cy="84" r="8" /><circle cx="8" cy="84" r="8" /></g>
+const Family = () => (
+  <g transform="rotate(-2 120 100)"><rect x="2" y="4" width="236" height="194" fill="#fff" /><rect x="12" y="14" width="216" height="160" fill="#d9383b" /><circle cx="120" cy="48" r="29" fill="#f0c25c" /><text x="120" y="60" textAnchor="middle" fontSize="33" fill="#c4262e" lang="zh-CN">囍</text>
+    <clipPath id="p-fam"><rect x="12" y="14" width="216" height="160" /></clipPath>
+    <g clipPath="url(#p-fam)"><g transform="translate(0 14)"><Mini x={42} hair="#1c1822" top="#33354a" /><Mini x={198} hair="#e9ecef" top="#8f4f33" /></g><g transform="translate(0 6)"><Mini x={94} hair="#e9ecef" top="#e8475f" bun /><Mini x={146} hair="#e9ecef" top="#2f6d74" hat={Glasses} /></g><g transform="translate(66 74) scale(0.9)"><Mini x={60} hair="#3a2540" top="#ffc94a" /></g></g></g>
+)
+
 const PROPS = {
+  family: Family,
+  note: () => <Paper x={30} w={180}><g fontSize="22" fill="#c4262e" lang="zh-CN" textAnchor="middle"><text x="60" y="62" transform="rotate(-8 60 62)">八点</text><text x="118" y="92" transform="rotate(6 118 92)">在长城</text><text x="56" y="126" transform="rotate(5 56 126)">见</text><text x="110" y="156" transform="rotate(-5 110 156)">今天晚上</text></g></Paper>,
+  paper: () => <Paper x={30} w={180}><path d="M28 52h124M28 82h124M28 112h124M28 142h80" stroke="#d9bd8a" strokeWidth="2" /><path d="M138 158q-20-14-10-26 8-6 10 4 2-10 10-4 10 12-10 26Z" fill="#e8475f" /></Paper>,
+  mail: () => <g><rect x="16" y="36" width="208" height="136" rx="6" fill="#efe0bf" stroke="#b78a55" strokeWidth="3" /><path d="M18 40l102 72 102-72" fill="none" stroke="#b78a55" strokeWidth="3" /><circle cx="120" cy="106" r="19" fill="#2c2a3f" /><text x="120" y="114" textAnchor="middle" fontSize="21" fill="#f0c25c" lang="zh-CN">？</text><text x="66" y="158" textAnchor="middle" fontSize="19" fill="#3b2a55" lang="zh-CN">西安</text></g>,
+  lock: () => <g><rect x="30" y="0" width="180" height="198" rx="10" fill="#6b3524" stroke="#3a1a14" strokeWidth="6" /><path d="M120 0v198" stroke="#3a1a14" strokeWidth="5" />{[24, 176].map((y) => range5.map((i) => <circle key={`${y}${i}`} cx={48 + i * 36} cy={y} r="7" fill="#e0b04e" />))}<path d="M94 92V72q0-28 26-28t26 28v20" fill="none" stroke="#cfd5dd" strokeWidth="12" /><rect x="76" y="88" width="88" height="66" rx="12" fill="#f0c25c" /><circle cx="120" cy="121" r="21" fill="#fff" stroke="#8a5a1c" strokeWidth="4" /><path d="M120 121V108M120 121h9" stroke="#3a1a14" strokeWidth="4" strokeLinecap="round" /></g>,
+  car: () => <g><path d="M6 140q0-34 34-38l26-52q6-12 20-12h72q14 0 22 12l24 50q32 4 32 40v14H6Z" fill="#f2b431" /><path d="M6 128h230v26H6Z" fill="#2f7d5b" /><path d="M72 98l20-42q3-6 10-6h14v48ZM126 50h30q8 0 12 7l20 41h-62Z" fill="#cfeaf7" /><clipPath id="p-car"><path d="M66 98l20-46h84l22 46Z" /></clipPath><g clipPath="url(#p-car)"><g transform="translate(46 12) scale(0.62)"><Mini x={78} hair="#e9ecef" top="#e8475f" bun /></g><g transform="translate(66 12) scale(0.62)"><Mini x={134} hair="#e9ecef" top="#8f4f33" /></g></g><path d="M121 48v52" stroke="#c98f1f" strokeWidth="7" /><circle cx="58" cy="156" r="22" fill="#23212e" /><circle cx="58" cy="156" r="10" fill="#cfd5dd" /><circle cx="184" cy="156" r="22" fill="#23212e" /><circle cx="184" cy="156" r="10" fill="#cfd5dd" /><rect x="98" y="24" width="46" height="16" rx="4" fill="#fff" /><text x="121" y="37" textAnchor="middle" fontSize="13" fill="#c4262e" lang="zh-CN">北京</text></g>,
   box: () => <Box />,
   open: () => <Box open />,
   chest: () => <Box />,

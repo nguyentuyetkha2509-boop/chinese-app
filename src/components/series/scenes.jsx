@@ -1,5 +1,7 @@
 // Canh nen kho doc cho phim bo, ve bang SVG de net tren moi man va gan nhu khong ton dung luong.
 // Khung 400x720, man hep bi cat hai ben nen vat quan trong nam trong x 40-360; duoi y 480 la cho cua khung thoai.
+import { PersonAt } from './people'
+
 const V = '0 0 400 720'
 const range = (n) => Array.from({ length: n }, (_, i) => i)
 
@@ -318,12 +320,148 @@ function Yard() {
   )
 }
 
-const SCENES = { room: Room, door: Door, empty: Empty, train: Train, town: Town, tea: Tea, attic: Attic, hill: Hill, house: Yard }
+// ---------- Bac Kinh ----------
+function Lady({ x, coat, hair, flowers, hat, bag }) {
+  return (
+    <g transform={`translate(${x} 330)`}>
+      <ellipse cx="0" cy="146" rx="32" ry="7" fill="#000" opacity="0.22" />
+      <path d="M-13 100h10v44h-14ZM3 100h10l4 44H3Z" fill="#33304a" /><path d="M-19 146h17M2 146h17" stroke="#1d1a2b" strokeWidth="7" strokeLinecap="round" />
+      <path d="M-24 108q-4-62 10-72 14-8 28 0 14 10 10 72-24 8-48 0Z" fill={coat} /><path d="M-22 100q22 8 44 0" fill="none" stroke="#fff" strokeWidth="2" opacity="0.4" />
+      <path d="M-20 46q-14 22-8 44M20 46q14 18 4 36" fill="none" stroke={coat} strokeWidth="11" strokeLinecap="round" /><circle cx="-27" cy="93" r="5.5" fill="#f5cdb0" /><circle cx="23" cy="85" r="5.5" fill="#f5cdb0" />
+      <circle cy="12" r="22" fill={hair} /><circle cy="-13" r="10" fill={hair} /><ellipse cy="16" rx="17" ry="18" fill="#f8d5bb" /><path d="M-18 12q2-20 18-19 16-1 18 19-14-3-18-11-6 8-18 11Z" fill={hair} />
+      <path d="M-10 16q4-4 7 0M3 16q4-4 7 0M-5 25q5 5 10 0" fill="none" stroke="#3b2530" strokeWidth="2.2" strokeLinecap="round" />
+      {hat && <><ellipse cy="-1" rx="30" ry="7" fill="#fff3d6" /><path d="M-17-2q2-20 17-20t17 20Z" fill="#fff3d6" /><path d="M-17-4q17 6 34 0" stroke="#e8475f" strokeWidth="4" fill="none" /></>}
+      {flowers && <g transform="translate(23 72)"><path d="M0 14l-8-20M0 14V-10M0 14l8-20" stroke="#4d9a5a" strokeWidth="3" />{[[-10, -10], [0, -16], [10, -10], [-4, -3], [6, -2]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r="6.5" fill={['#ffd447', '#ff8fb5', '#fff', '#ff8fb5', '#ffd447'][i]} />)}</g>}
+      {bag && <g transform="translate(24 88)"><path d="M-7 0q7-14 14 0" fill="none" stroke="#6b3b2b" strokeWidth="3" /><rect x="-11" width="22" height="19" rx="3" fill="#8a5a3c" /></g>}
+    </g>
+  )
+}
+function Square() {
+  return (
+    <>
+      <defs>
+        <Grad id="b-sky" stops={[[0, '#4f9fe0'], [0.7, '#cdeaf7'], [1, '#ffe9cf']]} />
+        <Grad id="b-wall" stops={[[0, '#c9402f'], [1, '#96261f']]} /><Grad id="b-roof" stops={[[0, '#f6c04d'], [1, '#d18a24']]} /><Grad id="b-ground" stops={[[0, '#e6d6c2'], [1, '#a98f7c']]} />
+      </defs>
+      <rect width="400" height="720" fill="url(#b-sky)" />
+      <circle cx="318" cy="92" r="26" fill="#fff6cf" /><circle cx="318" cy="92" r="60" fill="#fff6cf" opacity="0.3" className="film-glow" />
+      <g fill="#fff" opacity="0.9" className="film-drift">{[[40, 100], [190, 64], [270, 140]].map(([x, y]) => <path key={x} d={`M${x} ${y}q12-20 32-10 12-16 30 0 20-2 18 14H${x - 4}q-6-4 4-4Z`} />)}</g>
+      <g className="film-birds" fill="none" stroke="#5a4a60" strokeWidth="2.4"><path d="M60 170q8-9 14 0 7-9 14 0M98 150q6-7 11 0 5-7 11 0" /></g>
+      {/* Cong thanh hai tang mai vang */}
+      <path d="M96 172h208l-10-24H106Z" fill="#7d2219" /><path d="M66 180q30-6 44-36h180q14 30 44 36-134 16-268 0Z" fill="url(#b-roof)" /><path d="M110 144h180" stroke="#a5631a" strokeWidth="7" strokeLinecap="round" />
+      <rect x="92" y="184" width="216" height="26" fill="#8c2a1f" /><g fill="#ffd98a">{range(9).map((i) => <rect key={i} x={101 + i * 23} y="190" width="14" height="15" />)}</g>
+      <path d="M44 226q34-6 48-22h216q14 16 48 22-156 18-312 0Z" fill="url(#b-roof)" /><g stroke="#b87420" strokeWidth="2">{range(20).map((i) => <path key={i} d={`M${70 + i * 13.6} 210v16`} />)}</g>
+      <rect x="66" y="230" width="268" height="38" fill="#a5352a" />{range(10).map((i) => <rect key={i} x={72 + i * 27} y="230" width="7" height="38" fill="#d9614a" />)}
+      <rect x="-10" y="266" width="420" height="104" fill="url(#b-wall)" /><path d="M-10 268h420" stroke="#f1e3cf" strokeWidth="7" />
+      {[54, 122, 200, 278, 346].map((x, i) => <path key={x} d={`M${x - (i === 2 ? 26 : 18)} 370v-${i === 2 ? 48 : 38}q${i === 2 ? 26 : 18}-${i === 2 ? 40 : 28} ${i === 2 ? 52 : 36} 0v${i === 2 ? 48 : 38}Z`} fill="#4a1512" />)}
+      {[88, 160, 240, 312].map((x, i) => <Lantern key={x} x={x} y={300} r={11} wait={i} />)}
+      <path d="M0 368h400v352H0Z" fill="url(#b-ground)" /><g stroke="#b79f8b" strokeWidth="2" fill="none"><path d="M0 410h400M0 470h400M0 550h400M160 368L40 720M240 368l120 352M200 368v352M80 368L-120 720M320 368l200 352" /></g>
+      <Glow id="s-lamp" color="#ffb05c" a={0.4} />
+      <Lady x={74} coat="#e23b3b" hair="#4a3440" bag />
+      <Lady x={157} coat="#3f7fd0" hair="#dfe3e8" flowers />
+      <Lady x={243} coat="#e23b3b" hair="#4a3440" flowers />
+      <Lady x={326} coat="#f0b43c" hair="#dfe3e8" hat />
+    </>
+  )
+}
+
+// ---------- Truong Thanh ban dem ----------
+function WallNight() {
+  return (
+    <>
+      <defs>
+        <Grad id="l-sky" stops={[[0, '#070b2e'], [0.45, '#24307a'], [0.75, '#7a5aa8']]} /><Grad id="l-stone" stops={[[0, '#8d86ae'], [1, '#3c3763']]} /><Grad id="l-road" stops={[[0, '#a79fc4'], [1, '#4a4474']]} />
+        <Glow id="l-moon" color="#e6ecff" /><Glow id="s-lamp" color="#ff9a4a" a={0.7} />
+      </defs>
+      <rect width="400" height="720" fill="url(#l-sky)" />
+      <path d="M-20 260Q140 150 300 40t160-90" stroke="#b9b4ff" strokeWidth="80" fill="none" opacity="0.13" />
+      <g fill="#fff">{range(60).map((i) => <circle key={i} className={i % 4 ? '' : 'film-twinkle'} style={{ animationDelay: `${-i * 0.23}s` }} cx={(i * 83) % 400} cy={(i * 47) % 270} r={i % 5 ? 1 : 2} />)}</g>
+      <circle cx="104" cy="128" r="96" fill="url(#l-moon)" className="film-glow" /><circle cx="104" cy="128" r="30" fill="#f6f4e4" /><circle cx="94" cy="120" r="6" fill="#dcd8c2" /><circle cx="114" cy="138" r="4" fill="#dcd8c2" />
+      <path d="M0 330l70-70 60 44 80-90 90 90 50-40 50 40v200H0Z" fill="#2b2c66" /><path d="M0 390l90-60 90 40 100-70 120 90v200H0Z" fill="#1e1d4b" />
+      {/* Doan tuong xa uon theo song nui */}
+      <path d="M0 352l66-50 44 22 64-64 40 30" fill="none" stroke="#8d86ae" strokeWidth="12" strokeLinejoin="round" /><path d="M0 345l66-50 44 22 64-64 40 30" fill="none" stroke="#c6bfe0" strokeWidth="3" strokeDasharray="5 5" />
+      {[[62, 290], [170, 246]].map(([x, y]) => <g key={x}><rect x={x - 10} y={y - 16} width="22" height="26" fill="#8d86ae" /><circle cx={x + 1} cy={y - 2} r="4" fill="#ffc861" className="film-twinkle" /></g>)}
+      {/* Thap canh gan */}
+      <g><path d="M216 196h136v220H216Z" fill="url(#l-stone)" /><path d="M208 196v-26h22v12h18v-12h22v12h26v-12h22v12h18v-12h24v26Z" fill="#8d86ae" /><path d="M208 196h152" stroke="#c6bfe0" strokeWidth="4" />
+        {[240, 306].map((x) => <path key={x} d={`M${x} 262v-22q11-15 22 0v22Z`} fill="#ffb84f" className="film-twinkle" />)}
+        <path d="M262 416v-74q22-32 44 0v74Z" fill="#241d44" /><g stroke="#5c5688" strokeWidth="2">{range(6).map((i) => <path key={i} d={`M216 ${222 + i * 32}h136`} />)}</g><Lantern x={250} y={330} r={11} /><Lantern x={318} y={330} r={11} wait={1.3} /></g>
+      <path d="M216 410h136l70 310H-20Z" fill="url(#l-road)" /><g stroke="#6a6494" strokeWidth="3" fill="none"><path d="M196 440h164M168 484h204M132 540h252M86 612h312" /></g>
+      <path d="M216 412L-30 700V600l200-190Z" fill="#6d6694" /><path d="M208 406L-10 610" stroke="#c6bfe0" strokeWidth="5" />
+      {range(6).map((i) => <path key={i} d={`M${196 - i * 38} ${417 + i * 35}v-${18 + i * 4}h${16 + i * 3}v${8 + i}Z`} fill="#8d86ae" />)}
+    </>
+  )
+}
+const Twins = () => (
+  <>
+    <WallNight />
+    <rect width="400" height="720" fill="#0a0a2e" opacity="0.25" />
+    <PersonAt name="bro" x={18} y={196} h={352} /><PersonAt name="chen" x={180} y={196} h={352} />
+    <g transform="translate(92 448)"><path d="M0 0h42l-5 52H5Z" fill="#fff" /><rect x="-3" y="-8" width="48" height="11" rx="4" fill="#5b3324" /><path d="M2 17h38l-2 20H4Z" fill="#8b5a3c" /><ellipse cx="21" cy="27" rx="6" ry="8" fill="#e9cba6" /></g>
+    <g transform="translate(248 456)"><path d="M0 0h48q-2 38-24 38T0 0Z" fill="#eaf3ee" /><ellipse cx="24" cy="1" rx="24" ry="6" fill="#7da65a" /><path d="M7 14q17 9 34 0" fill="none" stroke="#4f8fae" strokeWidth="3" /><ellipse cx="24" cy="42" rx="22" ry="5" fill="#cfe0d6" /></g>
+    <g fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.5">{[113, 264, 280].map((x) => <path key={x} className="film-steam" d={`M${x} 442q-8-10 0-20t0-18`} />)}</g>
+  </>
+)
+
+// ---------- Trong thap canh, phao hoa ngoai cua so ----------
+const Burst = ({ x, y, c, wait }) => <g className="film-burst" style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${-wait}s` }} stroke={c} strokeWidth="3.4" strokeLinecap="round">{range(12).map((i) => <path key={i} transform={`rotate(${i * 30} ${x} ${y})`} d={`M${x} ${y - 14}v-${i % 2 ? 18 : 28}`} />)}</g>
+function Tower() {
+  return (
+    <>
+      <defs><Grad id="o-wall" stops={[[0, '#4a3a5e'], [1, '#6e4f5c']]} /><Grad id="o-sky" stops={[[0, '#0b0f3a'], [1, '#5a3f8c']]} /><Glow id="s-lamp" color="#ffa04a" a={0.75} /><clipPath id="o-arch"><path d="M92 380V210q0-108 108-108t108 108v170Z" /></clipPath></defs>
+      <rect width="400" height="720" fill="url(#o-wall)" />
+      <g fill="none" stroke="#2f243f" strokeWidth="2.5" opacity="0.6">{range(13).map((r) => <path key={r} d={`M0 ${r * 38}h400${range(6).map((c) => `M${c * 80 + (r % 2) * 40} ${r * 38}v38`).join('')}`} />)}</g>
+      <g clipPath="url(#o-arch)"><rect x="92" y="100" width="216" height="282" fill="url(#o-sky)" /><g fill="#fff">{range(24).map((i) => <circle key={i} cx={96 + ((i * 41) % 210)} cy={110 + ((i * 31) % 180)} r="1.2" />)}</g>
+        <Burst x={150} y={176} c="#ffd447" wait={0} /><Burst x={246} y={158} c="#ff7fa5" wait={1.1} /><Burst x={208} y={232} c="#7fe0ff" wait={2.1} />
+        <path d="M90 340l60-40 50 30 60-54 60 50v60H90Z" fill="#1e1d4b" /></g>
+      <path d="M92 380V210q0-108 108-108t108 108v170" fill="none" stroke="#a48aa0" strokeWidth="16" /><path d="M72 384h256" stroke="#a48aa0" strokeWidth="14" />
+      <Lantern x={44} y={150} r={20} /><Lantern x={356} y={150} r={20} wait={1.2} />
+      <path d="M0 470h400v250H0Z" fill="#3a2a44" /><path d="M0 472h400" stroke="#8d7590" strokeWidth="5" />
+    </>
+  )
+}
+
+// ---------- San cuoi ----------
+function Wed() {
+  return (
+    <>
+      <Yard />
+      <rect width="400" height="720" fill="#ff8a5c" opacity="0.1" />
+      {[[-10, 110], [100, 210], [200, 310], [300, 420]].map(([a, b], i) => <path key={a} d={`M${a} 232q${(b - a) / 2} 56 ${b - a} 0v13q-${(b - a) / 2} 60-${b - a} 0Z`} fill={i % 2 ? '#d9282f' : '#e8433f'} />)}
+      {[0, 100, 205, 305, 400].map((x) => <g key={x} fill="#d9282f"><circle cx={x} cy="238" r="11" /><path d={`M${x - 8} 246l-6 34 12-6 4-26ZM${x + 8} 246l6 34-12-6-4-26Z`} /></g>)}
+      <g transform="translate(200 176)"><circle r="37" fill="#f0c25c" /><circle r="33" fill="#d9282f" /><text y="17" textAnchor="middle" fontSize="46" fill="#ffe08a" lang="zh-CN">囍</text></g>
+      <path d="M150 452h100l70 268H80Z" fill="#c4262e" /><path d="M156 452L92 720M244 452l64 268" stroke="#f0c25c" strokeWidth="5" />
+      {DOORS.map((x) => <g key={x} transform={`translate(${x + 33} 352)`}><rect x="-13" y="-13" width="26" height="26" fill="#ffcf4a" transform="rotate(45)" /><text y="8" textAnchor="middle" fontSize="22" fill="#b3202a" lang="zh-CN">囍</text></g>)}
+      <g>{range(22).map((i) => <rect key={i} className="film-petal" style={{ animationDelay: `${-i * 0.45}s`, animationDuration: `${6 + (i % 5)}s` }} x={60 + ((i * 53) % 400)} y="-10" width="7" height="10" fill={['#ffd447', '#ff5c6c', '#fff', '#ff9fc0'][i % 4]} />)}</g>
+    </>
+  )
+}
+function Feast() {
+  const plate = (x) => <><ellipse cx={x} cy="372" rx="38" ry="12" fill="#c9d6dc" /><ellipse cx={x} cy="368" rx="38" ry="12" fill="#fff" /></>
+  const bun = (x, y, k = 1) => <g transform={`translate(${x} ${y}) scale(${k})`}><path d="M-24 16q-2-34 24-36 26 2 24 36-24 9-48 0Z" fill="#fff8ec" /><path d="M0-20q-3 14-14 22M0-20v24M0-20q3 14 14 22" fill="none" stroke="#dcc39c" strokeWidth="2.6" strokeLinecap="round" /></g>
+  return (
+    <>
+      <Wed />
+      <rect width="400" height="720" fill="#3a0d18" opacity="0.5" />
+      <path d="M-10 350h420v370H-10Z" fill="#b3202a" /><path d="M-10 350h420v26H-10Z" fill="#d9383b" /><path d={`M-10 376${range(14).map(() => 'q15 22 30 0').join('')}`} fill="#d9383b" stroke="#f0c25c" strokeWidth="4" />
+      {plate(78)}{plate(160)}{plate(242)}{plate(324)}
+      {/* Ca, tra, banh bao, tao */}
+      <g transform="translate(78 356)"><path d="M-30 0q20-22 46-4l14-10v28l-14-10q-26 16-46-4Z" fill="#f08a3c" /><circle cx="-16" cy="-3" r="3" fill="#3a1a14" /><path d="M-4-8q6 8 0 14M6-8q6 8 0 14" stroke="#fff" strokeWidth="2.5" fill="none" /></g>
+      <g transform="translate(160 330)"><path d="M-22 0h38q6 38-19 38T-22 0Z" fill="#3f8f7a" /><path d="M15 10q18-4 15-16" fill="none" stroke="#3f8f7a" strokeWidth="7" strokeLinecap="round" /><path d="M-20 8q-14 2-10 18 6 5 13 1" fill="none" stroke="#3f8f7a" strokeWidth="5" /><path d="M-18 0q15-12 30 0Z" fill="#59b098" /><circle cx="-3" cy="-9" r="4" fill="#f0c25c" /><path className="film-steam" d="M32-12q-6-8 0-16t0-16" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.6" /></g>
+      {bun(228, 354, 0.8)}{bun(258, 354, 0.8)}{bun(243, 332, 0.85)}
+      <g transform="translate(324 344)">{[[-14, 6], [15, 6], [0, -12]].map(([x, y]) => <g key={x} transform={`translate(${x} ${y})`}><path d="M0-9q14-9 16 5t-16 18q-14-4-16-18t16-5Z" fill="#e3343c" /><path d="M0-9q0-8 5-11" stroke="#5b3324" strokeWidth="3" fill="none" /><ellipse cx="8" cy="-17" rx="6" ry="3" fill="#5aa84e" /></g>)}</g>
+    </>
+  )
+}
+
+const SCENES = { room: Room, door: Door, empty: Empty, train: Train, town: Town, tea: Tea, attic: Attic, hill: Hill, house: Yard, square: Square, wall: WallNight, twins: Twins, tower: Tower, wed: Wed, feast: Feast }
 
 // Cho cham duoc trong tung canh, dung cho cau do `find`
 export const SPOTS = {
   room: [['window', 118, 84, 164, 196], ['chair', 40, 312, 82, 160], ['table', 132, 300, 166, 172], ['shelf', 306, 170, 60, 286]],
   town: [['left3', 40, 250, 104, 168], ['bridge', 148, 372, 58, 64], ['right1', 208, 306, 48, 112], ['right3', 258, 262, 104, 156]],
+  square: [74, 157, 243, 326].map((x, i) => [`lady${i + 1}`, x - 39, 298, 78, 184]),
+  twins: [['coffeeman', 40, 226, 154, 290], ['teaman', 206, 226, 154, 290]],
+  feast: [['fish', 39, 296, 78, 92], ['tea', 121, 296, 78, 92], ['bun', 203, 296, 78, 92], ['apple', 285, 296, 78, 92]],
   house: DOORS.map((x, i) => [`door${i + 1}`, x - 4, 262, 74, 190])
 }
 

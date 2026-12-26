@@ -73,7 +73,7 @@ export function OrderWords({ beat, onMiss, onSolved }) {
   )
 }
 
-const SPOT_NAMES = { window: 'Cửa sổ', chair: 'Ghế', table: 'Bàn', shelf: 'Kệ sách', left3: 'Nhà bên trái, ba đèn', right3: 'Nhà bên phải, ba đèn', right1: 'Nhà bên phải, một đèn', bridge: 'Cây cầu' }
+const SPOT_NAMES = { window: 'Cửa sổ', chair: 'Ghế', table: 'Bàn', shelf: 'Kệ sách', left3: 'Nhà bên trái, ba đèn', right3: 'Nhà bên phải, ba đèn', right1: 'Nhà bên phải, một đèn', bridge: 'Cây cầu', lady1: 'Áo đỏ, túi xách', lady2: 'Áo xanh, có hoa', lady3: 'Áo đỏ, có hoa', lady4: 'Áo vàng, đội mũ', coffeeman: 'Người cầm cà phê', teaman: 'Người cầm trà', fish: 'Cá', tea: 'Ấm trà', bun: 'Đĩa thứ ba', apple: 'Táo' }
 
 // Cham dung cho trong canh. Ve ngay trong svg cua canh de toa do luon khop du man rong hay hep.
 export function FindSpot({ beat, scene, onMiss, onSolved }) {

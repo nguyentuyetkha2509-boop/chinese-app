@@ -8,7 +8,7 @@ import SeriesProp from './props'
 import { CodeLock, FindSpot, OrderWords } from './puzzles'
 import SeriesScene, { SeriesFront } from './scenes'
 
-const PITCH = { granny: 1.25, man: 0.55, yu: 1.4, chen: 0.75 }
+const PITCH = { granny: 1.25, man: 0.55, yu: 1.4, chen: 0.75, bro: 0.65, dad: 0.6, aunt: 1.15 }
 // Tieng dong vang truoc, loi noi vao sau mot nhip
 const SFX_LEAD_MS = 650
 
@@ -76,7 +76,7 @@ export default function SeriesPlayer({ series, episode, index, onExit, onFinish 
       <div key={scene} className="film-fade absolute inset-0"><div className={beat.find ? 'h-full' : 'film-zoom h-full'}><SeriesScene name={scene} dark={dark}>{beat.find && <FindSpot key={i} beat={beat} scene={scene} onMiss={miss} onSolved={next} />}</SeriesScene></div></div>
       {!beat.find && (
         <>
-          {on && <div key={`${scene}-${on}`} className={`film-enter pointer-events-none absolute inset-x-0 bottom-[8%] flex h-[70%] justify-center transition ${prop ? 'brightness-50' : ''}`}><SeriesPerson name={on} mood={mood} talking={talking && beat.who === on} /></div>}
+          {on && !puzzle && <div key={`${scene}-${on}`} className={`film-enter pointer-events-none absolute inset-x-0 bottom-[8%] flex h-[70%] justify-center transition ${prop ? 'brightness-50' : ''}`}><SeriesPerson name={on} mood={mood} talking={talking && beat.who === on} /></div>}
           <div className={`pointer-events-none absolute inset-0 ${dark ? 'brightness-[0.15]' : ''}`}><SeriesFront name={scene} /></div>
           {prop && <div key={prop} className={`pointer-events-none absolute inset-x-0 z-10 mx-auto animate-pop-in ${puzzle ? 'top-[13%] w-[54%]' : 'top-[17%] w-[70%]'}`}><SeriesProp name={prop} /></div>}
           {!waiting && <button onClick={next} className="absolute inset-0 z-10 h-full w-full" aria-label="Chạm để xem tiếp" />}
