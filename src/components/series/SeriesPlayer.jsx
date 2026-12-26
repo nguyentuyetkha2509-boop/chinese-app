@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { seriesVoice } from '../../data/voiceCast'
 import { playFilmSound, playPop } from '../../lib/sfx'
 import { DRAFT_KEY, setting, unroll } from '../../lib/series'
 import { loadJSON, saveJSON } from '../../lib/storage'
-import { speakChinese, stopSpeaking } from '../../lib/tts'
+import { preloadVoices } from '../../lib/recorded'
+import { stopSpeaking } from '../../lib/tts'
+import { speakLine } from '../../lib/voiceLine'
 import SeriesPerson from './people'
 import SeriesProp from './props'
 import { CodeLock, FindSpot, OrderWords } from './puzzles'
 import SeriesScene, { SeriesFront } from './scenes'
 
+// Chi dung khi khong co ban thu
 const PITCH = { granny: 1.25, man: 0.55, yu: 1.4, chen: 0.75, bro: 0.65, dad: 0.6, aunt: 1.15 }
 // Tieng dong vang truoc, loi noi vao sau mot nhip
 const SFX_LEAD_MS = 650
 
-export default function SeriesPlayer({ series, episode, index, onExit, onFinish }) {
+export default function SeriesPlayer({ series, episode, index, me, onExit, onFinish }) {
   const saved = useRef(loadJSON(DRAFT_KEY, null))
   const start = saved.current?.series === series.key && saved.current.episode === index ? saved.current : { picks: {}, at: 0, misses: 0 }
   const [picks, setPicks] = useState(start.picks)
@@ -34,8 +38,16 @@ export default function SeriesPlayer({ series, episode, index, onExit, onFinish 
   function speak(b) {
     setTalking(true)
     const quiet = () => setTalking(false)
-    if (!speakChinese(b.line[0], { pitch: PITCH[b.who] ?? 1, onEnd: quiet, onError: quiet })) quiet()
+    speakLine(seriesVoice(b.who, me), b.line[0], { pitch: PITCH[b.who] ?? 1, onEnd: quiet, onError: quiet })
   }
+
+  useEffect(() => {
+    const voices = (b) => [
+      ...(b.line ? [[seriesVoice(b.who, me), b.line[0]]] : []),
+      ...(b.choice ?? []).flatMap((c) => [[seriesVoice('me', me), c.line[0]], ...c.then.flatMap(voices)])
+    ]
+    return preloadVoices(episode.beats.flatMap(voices))
+  }, [episode, me])
 
   useEffect(() => {
     setHelp(false)
@@ -95,7 +107,7 @@ export default function SeriesPlayer({ series, episode, index, onExit, onFinish 
             {beat.choice.map((c, k) => (
               <div key={c.line[0]} className="flex items-stretch overflow-hidden rounded-2xl bg-white/95">
                 <button onClick={() => choose(k)} className="min-h-[60px] flex-1 px-4 py-2 text-left"><span className="block text-xl text-gray-900" lang="zh-CN">{c.line[0]}</span>{help && <><span className="block text-sm text-brand-700">{c.line[1]}</span><span className="block text-sm text-gray-600">{c.line[2]}</span></>}</button>
-                <button onClick={() => speakChinese(c.line[0])} aria-label={`Nghe ${c.line[0]}`} className="w-14 border-l border-gray-200 text-xl">🔊</button>
+                <button onClick={() => speakLine(seriesVoice('me', me), c.line[0])} aria-label={`Nghe ${c.line[0]}`} className="w-14 border-l border-gray-200 text-xl">🔊</button>
               </div>
             ))}
             <button onClick={() => { playPop(); setHelp(!help) }} aria-pressed={help} className="mx-auto h-11 rounded-full bg-white/20 px-5 text-base text-white">Nghĩa</button>

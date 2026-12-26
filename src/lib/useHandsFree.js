@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { unlockVoices } from './recorded'
 import { speakChinese, speakVietnamese, stopSpeaking } from './tts'
+import { speakLine } from './voiceLine'
 
 const MAX_FAILS = 3
 
@@ -19,7 +21,8 @@ function say(step, track) {
       resolve(result)
     }
     const options = { rate: step.rate, pitch: step.pitch, onEnd: () => done('ok'), onError: (e) => done(e || 'error') }
-    if (step.zh) {
+    if (step.voice) speakLine(step.voice, text, options)
+    else if (step.zh) {
       if (!speakChinese(text, options)) done('unsupported')
     } else speakVietnamese(text, options)
   })
@@ -104,6 +107,7 @@ export function useHandsFree({ minutes, onItem, onMinute, onDone }) {
 
   const start = useCallback((items) => {
     halt()
+    unlockVoices()
     queue.current = items
     current.current = null
     clock.current = 0

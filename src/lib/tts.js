@@ -13,6 +13,7 @@
 // co tieng. Giong doc duoc nho lai (localStorage) de lan sau thu thang no truoc.
 import { loadJSON, saveJSON } from './storage'
 import { enablePlaybackAudio } from './audioSession'
+import { stopRecorded } from './recorded'
 
 const VOICE_KEY = 'ttsVoice'
 // Cho toi da bao lau de mot ung vien bat dau doc. Rong rai mot chut vi lan dau
@@ -136,6 +137,7 @@ export function speakChinese(text, { rate = 0.85, pitch = 1, onError, onEnd } = 
   // Tren iPhone: neu khong xin Safari doi xu am thanh nhu nhac/phim thi cong tac
   // Im lang tat luon tieng doc, bam loa khong nghe gi.
   enablePlaybackAudio()
+  stopRecorded()
   const synth = window.speechSynthesis
   if (!cachedVoices) loadVoices()
   const candidates = cachedVoices
@@ -252,6 +254,7 @@ export function speakVietnamese(text, { rate = 1, onError, onEnd } = {}) {
     return false
   }
   enablePlaybackAudio()
+  stopRecorded()
   const synth = window.speechSynthesis
   const gen = ++generation
   const utter = new SpeechSynthesisUtterance(text)
@@ -276,6 +279,7 @@ export function speakVietnamese(text, { rate = 1, onError, onEnd } = {}) {
 // Thieu buoc nay thi tieng Trung van doc tiep o trang khac sau khi nguoi hoc da
 // bam Back, va chuoi phat nhieu cau (xem useSequencePlayer) van chay ngam.
 export function stopSpeaking() {
+  stopRecorded()
   generation += 1
   if (typeof window === 'undefined' || !window.speechSynthesis) return
   window.speechSynthesis.cancel()

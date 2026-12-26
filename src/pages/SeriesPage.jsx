@@ -2,12 +2,18 @@ import { useState } from 'react'
 import SeriesPlayer from '../components/series/SeriesPlayer'
 import SeriesScene from '../components/series/scenes'
 import { SERIES } from '../data/series'
+import { NARRATOR, seriesVoice } from '../data/voiceCast'
 import { XP_REWARDS } from '../lib/gamification'
+import { unlockVoices } from '../lib/recorded'
 import { doneOf, DRAFT_KEY, finishEpisode, nextEpisode, SERIES_KEY, starsFor } from '../lib/series'
 import { playCelebrate, playPop } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
-import { speakChinese, stopSpeaking } from '../lib/tts'
+import { stopSpeaking } from '../lib/tts'
+import { speakLine } from '../lib/voiceLine'
 import { useProgress } from '../store/ProgressContext'
+
+const ME_KEY = 'seriesMe'
+const ME_LABELS = [['female', '👩 Nữ'], ['male', '👦 Nam']]
 
 function EndCard({ index, result, onNext, onExit }) {
   const episode = SERIES.episodes[index]
@@ -25,7 +31,7 @@ function EndCard({ index, result, onNext, onExit }) {
         {result.xp > 0 && <p className="mt-1 text-lg text-sun-200">+{result.xp} XP</p>}
         <div className="mt-4 grid grid-cols-3 gap-2">
           {episode.words.map((w) => (
-            <button key={w[0]} onClick={() => { speakChinese(w[0]); setOpen(open === w[0] ? null : w[0]) }} className="min-h-[72px] rounded-2xl bg-white/15 px-1 py-2">
+            <button key={w[0]} onClick={() => { speakLine(NARRATOR, w[0]); setOpen(open === w[0] ? null : w[0]) }} className="min-h-[72px] rounded-2xl bg-white/15 px-1 py-2">
               <span className="block text-xl" lang="zh-CN">{w[0]}</span>
               {open === w[0] && <><span className="block text-xs text-brand-200">{w[1]}</span><span className="block text-xs">{w[2]}</span></>}
             </button>
@@ -43,6 +49,7 @@ export default function SeriesPage() {
   const [all, setAll] = useState(() => loadJSON(SERIES_KEY, {}))
   const [playing, setPlaying] = useState(null)
   const [result, setResult] = useState(null)
+  const [me, setMe] = useState(() => (loadJSON(ME_KEY, null) === 'male' ? 'male' : 'female'))
   const done = doneOf(all, SERIES)
   const next = nextEpisode(all, SERIES)
   const draft = loadJSON(DRAFT_KEY, null)
@@ -50,6 +57,7 @@ export default function SeriesPage() {
   function play(index) {
     playPop()
     stopSpeaking()
+    unlockVoices()
     setResult(null)
     setPlaying(index)
   }
@@ -69,7 +77,7 @@ export default function SeriesPage() {
   }
 
   if (result) return <EndCard index={playing} result={result} onNext={() => play(playing + 1)} onExit={exit} />
-  if (playing !== null) return <SeriesPlayer key={playing} series={SERIES} episode={SERIES.episodes[playing]} index={playing} onExit={exit} onFinish={finish} />
+  if (playing !== null) return <SeriesPlayer key={playing} series={SERIES} episode={SERIES.episodes[playing]} index={playing} me={me} onExit={exit} onFinish={finish} />
   return (
     <div className="pb-6">
       <div className="relative h-72 overflow-hidden">
@@ -79,6 +87,12 @@ export default function SeriesPage() {
           <h1 className="text-4xl" lang="zh-CN">{SERIES.title[0]}</h1>
           <p className="text-lg">{SERIES.title[2]}</p>
         </div>
+      </div>
+      <div className="flex items-center gap-2 px-4 pt-4" role="group" aria-label="Giọng của bạn">
+        <span className="mr-auto text-base text-gray-700">Giọng của bạn</span>
+        {ME_LABELS.map(([key, label]) => (
+          <button key={key} onClick={() => { setMe(key); saveJSON(ME_KEY, key); speakLine(seriesVoice('me', key), '你好！') }} aria-pressed={me === key} className={`h-11 rounded-full px-4 text-base ${me === key ? 'bg-brand-700 text-white' : 'bg-white text-gray-700 shadow-sm'}`}>{label}</button>
+        ))}
       </div>
       <div className="grid gap-3 px-4 pt-4">
         {SERIES.episodes.map((e, i) => {

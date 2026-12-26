@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { FILMS } from '../data/films'
+import { filmVoice } from '../data/voiceCast'
 import { playCelebrate, playPop, playTryAgain } from '../lib/sfx'
-import { speakChinese, stopSpeaking } from '../lib/tts'
+import { preloadVoices, unlockVoices } from '../lib/recorded'
+import { stopSpeaking } from '../lib/tts'
+import { speakLine } from '../lib/voiceLine'
 import FilmStage from './film/FilmStage'
 import PandaPet from './PandaPet'
 import PetScene from './PetScene'
@@ -11,7 +14,7 @@ import ShowResult from './ShowResult'
 const COUNT = ['三', '二', '一']
 const COUNT_MS = 800
 const GAP_MS = 900
-// Moi nhan vat mot cao do de nghe la biet ai noi
+// Chi dung khi khong co ban thu
 const PITCH = { panda: 1.1, bunny: 1.45, puppy: 1.25, kitten: 1.5, duckling: 1.6, penguin: 1.3, snowman: 0.8, robot: 0.6, babydragon: 0.9, hedgehog: 1.35, redpanda: 1.2, owl: 0.7 }
 const SUBS = ['汉字', '+ Phiên âm', '+ Nghĩa']
 const readMs = (text) => 1400 + [...text].length * 260
@@ -27,6 +30,8 @@ function Player({ film, stage, worn, onFinish }) {
   const mute = useRef(false) // da biet may khong co giong doc thi khoi cho them moi canh
   const shot = film.shots[Math.max(index, 0)]
   const last = index === film.shots.length - 1
+
+  useEffect(() => preloadVoices(film.shots.map((s) => [filmVoice(film, s.who), s.line[0]])), [film])
 
   useEffect(() => {
     if (index >= 0) return undefined
@@ -51,8 +56,7 @@ function Player({ film, stage, worn, onFinish }) {
       const silent = () => { mute.current = true; advance(readMs(line[0])) }
       if (mute.current) return silent()
       timer = setTimeout(() => advance(0), readMs(line[0]) * 2.5)
-      const ok = speakChinese(line[0], { pitch: PITCH[film.cast[who]?.art] ?? 1, onEnd: () => advance(GAP_MS), onError: silent })
-      if (!ok) silent()
+      speakLine(filmVoice(film, who), line[0], { pitch: PITCH[film.cast[who]?.art] ?? 1, onEnd: () => advance(GAP_MS), onError: silent })
     }, 500)
     return () => {
       ended = true
@@ -160,7 +164,7 @@ export default function PandaCinema({ pet, stage, worn, onDone, onExit }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             {FILMS.map((f) => (
-              <button key={f.key} onClick={() => { playPop(); setFilm(f); setView('play') }} className="overflow-hidden rounded-2xl bg-white text-center shadow-md transition active:scale-95">
+              <button key={f.key} onClick={() => { playPop(); unlockVoices(); setFilm(f); setView('play') }} className="overflow-hidden rounded-2xl bg-white text-center shadow-md transition active:scale-95">
                 <span className="relative block h-28 overflow-hidden">
                   <PetScene room={f.shots[0].room} />
                   <span className="absolute inset-0 flex items-center justify-center text-6xl">{f.cover}</span>

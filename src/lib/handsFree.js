@@ -1,10 +1,11 @@
 // Kich ban doc cho phan Hoc ranh tay: nguoi hoc dang rua chen, khong nhin man hinh.
 // Moi muc: { id, title, view, steps }. Buoc:
-//   { vi } hoac { zh, rate }: doc len; { wait }: im lang (ms); show: tu buoc nay hien tieng Trung;
+//   { vi } hoac { zh, rate }: doc len (voice: giong da thu san); { wait }: im lang (ms); show: tu buoc nay hien tieng Trung;
 //   view: doi noi dung hien tren man hinh.
 import { STORIES } from '../data/stories'
 import { DIALOGUE_GROUPS } from '../data/dialogues'
 import { EPISODES, LADDERS } from '../data/listening'
+import { NARRATOR, radioVoice } from '../data/voiceCast'
 import { parseLevelRank } from './contentLevel'
 
 // Truyen va hoi thoai doi thuong cua mot cap, chia thanh tung phan. Khong lay nhom moi gioi.
@@ -83,9 +84,10 @@ export const ladderQueue = (parts, startKey, { gap, vietnamese }) =>
 
 // Dai gau truc: nghe ca chuyen de doan y, nghe tung cau kem nghia, nghe lai, roi tra loi mieng mot cau hoi
 export const radioQueue = (parts, startKey, { gap, vietnamese }) =>
-  rounds(parts, startKey, ({ icon, title, lines, ask, answer }) => {
-    const pitch = (line) => (line.speaker === 'B' ? 0.8 : 1.2)
-    const through = (rate) => lines.flatMap((line) => [{ zh: line.hanzi, rate, pitch: pitch(line), view: line, show: true }, { wait: 450 }])
+  rounds(parts, startKey, ({ key, icon, title, lines, ask, answer }) => {
+    // pitch chi dung khi khong co ban thu
+    const by = (line) => ({ voice: radioVoice(key, line.speaker), pitch: line.speaker === 'B' ? 0.8 : 1.2 })
+    const through = (rate) => lines.flatMap((line) => [{ zh: line.hanzi, rate, ...by(line), view: line, show: true }, { wait: 450 }])
     const tell = (vi) => (vietnamese ? [{ vi }, { wait: 500 }] : [{ wait: 900 }])
     return {
       view: { hanzi: icon, meaning: title, big: true },
@@ -95,23 +97,23 @@ export const radioQueue = (parts, startKey, { gap, vietnamese }) =>
         ...through(0.75),
         ...tell('Giờ nghe từng câu.'),
         ...lines.flatMap((line) => [
-          { zh: line.hanzi, rate: 0.65, pitch: pitch(line), view: line },
+          { zh: line.hanzi, rate: 0.65, ...by(line), view: line },
           { wait: 400 },
           ...(vietnamese ? [{ vi: line.meaning }, { wait: 400 }] : []),
-          { zh: line.hanzi, rate: 0.85, pitch: pitch(line) },
+          { zh: line.hanzi, rate: 0.85, ...by(line) },
           { wait: 1000 + line.hanzi.length * 200 }
         ]),
         ...tell('Nghe lại cả chuyện.'),
         ...through(0.85),
         ...tell('Câu hỏi. Bạn trả lời bằng tiếng Trung nhé.'),
-        { zh: ask.hanzi, rate: 0.7, view: ask },
+        { zh: ask.hanzi, voice: NARRATOR, rate: 0.7, view: ask },
         { wait: 800 },
-        { zh: ask.hanzi, rate: 0.7 },
+        { zh: ask.hanzi, voice: NARRATOR, rate: 0.7 },
         { wait: gap * 1000 + 2500 },
-        { zh: answer.hanzi, rate: 0.7, view: answer },
+        { zh: answer.hanzi, voice: NARRATOR, rate: 0.7, view: answer },
         ...(vietnamese ? [{ wait: 300 }, { vi: answer.meaning }] : []),
         { wait: 600 },
-        { zh: answer.hanzi, rate: 0.85 },
+        { zh: answer.hanzi, voice: NARRATOR, rate: 0.85 },
         { wait: 2000 }
       ]
     }
