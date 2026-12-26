@@ -5,14 +5,14 @@ import { PersonAt } from './people'
 const V = '0 0 400 720'
 const range = (n) => Array.from({ length: n }, (_, i) => i)
 
-function Grad({ id, stops, h }) {
+export function Grad({ id, stops, h }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2={h ? 1 : 0} y2={h ? 0 : 1}>
       {stops.map(([o, c, a = 1]) => <stop key={o} offset={o} stopColor={c} stopOpacity={a} />)}
     </linearGradient>
   )
 }
-function Glow({ id, color, a = 0.9 }) {
+export function Glow({ id, color, a = 0.9 }) {
   return (
     <radialGradient id={id}>
       <stop offset="0" stopColor={color} stopOpacity={a} />
@@ -21,7 +21,7 @@ function Glow({ id, color, a = 0.9 }) {
   )
 }
 
-const Rain = ({ x, y, w, h, n = 26 }) => (
+export const Rain = ({ x, y, w, h, n = 26 }) => (
   <g stroke="#cfe0ff" strokeWidth="1.4" strokeLinecap="round" opacity="0.55">
     {range(n).map((i) => (
       <path key={i} className="film-rain" style={{ '--fall': `${h}px`, animationDelay: `${-(i * 0.37) % 1.1}s`, animationDuration: `${0.75 + (i % 5) * 0.12}s` }} d={`M${x + ((i * 47) % w)} ${y - 22}l-4 20`} />
@@ -29,7 +29,7 @@ const Rain = ({ x, y, w, h, n = 26 }) => (
   </g>
 )
 
-function Lantern({ x, y, r = 11, wait = 0 }) {
+export function Lantern({ x, y, r = 11, wait = 0 }) {
   return (
     <g className="film-sway" style={{ transformOrigin: `${x}px ${y - r * 2}px`, animationDelay: `${-wait}s` }}>
       <circle cx={x} cy={y} r={r * 3.6} fill="url(#s-lamp)" className="film-glow" style={{ animationDelay: `${-wait * 1.7}s` }} />

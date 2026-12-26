@@ -6,6 +6,13 @@ export const NARRATOR = 'narrator'
 export const ME_VOICES = { female: 'woman', male: 'boy' }
 export const SERIES_VOICES = { yu: 'girl', granny: 'granny', chen: 'grandpa', bro: 'uncle', man: 'man', dad: 'man', aunt: 'aunt' }
 
+// Phim Truyen Kieu. Sai nha va cha cai nhau nen phai khac giong
+const KIEU_VOICES = {
+  kieu: 'woman', kim: 'boy', van: 'girl', father: 'uncle', officer: 'youngman', ma: 'man', madam: 'aunt', so: 'youngman', thuc: 'youngman',
+  hoan: 'lady', hero: 'hero', lord: 'man', nun: 'granny'
+}
+export const kieuVoice = (who) => KIEU_VOICES[who] ?? NARRATOR
+
 export const FILM_VOICES = {
   panda: 'cub', bunny: 'kidgirl', puppy: 'kidboy', kitten: 'tot', duckling: 'tiny', penguin: 'kidboy', snowman: 'uncle',
   robot: 'robot', babydragon: 'boy', hedgehog: 'kidgirl', redpanda: 'woman', owl: 'grandpa'

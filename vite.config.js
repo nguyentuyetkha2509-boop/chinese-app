@@ -33,7 +33,7 @@ export default defineConfig({
         runtimeCaching: [
           {
             // Loi thoai thu san (public/voices, hon 10MB): nghe toi dau luu toi do. Ten file doi theo noi dung nen khong bao gio cu.
-            urlPattern: /\/voices\/.+\.mp3$/,
+            urlPattern: /\/(voices|music)\/.+\.mp3$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'voices',

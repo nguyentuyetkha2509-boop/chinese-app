@@ -20,7 +20,7 @@ function Eye({ x, mood, color, id }) {
 }
 
 const BROWS = { sad: [-7, 3], shock: [-6, -6], think: [2, -5], happy: [-3, -3] }
-function Face({ id, mood, talking, eye, brow, lip = '#c4505e', blush = '#ff8f8f' }) {
+export function Face({ id, mood, talking, eye, brow, lip = '#c4505e', blush = '#ff8f8f' }) {
   const [inner, outer] = BROWS[mood] ?? [0, 0]
   return (
     <g>
