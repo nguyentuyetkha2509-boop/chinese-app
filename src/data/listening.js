@@ -3,17 +3,8 @@
 //
 // LADDERS (Ghep cau): 4 cau, cau sau dai hon cau truoc mot chut, nguoi hoc nghe nghia roi tu noi.
 // EPISODES (Dai gau truc): hai nguoi noi chuyen, co cau chot vui; ask/answer la cau hoi tra loi mieng.
-const text = ([hanzi, pinyin, meaning]) => ({ hanzi, pinyin, meaning })
-const ladder = (level, key, icon, title, ...lines) => ({ key: `ghep-${key}`, level, icon, title, lines: lines.map(text) })
-const episode = (level, key, icon, title, lines, ask, answer) => ({
-  key: `dai-${key}`,
-  level,
-  icon,
-  title,
-  lines: lines.map(([speaker, ...rest]) => ({ speaker, ...text(rest) })),
-  ask: text(ask),
-  answer: text(answer)
-})
+import { episode, ladder } from './listeningKit'
+import { MORE_EPISODES, MORE_LADDERS } from './listeningMore'
 
 export const LADDERS = [
   ladder(1, 'uong-nuoc', '💧', 'Uống nước',
@@ -95,7 +86,8 @@ export const LADDERS = [
     ['明天可能下雨。', 'Míngtiān kěnéng xià yǔ.', 'Ngày mai có thể mưa.'],
     ['如果下雨，我就不去了。', 'Rúguǒ xià yǔ, wǒ jiù bú qù le.', 'Nếu mưa thì tôi không đi nữa.'],
     ['如果明天下雨，我就在家看书。', 'Rúguǒ míngtiān xià yǔ, wǒ jiù zài jiā kàn shū.', 'Nếu mai mưa thì tôi ở nhà đọc sách.'],
-    ['虽然下雨了，但是我很高兴。', 'Suīrán xià yǔ le, dànshì wǒ hěn gāoxìng.', 'Tuy trời mưa nhưng tôi rất vui.'])
+    ['虽然下雨了，但是我很高兴。', 'Suīrán xià yǔ le, dànshì wǒ hěn gāoxìng.', 'Tuy trời mưa nhưng tôi rất vui.']),
+  ...MORE_LADDERS
 ]
 
 export const EPISODES = [
@@ -226,5 +218,6 @@ export const EPISODES = [
     ['A', '晚上我累了，想休息。', 'Wǎnshang wǒ lèi le, xiǎng xiūxi.', 'Buổi tối mình mệt, muốn nghỉ.'],
     ['B', '你今天做了什么运动？', 'Nǐ jīntiān zuòle shénme yùndòng?', 'Hôm nay bạn đã vận động gì chưa?'],
     ['A', '我说了很多话，嘴很累！', 'Wǒ shuōle hěn duō huà, zuǐ hěn lèi!', 'Mình nói nhiều lắm, mỏi cả miệng!']
-  ], ['医生说他应该做什么？', 'Yīshēng shuō tā yīnggāi zuò shénme?', 'Bác sĩ nói bạn ấy nên làm gì?'], ['他应该多运动。', 'Tā yīnggāi duō yùndòng.', 'Bạn ấy nên vận động nhiều.'])
+  ], ['医生说他应该做什么？', 'Yīshēng shuō tā yīnggāi zuò shénme?', 'Bác sĩ nói bạn ấy nên làm gì?'], ['他应该多运动。', 'Tā yīnggāi duō yùndòng.', 'Bạn ấy nên vận động nhiều.']),
+  ...MORE_EPISODES
 ]
