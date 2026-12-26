@@ -7,7 +7,7 @@ export const ME_VOICES = { female: 'woman', male: 'boy' }
 export const SERIES_VOICES = { yu: 'girl', granny: 'granny', chen: 'grandpa', bro: 'uncle', man: 'man', dad: 'man', aunt: 'aunt' }
 
 export const FILM_VOICES = {
-  panda: 'boy', bunny: 'kidgirl', puppy: 'kidboy', kitten: 'tot', duckling: 'tiny', penguin: 'kidboy', snowman: 'uncle',
+  panda: 'cub', bunny: 'kidgirl', puppy: 'kidboy', kitten: 'tot', duckling: 'tiny', penguin: 'kidboy', snowman: 'uncle',
   robot: 'robot', babydragon: 'boy', hedgehog: 'kidgirl', redpanda: 'woman', owl: 'grandpa'
 }
 // Hai nhan vat trung giong ma gap nhau trong cung mot phim thi doi mot ben

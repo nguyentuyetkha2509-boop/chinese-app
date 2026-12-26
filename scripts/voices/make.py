@@ -19,14 +19,16 @@ RATE = 24000
 # (toc do cua mo hinh, bo dau cau cuoi, doi mau giong); cau nao nghe lai chua khop thi thu cach ke tiep.
 TRIES = [(1.0, False, 0), (1.0, True, 0), (1.1, False, 0), (1.1, True, 0), (1.0, False, 50), (1.1, False, 25), (1.2, True, 0), (1.2, False, 10), (0.95, True, 5), (0.9, False, 0), (1.15, True, 30), (1.0, False, 100)]
 # Giong gan giong nhat, chi dung khi giong chinh thu cach nao cung khong ro
-SPARE = {'narrator': 52, 'woman': 32, 'girl': 40, 'youngman': 60, 'kidboy': 66, 'boy': 66}
+SPARE = {'narrator': 52, 'woman': 42, 'girl': 40, 'youngman': 94, 'kidboy': 23, 'cub': 26, 'boy': 68}
+# Chon giong theo tuoi nghe ra (do bang mo hinh doan tuoi), dung chi nhin cao do: giong so 75 cao nhat trong cac giong nam
+# nhung nghe gia nhat. Keo cham duoi 0.9 cung lam giong gia di. Doi giong o day thi tang REV trong src/lib/voiceId.js.
 # so giong, cao do (nhan ca cao do lan am sac nen > 1 nghe nhu tre con, < 1 nghe tram gia), toc do, hieu ung them
 # Khong dung bo loc vibrato cua ffmpeg: no sinh mot tieng no roi ca cau gan nhu cam
 OLD = 'tremolo=f=5.5:d=0.22'
 VOICES = {
-    'narrator': (28, 1.0, 0.86, ''), 'woman': (52, 1.0, 0.8, ''), 'girl': (43, 1.0, 0.86, ''), 'aunt': (18, 0.96, 0.86, ''),
-    'granny': (8, 0.88, 0.8, OLD), 'man': (63, 0.96, 0.84, ''), 'youngman': (94, 1.0, 0.86, ''), 'uncle': (71, 0.92, 0.82, ''),
-    'grandpa': (98, 0.9, 0.8, OLD), 'boy': (75, 1.1, 0.84, ''), 'kidboy': (75, 1.32, 0.82, ''), 'kidgirl': (41, 1.16, 0.84, ''),
+    'narrator': (28, 1.0, 0.86, ''), 'woman': (14, 1.05, 0.98, ''), 'girl': (43, 1.0, 0.92, ''), 'aunt': (18, 0.96, 0.86, ''),
+    'granny': (8, 0.88, 0.8, OLD), 'man': (64, 0.95, 0.88, ''), 'youngman': (60, 1.0, 0.94, ''), 'uncle': (63, 0.96, 0.86, ''),
+    'grandpa': (75, 0.9, 0.82, OLD), 'boy': (58, 1.03, 0.94, ''), 'cub': (39, 1.0, 0.9, ''), 'kidboy': (55, 1.0, 0.9, ''), 'kidgirl': (41, 1.16, 0.84, ''),
     'tot': (23, 1.26, 0.84, ''), 'tiny': (11, 1.42, 0.84, ''), 'robot': (95, 0.94, 0.84, 'aecho=0.8:0.7:9|17:0.55|0.4,tremolo=f=38:d=0.45'),
 }
 
