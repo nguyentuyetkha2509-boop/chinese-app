@@ -22,11 +22,10 @@ export function isTalkReady(dialogue, completedUnits) {
   return level <= at.level
 }
 
-// Lo trinh truoc, het thi moi toi bai theo cap tu de den kho; khong co bai vua suc thi tra null.
+// Lo trinh truoc, het thi moi toi bai doi song tu de den kho; khong co bai vua suc thi tra null.
+// Khong tu goi y bai nghe moi gioi: chu du an muon phan nay la tuy chon, ai can thi vao muc rieng.
 export function getNextTalk(completedUnits, spokenDialogues) {
-  const path = DIALOGUE_GROUPS.find((g) => g.key === 'path').items
-  const rest = DIALOGUE_GROUPS.filter((g) => g.key !== 'path')
-    .flatMap((g) => g.items)
-    .sort((a, b) => levelNumber(a.level) - levelNumber(b.level))
-  return [...path, ...rest].find((d) => !spokenDialogues.includes(d.key) && isTalkReady(d, completedUnits)) ?? null
+  // Hai nhom deu da xep tu de den kho
+  const items = DIALOGUE_GROUPS.filter((g) => g.key !== 'realestate').flatMap((g) => g.items)
+  return items.find((d) => !spokenDialogues.includes(d.key) && isTalkReady(d, completedUnits)) ?? null
 }

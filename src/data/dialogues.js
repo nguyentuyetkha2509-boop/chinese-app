@@ -277,8 +277,8 @@ const DIALOGUES = [
 // Xep tu de den kho trong tung nhom. Bai khong ghi group thi thuoc nhom doi song.
 export const DIALOGUE_GROUPS = [
   { key: 'path', label: '📚 Theo bài', items: PATH_DIALOGUES },
-  { key: 'realestate', label: '🏠 Môi giới', items: [...BROKER_DIALOGUES, ...DIALOGUES.filter((d) => d.group === 'realestate')] },
-  { key: 'life', label: '☕ Đời sống', items: DIALOGUES.filter((d) => d.group !== 'realestate') }
+  { key: 'life', label: '☕ Đời sống', items: DIALOGUES.filter((d) => d.group !== 'realestate') },
+  { key: 'realestate', label: '🏠 Môi giới', items: [...BROKER_DIALOGUES, ...DIALOGUES.filter((d) => d.group === 'realestate')] }
 ]
 const ALL_DIALOGUES = DIALOGUE_GROUPS.flatMap((g) => g.items)
 
