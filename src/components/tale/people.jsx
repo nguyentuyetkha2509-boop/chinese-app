@@ -1,16 +1,8 @@
 // Nhan vat co trang cho phim Truyen Kieu, khung 300x520, dung chung net mat voi phim bo.
 // Moi nguoi la mot bo thong so: ao, dai lung, kieu toc, rau; khoi than va mat ve chung.
 import { Face } from '../series/people'
-
-const GOLD = '#f0c25c'
-const HAIR = '#1f1722'
-
-function Flower({ x, y, r = 9, fill = '#ff8fa8' }) {
-  return <g transform={`translate(${x} ${y})`} fill={fill}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cy={-r * 0.8} rx={r * 0.55} ry={r * 0.8} transform={`rotate(${a})`} />)}<circle r={r * 0.4} fill="#ffe08a" /></g>
-}
-const Pearls = ({ x, y }) => <g className="film-sway" style={{ transformOrigin: `${x}px ${y}px` }}><path d={`M${x} ${y}v34`} stroke={GOLD} strokeWidth="2" />{[12, 22, 32].map((d) => <circle key={d} cx={x} cy={y + d} r="3.6" fill="#fff4e2" />)}<circle cx={x} cy={y + 41} r="4.6" fill="#ff6b7d" /></g>
-
-const Bangs = ({ fill }) => <path d="M93 158c-8-64 20-84 57-84s65 20 57 84c-3-28-22-50-57-62-35 12-54 34-57 62Z" fill={fill} />
+import { Bangs, Flower, GOLD, HAIR, Pearls } from './peopleKit'
+import { EXTRA_PEOPLE } from './registry'
 
 // Toc sau lung ve truoc than, toc truoc ve sau mat
 const BACK = {
@@ -77,7 +69,7 @@ const BEARD = {
   full: (c) => <path d="M98 172q4 62 52 78 48-16 52-78-6 22-24 18-12-10-28-2-16-8-28 2-18 4-24-18Zm34 34q18-10 36 0-6 14-18 14t-18-14Z" fill={c} fillRule="evenodd" />
 }
 
-// [ao sang, ao toi, vien co, dai lung], toc, rau, long may...
+// robe: [sang, toi]; man: ve tai, moi nam; extra: ve truoc mat (sau ao), over: ve tren cung (mu, do cam tay)
 const WHO = {
   kieu: { robe: ['#ff9db4', '#d2557f'], inner: '#fff3f4', sash: '#8c5bc7', back: 'lady', front: 'kieu', shawl: '#ffe3ec' },
   van: { robe: ['#8fe0cf', '#3f9f9b'], inner: '#f6fffb', sash: '#ffb75e', back: 'maid', front: 'van' },
@@ -103,9 +95,15 @@ const Pipa = () => (
   </g>
 )
 
-export default function KieuPerson({ name, mood, talking, play }) {
-  const p = WHO[name]
+// back, front, beard la ten co san hoac ham (mau toc) => svg
+const part = (set, x) => (typeof x === 'function' ? x : set[x])
+
+export default function TalePerson({ name, mood, talking, play }) {
+  const p = WHO[name] ?? EXTRA_PEOPLE[name]
+  // Con vat, than linh co hinh dang rieng thi tu ve tron khung 300x520
+  if (p.Art) return <svg viewBox="0 0 300 520" className="film-breathe h-full overflow-visible" aria-hidden="true"><p.Art mood={mood} talking={talking} play={play} /></svg>
   const id = `kp-${name}`
+  const man = p.man ?? (p.back === 'man')
   const hair = p.hair ?? HAIR
   const [light, dark] = p.skin ?? ['#ffe9da', '#f8cbb2']
   return (
@@ -114,7 +112,7 @@ export default function KieuPerson({ name, mood, talking, play }) {
         <linearGradient id={`${id}-r`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={p.robe[0]} /><stop offset="1" stopColor={p.robe[1]} /></linearGradient>
         <linearGradient id={`${id}-s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={light} /><stop offset="1" stopColor={dark} /></linearGradient>
       </defs>
-      {BACK[p.back](hair)}
+      {part(BACK, p.back)(hair)}
       <path d="M76 520q0-160 8-214 26-22 66-26 40 4 66 26 8 54 8 214Z" fill={`url(#${id}-r)`} />
       <path d="M129 224h42v50q-21 20-42 0Z" fill={dark} />
       {/* Co ao cheo: ben trai de len ben phai */}
@@ -129,12 +127,14 @@ export default function KieuPerson({ name, mood, talking, play }) {
       <ellipse cx="143" cy="446" rx="14" ry="11" fill={light} /><ellipse cx="160" cy="448" rx="14" ry="11" fill={dark} />
       {p.shawl && <path d="M84 296q-46 60-34 160 6 40-8 64M216 296q46 60 34 160-6 40 8 64" fill="none" stroke={p.shawl} strokeWidth="13" opacity="0.72" strokeLinecap="round" />}
       {p.beads && <g fill="#7a3f22">{[-40, -30, -18, -6, 6, 18, 30, 40].map((x) => <circle key={x} cx={150 + x} cy={352 - (x * x) / 32} r="7" />)}</g>}
-      {p.back === 'man' && <g fill={dark}><ellipse cx="95" cy="162" rx="9" ry="14" /><ellipse cx="205" cy="162" rx="9" ry="14" /></g>}
+      {man && <g fill={dark}><ellipse cx="95" cy="162" rx="9" ry="14" /><ellipse cx="205" cy="162" rx="9" ry="14" /></g>}
+      {p.extra?.({ mood, play })}
       <path d="M96 146c0-44 24-64 54-64s54 20 54 64c0 52-26 90-54 90s-54-38-54-90Z" fill={`url(#${id}-s)`} />
-      <Face id={id} mood={mood} talking={talking} eye={p.grey ? '#5a4a3c' : '#5b3524'} brow={p.grey ? '#9aa0a8' : p.soft ? '#7d6a58' : HAIR} lip={p.lip ?? (p.back === 'man' ? '#a8564c' : '#d23a56')} blush={p.blush} />
-      {p.beard && <>{BEARD[p.beard](p.grey ? '#cfd3d9' : HAIR)}{p.beard === 'full' && talking && <ellipse className="film-talk" style={{ transformOrigin: '150px 206px' }} cx="150" cy="206" rx="11" ry="8" fill="#7d2337" />}</>}
-      {FRONT[p.front](hair)}
-      {p.back !== 'man' && <g fill={GOLD}><circle cx="96" cy="188" r="4" /><circle cx="204" cy="188" r="4" /></g>}
+      <Face id={id} mood={mood} talking={talking} eye={p.grey ? '#5a4a3c' : '#5b3524'} brow={p.grey ? '#9aa0a8' : p.soft ? '#7d6a58' : HAIR} lip={p.lip ?? (man ? '#a8564c' : '#d23a56')} blush={p.blush} />
+      {p.beard && <>{part(BEARD, p.beard)(p.grey ? '#cfd3d9' : HAIR)}{p.beard === 'full' && talking && <ellipse className="film-talk" style={{ transformOrigin: '150px 206px' }} cx="150" cy="206" rx="11" ry="8" fill="#7d2337" />}</>}
+      {part(FRONT, p.front)(hair)}
+      {p.over?.({ mood, play })}
+      {!man && <g fill={GOLD}><circle cx="96" cy="188" r="4" /><circle cx="204" cy="188" r="4" /></g>}
     </svg>
   )
 }

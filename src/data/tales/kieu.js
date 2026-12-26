@@ -2,19 +2,26 @@
 // Ten nhan vat theo nguyen ban Trung Quoc 金云翘传. Hai cau luc bat (verse) phai chep dung nguyen van Nguyen Du.
 //
 // Moi canh: n(...) la loi dan, say(ai)(...) la loi thoai, verse(...) la cau tho hien tren canh, khong co giong.
-//   scene: khung canh (kieuScenes.jsx); night: ban dem; music: 'sad' | 'warm'; sfx: tieng dong (playFilmSound)
+//   scene: khung canh (components/tale/scenes.jsx); night: ban dem; music: 'sad' | 'warm'; sfx: tieng dong (playFilmSound)
 //   on: 'ten:cho:net mat[:play]' cach nhau dau cach, cho la l | c | r, play la dang om dan. Ghi day du ai dang o tren canh.
 // San khau don tu canh truoc: chi ghi cai thay doi; doi scene ma khong ghi on thi canh trong.
 // Doan lau xanh va song Tien Duong ke nhe nhang, khong ta. Loi thoai doi thi thu lai giong (scripts/voices).
-const beat = (who) => (hanzi, pinyin, meaning, stage = {}) => ({ who, line: [hanzi, pinyin, meaning], ...stage })
-const n = beat(undefined)
-const verse = (a, b, stage = {}) => ({ verse: [a, b], ...stage })
+import { say, verse } from './kit'
+
+const n = say(undefined)
 const [kieu, kim, van, father, officer, ma, madam, so, thuc, hoan, hero, lord, nun] =
-  ['kieu', 'kim', 'van', 'father', 'officer', 'ma', 'madam', 'so', 'thuc', 'hoan', 'hero', 'lord', 'nun'].map(beat)
+  ['kieu', 'kim', 'van', 'father', 'officer', 'ma', 'madam', 'so', 'thuc', 'hoan', 'hero', 'lord', 'nun'].map(say)
 
 export const KIEU = {
   key: 'truyen-kieu',
   title: ['翠翘的故事', 'Cuìqiáo de gùshi', 'Truyện Kiều'],
+  hero: 'kieu',
+  poster: 'garden',
+  // Sai nha va cha cai nhau nen phai khac giong
+  voices: {
+    kieu: 'woman', kim: 'boy', van: 'girl', father: 'uncle', officer: 'youngman', ma: 'man', madam: 'aunt', so: 'youngman', thuc: 'youngman',
+    hoan: 'lady', hero: 'hero', lord: 'man', nun: 'granny'
+  },
   cast: {
     kieu: ['翠翘', 'Thúy Kiều'], kim: ['金重', 'Kim Trọng'], van: ['翠云', 'Thúy Vân'], father: ['爸爸', 'Vương ông'], officer: ['坏人', 'Sai nha'],
     ma: ['姓马的人', 'Mã Giám Sinh'], madam: ['秀婆', 'Tú Bà'], so: ['楚卿', 'Sở Khanh'], thuc: ['束生', 'Thúc Sinh'], hoan: ['宦姐', 'Hoạn Thư'],

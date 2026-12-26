@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
-import KieuPerson from '../kieu/people'
-import KieuScene from '../kieu/scenes'
+import TalePerson from '../tale/people'
+import TaleScene from '../tale/scenes'
 import SeriesScene from './scenes'
 
 const POSTERS = [
   { to: '/phim-bo', title: 'Lá thư của bà', art: <SeriesScene name="town" className="absolute inset-0" /> },
-  { to: '/truyen-kieu', title: 'Truyện Kiều', art: <><span className="absolute inset-0"><KieuScene name="garden" /></span><span className="absolute inset-x-0 bottom-0 flex h-[80%] justify-center"><KieuPerson name="kieu" mood="calm" /></span></> }
+  { to: '/phim-truyen', title: 'Phim truyện', art: <><span className="absolute inset-0"><TaleScene name="garden" /></span><span className="absolute inset-x-0 bottom-0 flex h-[80%] justify-center"><TalePerson name="kieu" mood="calm" /></span></> }
 ]
 
 export default function HomeSeriesCard() {

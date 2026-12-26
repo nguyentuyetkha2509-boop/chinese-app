@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { kieuVoice } from '../../data/voiceCast'
+import { taleVoice } from '../../data/tales'
 import { startMusic, stopMusic } from '../../lib/filmMusic'
 import { preloadVoices } from '../../lib/recorded'
 import { playFilmSound, playPop } from '../../lib/sfx'
 import { loadJSON, saveJSON } from '../../lib/storage'
 import { stopSpeaking } from '../../lib/tts'
 import { speakLine } from '../../lib/voiceLine'
-import KieuPerson from './people'
-import KieuScene from './scenes'
+import TalePerson from './people'
+import TaleScene from './scenes'
 
 const SUBS_KEY = 'kieuSubs'
 const SUBS = ['汉字', '+ Phiên âm', '+ Nghĩa']
@@ -30,7 +30,7 @@ function stageAt(shots, index) {
 }
 
 // Phim tu chay nhu xem video; cham man hinh la dung lai va hien nghia.
-export default function KieuPlayer({ film, episode, index: number, onExit, onFinish }) {
+export default function TalePlayer({ film, episode, index: number, onExit, onFinish }) {
   const { shots } = episode
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(true)
@@ -42,7 +42,7 @@ export default function KieuPlayer({ film, episode, index: number, onExit, onFin
   const shot = shots[index]
   const stage = useMemo(() => stageAt(shots, index), [shots, index])
 
-  useEffect(() => preloadVoices(shots.filter((s) => s.line).map((s) => [kieuVoice(s.who), s.line[0]])), [shots])
+  useEffect(() => preloadVoices(shots.filter((s) => s.line).map((s) => [taleVoice(film, s.who), s.line[0]])), [film, shots])
 
   useEffect(() => {
     if (!playing) return undefined
@@ -63,7 +63,7 @@ export default function KieuPlayer({ film, episode, index: number, onExit, onFin
         // Phong khi giong khong bao da doc xong, phim khong duoc dung hinh
         timer = setTimeout(() => advance(0), readMs(line[0]) * 2.5)
         setTalking(true)
-        speakLine(kieuVoice(who), line[0], { onEnd: () => advance(GAP_MS), onError: () => advance(readMs(line[0])) })
+        speakLine(taleVoice(film, who), line[0], { onEnd: () => advance(GAP_MS), onError: () => advance(readMs(line[0])) })
       }, scene ? EMPTY_SCENE_MS : LEAD_MS)
     }
     return () => {
@@ -72,7 +72,7 @@ export default function KieuPlayer({ film, episode, index: number, onExit, onFin
       setTalking(false)
       stopSpeaking()
     }
-  }, [index, playing, take, shots])
+  }, [index, playing, take, film, shots])
 
   useEffect(() => {
     if (playing) startMusic(stage.music)
@@ -103,18 +103,18 @@ export default function KieuPlayer({ film, episode, index: number, onExit, onFin
   return (
     <div className="fixed inset-0 z-50 mx-auto max-w-md overflow-hidden bg-black" role="dialog" aria-modal="true" aria-label={`Tập ${number + 1}: ${episode.title[2]}`}>
       <div key={stage.take} className="film-fade absolute inset-0">
-        <div className={`${CAMERA[stage.take % CAMERA.length]} h-full`}><KieuScene name={stage.scene} night={stage.night} /></div>
+        <div className={`${CAMERA[stage.take % CAMERA.length]} h-full`}><TaleScene name={stage.scene} night={stage.night} /></div>
       </div>
       {stage.people.map((p) => (
         <div key={`${stage.take}-${p.name}-${p.at}`} className={`film-enter pointer-events-none absolute bottom-[6%] flex justify-center transition duration-500 ${PLACE[p.at]} ${shot.who && shot.who !== p.name ? 'brightness-[0.88]' : ''}`}>
-          <KieuPerson name={p.name} mood={p.mood} play={p.play} talking={talking && shot.who === p.name} />
+          <TalePerson name={p.name} mood={p.mood} play={p.play} talking={talking && shot.who === p.name} />
         </div>
       ))}
 
       <button onClick={() => setPlaying(!playing)} aria-label={playing ? 'Tạm dừng' : 'Chiếu tiếp'} className="absolute inset-0 z-10 h-full w-full" />
 
       {shot.verse && (
-        <div key={index} className="film-fade pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#0b0820]/65 px-2">
+        <div key={`v${index}`} className="film-fade pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#0b0820]/65 px-2">
           <p className="film-rise text-center font-serif text-[min(5.4vw,23px)] italic leading-loose text-[#fff3d0]">{shot.verse[0]}<br />{shot.verse[1]}</p>
         </div>
       )}
