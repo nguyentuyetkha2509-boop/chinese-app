@@ -1,13 +1,13 @@
-// Ban do hanh trinh "5 ngay du lich Thuong Hai".
+import { CITY_TRIPS } from './journeyTrips'
+
+// Hanh trinh du lich Trung Quoc: Thuong Hai o day, cac noi khac o journeyTrips.js, gop lai o JOURNEYS.
 // Moi ga tro toi noi dung hoc nam o noi khac (chu de, bai so va tien, hoi thoai) de tien do
-// hoc duoc tinh chung mot cho; hoi thoai rieng cua chuyen di o dialoguesTravel.js.
-// Nhiem vu bat buoc (tasks) quyet dinh ga da xong hay chua; nhap vai AI la phan
+// hoc duoc tinh chung mot cho; hoi thoai rieng o dialoguesTravel.js, dialoguesCities.js.
+// Nhiem vu khong ghi optional quyet dinh ga da xong hay chua; nhap vai AI la phan
 // thuong them vi can API key DeepSeek, khong bat buoc de nguoi chua co key khong bi ket.
 //
 // type: 'topic' -> /chu-de/:ref, 'number' -> /so-va-tien/:ref (ca hai luu o completedTopics),
 // 'dialogue' -> /hoi-thoai/:ref (luu o completedDialogues, spokenDialogues).
-
-export const JOURNEY_TITLE = '5 ngày du lịch Thượng Hải'
 
 // Ban do truoc la "Mot ngay lam moi gioi". Khoa ga cu khong dung lai cho ga moi, va sticker
 // da nhan van duoc bay de nguoi hoc khong mat thu da kiem duoc.
@@ -19,7 +19,7 @@ export const OLD_STICKERS = {
   'ky-hop-dong': { icon: '🏆', label: '成交 · Chốt giao dịch' }
 }
 
-export const JOURNEY_STATIONS = [
+const SHANGHAI_STATIONS = [
   {
     key: 'du-lich-san-bay',
     icon: '✈️',
@@ -182,8 +182,14 @@ export const JOURNEY_STATIONS = [
   }
 ]
 
+// Cac chuyen mo san het, nguoi hoc thich noi nao di noi do; chi trong mot chuyen moi di theo thu tu ga.
+export const JOURNEYS = [
+  { key: 'thuong-hai', icon: '🌃', place: 'Thượng Hải', hanziPlace: '上海', title: '5 ngày du lịch Thượng Hải', stations: SHANGHAI_STATIONS },
+  ...CITY_TRIPS
+]
+
 export function getStation(key) {
-  return JOURNEY_STATIONS.find((s) => s.key === key) || null
+  return JOURNEYS.flatMap((j) => j.stations).find((s) => s.key === key) || null
 }
 
 export function taskPath(task) {

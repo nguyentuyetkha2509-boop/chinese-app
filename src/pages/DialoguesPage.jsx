@@ -32,7 +32,7 @@ export default function DialoguesPage() {
           : `Xem tiếng Trung được dùng thế nào trong tình huống thật. Đã nghe ${doneCount}/${items.length}.`}
       </p>
 
-      <div className="mb-4 grid grid-cols-3 gap-2">
+      <div className="mb-4 grid grid-cols-2 gap-2">
         {DIALOGUE_GROUPS.map((g) => (
           <button
             key={g.key}

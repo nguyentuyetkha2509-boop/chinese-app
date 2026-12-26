@@ -3,8 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { VolumeIcon } from '../components/Icons'
 import { useProgress } from '../store/ProgressContext'
-import { JOURNEY_STATIONS, JOURNEY_TITLE, OLD_STICKERS, taskPath } from '../data/journey'
-import { loadJourney, markStickerClaimed, isTaskDone, stationStates } from '../lib/journey'
+import { JOURNEYS, OLD_STICKERS, taskPath } from '../data/journey'
+import { loadJourney, markStickerClaimed, isTaskDone, isStationDone, stationStates } from '../lib/journey'
 import { XP_REWARDS } from '../lib/gamification'
 import { speakChinese } from '../lib/tts'
 import { playCelebrate } from '../lib/sfx'
@@ -99,7 +99,10 @@ function StationSheet({ station, state, journey, progress, onClose, onClaim }) {
                     }`}
                   >
                     <span className="text-lg">{ok ? '✅' : '⬜'}</span>
-                    <span className="flex-1">{t.label}</span>
+                    <span className="flex-1">
+                      {t.label}
+                      {t.optional && <span className="block text-xs opacity-70">Hơi khó, không bắt buộc</span>}
+                    </span>
                     <span className="text-gray-400">›</span>
                   </Link>
                 )
@@ -151,15 +154,23 @@ export default function JourneyPage() {
   // Giu ga dang mo tren dia chi de bam vao nhiem vu roi quay lai van thay bang chi tiet.
   const [params, setParams] = useSearchParams()
   const openKey = params.get('ga')
-  const states = stationStates(progress)
+  const doneIn = (j) => j.stations.filter((st) => isStationDone(st, progress)).length
+  // Khong chon thi mo chuyen dang di do, khong co thi chuyen dau tien chua xong
+  const trip =
+    JOURNEYS.find((j) => j.key === params.get('chuyen')) ??
+    JOURNEYS.find((j) => j.stations.some((st) => st.key === openKey)) ??
+    JOURNEYS.find((j) => doneIn(j) < j.stations.length) ??
+    JOURNEYS[0]
+  const { stations } = trip
+  const states = stationStates(stations, progress)
   const doneCount = states.filter((s) => s === 'done').length
   const stars = journey.roleplayDone.length
   const oldStickers = Object.keys(OLD_STICKERS).filter((k) => journey.claimed.includes(k))
   // Chua them cho trong duoi cung vi nhan ga cuoi co the xuong 2 dong.
-  const height = JOURNEY_STATIONS.length * ROW_H + 28
+  const height = stations.length * ROW_H + 28
 
-  const openIndex = JOURNEY_STATIONS.findIndex((s) => s.key === openKey)
-  const setOpen = (key) => setParams(key ? { ga: key } : {}, { replace: true })
+  const openIndex = stations.findIndex((s) => s.key === openKey)
+  const setOpen = (key) => setParams(key ? { chuyen: trip.key, ga: key } : { chuyen: trip.key }, { replace: true })
 
   function handleClaim(station) {
     setJourney(markStickerClaimed(station.key))
@@ -174,21 +185,41 @@ export default function JourneyPage() {
         <h1 className="text-xl text-brand-800">Hành trình</h1>
       </div>
 
+      <div className="mb-3 grid grid-cols-4 gap-2">
+        {JOURNEYS.map((j) => {
+          const n = doneIn(j)
+          return (
+            <button
+              key={j.key}
+              onClick={() => setParams({ chuyen: j.key }, { replace: true })}
+              aria-pressed={j === trip}
+              className={`rounded-xl px-1 py-2 text-center ${j === trip ? 'bg-brand-700 text-white' : 'bg-white text-gray-700 shadow-sm'}`}
+            >
+              <span className="block text-xl">{j.icon}</span>
+              <span className="block text-[11px] leading-tight">{j.place}</span>
+              <span className={`block text-[11px] ${j === trip ? 'text-white/80' : 'text-gray-500'}`}>
+                {n === j.stations.length ? '✅' : `${n}/${j.stations.length}`}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
       <div className="rounded-2xl bg-gradient-to-br from-sky-500 to-brand-600 p-4 text-white shadow-sm">
-        <p className="text-xs text-white/80">Bạn đi chơi ở 上海 Thượng Hải</p>
-        <p className="text-lg font-semibold">{JOURNEY_TITLE}</p>
+        <p className="text-xs text-white/80">Bạn đi chơi ở {trip.hanziPlace} {trip.place}</p>
+        <p className="text-lg font-semibold">{trip.title}</p>
         <div className="mt-2 flex items-center gap-3 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/30">
             <div
               className="h-full rounded-full bg-sun-200"
-              style={{ width: `${(doneCount / JOURNEY_STATIONS.length) * 100}%` }}
+              style={{ width: `${(doneCount / stations.length) * 100}%` }}
             />
           </div>
-          <span>{doneCount}/{JOURNEY_STATIONS.length} ga</span>
+          <span>{doneCount}/{stations.length} ga</span>
           <span>⭐ {stars}</span>
         </div>
-        <div className="mt-3 flex justify-between gap-1">
-          {JOURNEY_STATIONS.map((s) => (
+        <div className="mt-3 flex gap-1">
+          {stations.map((s) => (
             <span
               key={s.key}
               title={s.sticker.label}
@@ -201,7 +232,7 @@ export default function JourneyPage() {
           ))}
         </div>
         {oldStickers.length > 0 && (
-          <p className="mt-3 text-xs text-white/80">Sticker chuyến trước: {oldStickers.map((k) => OLD_STICKERS[k].icon).join(' ')}</p>
+          <p className="mt-3 text-xs text-white/80">Sticker nghề môi giới: {oldStickers.map((k) => OLD_STICKERS[k].icon).join(' ')}</p>
         )}
       </div>
 
@@ -216,7 +247,7 @@ export default function JourneyPage() {
           aria-hidden="true"
         >
           <path
-            d={pathD(JOURNEY_STATIONS.length)}
+            d={pathD(stations.length)}
             fill="none"
             stroke="#cbd5e1"
             strokeWidth="6"
@@ -226,7 +257,7 @@ export default function JourneyPage() {
           />
         </svg>
 
-        {JOURNEY_STATIONS.map((s, i) => {
+        {stations.map((s, i) => {
           const state = states[i]
           const left = xOf(i)
           return (
@@ -263,7 +294,7 @@ export default function JourneyPage() {
 
       {openIndex >= 0 && (
         <StationSheet
-          station={JOURNEY_STATIONS[openIndex]}
+          station={stations[openIndex]}
           state={states[openIndex]}
           journey={journey}
           progress={progress}

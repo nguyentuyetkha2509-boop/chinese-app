@@ -1,5 +1,4 @@
 import { loadJSON, saveJSON } from './storage'
-import { JOURNEY_STATIONS } from '../data/journey'
 
 // Tien do rieng cua ban do: chi giu phan khong suy ra duoc tu tien do cu
 // (nhap vai AI da lam va sticker da nhan). Nhiem vu chu de/hoi thoai doc thang
@@ -34,14 +33,14 @@ export function isTaskDone(task, { completedTopics, completedDialogues, spokenDi
 }
 
 export function isStationDone(station, progress) {
-  return station.tasks.every((t) => isTaskDone(t, progress))
+  return station.tasks.every((t) => t.optional || isTaskDone(t, progress))
 }
 
 // Ga dau luon mo; cac ga sau mo khi ga truoc da xong nhiem vu bat buoc,
 // de nguoi hoc di theo mot con duong thay vi lac giua nhieu lua chon.
-export function stationStates(progress) {
+export function stationStates(stations, progress) {
   let prevDone = true
-  return JOURNEY_STATIONS.map((s) => {
+  return stations.map((s) => {
     const done = isStationDone(s, progress)
     const state = done ? 'done' : prevDone ? 'current' : 'locked'
     prevDone = done

@@ -281,7 +281,7 @@ export default function HomePage() {
     if (to === '/cham-bai-viet') return 'AI chấm và sửa câu văn bạn viết'
     if (to === '/so-do-chu') return '1 chữ mở ra 10 từ, kèm ví dụ'
     if (to === '/thi-thu') return 'Đề đầy đủ, chấm điểm và giải thích từng câu'
-    if (to === '/hanh-trinh') return '5 ngày du lịch Thượng Hải'
+    if (to === '/hanh-trinh') return 'Du lịch 7 nơi ở Trung Quốc'
     return null
   }
 

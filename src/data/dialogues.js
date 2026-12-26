@@ -1,6 +1,7 @@
 import { BROKER_DIALOGUES } from './dialoguesBroker'
 import { PATH_DIALOGUES } from './dialoguesPath'
 import { TRAVEL_DIALOGUES } from './dialoguesTravel'
+import { CITY_DIALOGUES } from './dialoguesCities'
 
 // Hoi thoai ngan theo tinh huong thuc te, tu soan va kiem tra pinyin/thanh dieu
 // thu cong (giong cach lam vi du cau da co), giup thay tieng Trung duoc dung
@@ -276,13 +277,10 @@ const DIALOGUES = [
 ]
 
 // Xep tu de den kho trong tung nhom. Bai khong ghi group thi thuoc nhom doi song.
-const isBeginner = (d) => d.level === 'HSK1-2'
-const LIFE = DIALOGUES.filter((d) => d.group !== 'realestate')
-const LIFE_DIALOGUES = [...LIFE.filter(isBeginner), ...TRAVEL_DIALOGUES, ...LIFE.filter((d) => !isBeginner(d))]
-
 export const DIALOGUE_GROUPS = [
   { key: 'path', label: '📚 Theo bài', items: PATH_DIALOGUES },
-  { key: 'life', label: '☕ Đời sống', items: LIFE_DIALOGUES },
+  { key: 'life', label: '☕ Đời sống', items: DIALOGUES.filter((d) => d.group !== 'realestate') },
+  { key: 'travel', label: '✈️ Du lịch', items: [...TRAVEL_DIALOGUES, ...CITY_DIALOGUES] },
   { key: 'realestate', label: '🏠 Môi giới', items: [...BROKER_DIALOGUES, ...DIALOGUES.filter((d) => d.group === 'realestate')] }
 ]
 const ALL_DIALOGUES = DIALOGUE_GROUPS.flatMap((g) => g.items)
