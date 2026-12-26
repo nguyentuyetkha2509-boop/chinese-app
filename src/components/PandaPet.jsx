@@ -1,6 +1,7 @@
 import { BODY_SCALE, headShift } from '../lib/petShape'
 import { BODY_ITEMS, HAND_ITEMS, PAL_ITEMS } from './petArt/body'
 import { HEAD_ITEMS } from './petArt/head'
+import { MORE_ITEMS } from './petArt/moreOutfits'
 import { BACK_ITEMS, FACE_ITEMS, NECK_ITEMS } from './petArt/wear'
 
 const INK = '#33284a'
@@ -51,15 +52,15 @@ export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty =
       <ellipse cx="100" cy="214" rx={62 * body} ry="7" fill={INK} opacity="0.15" />
       <g className="pet-breathe">
         <g transform={`translate(100 212) scale(${body}) translate(-100 -212)`}>
-          {BACK_ITEMS[worn.back]}
+          {BACK_ITEMS[worn.back] || MORE_ITEMS[worn.back]}
           {stage === 4 && !worn.back && (
             <path className="pet-cape" d="M62 138 q-34 34 -36 70 q34 -12 74 -6 q40 -6 74 6 q-2 -36 -36 -70z" fill="#dc2626" stroke="#991b1b" strokeWidth="3" />
           )}
           <ellipse cx="100" cy="168" rx="50" ry="43" fill="#fff" stroke={INK} strokeWidth="4" />
           <path d="M56 146 q44 -26 88 0 q-6 -16 -44 -18 q-38 2 -44 18z" fill={INK} />
-          {BODY_ITEMS[worn.body]}
+          {BODY_ITEMS[worn.body] || MORE_ITEMS[worn.body]}
           <g className="pet-arm-l"><ellipse cx="56" cy="165" rx="14" ry="25" transform="rotate(24 56 165)" fill={INK} /></g>
-          <g className={`pet-arm-r ${worn.hand ? 'pet-arm-hold' : ''}`}><ellipse cx="144" cy="165" rx="14" ry="25" transform="rotate(-24 144 165)" fill={INK} />{HAND_ITEMS[worn.hand]}</g>
+          <g className={`pet-arm-r ${worn.hand ? 'pet-arm-hold' : ''}`}><ellipse cx="144" cy="165" rx="14" ry="25" transform="rotate(-24 144 165)" fill={INK} />{HAND_ITEMS[worn.hand] || MORE_ITEMS[worn.hand]}</g>
           {[68, 132].map((x) => (
             <g key={x}>
               <ellipse cx={x} cy="200" rx="22" ry="17" fill={INK} />
@@ -69,7 +70,7 @@ export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty =
           ))}
         </g>
         <g transform={`translate(0 ${headShift(stage)})`}>
-          {NECK_ITEMS[worn.neck]}
+          {NECK_ITEMS[worn.neck] || MORE_ITEMS[worn.neck]}
           <g className="pet-ears">
             {[50, 150].map((x) => (
               <g key={x}>
@@ -94,8 +95,8 @@ export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty =
               <circle cx="100" cy="46" r="8" fill="#fbbf24" />
             </g>
           )}
-          {FACE_ITEMS[worn.face]}
-          {HEAD_ITEMS[worn.head]}
+          {FACE_ITEMS[worn.face] || MORE_ITEMS[worn.face]}
+          {HEAD_ITEMS[worn.head] || MORE_ITEMS[worn.head]}
           {dirty && (
             <g fill="#a16207" opacity="0.55">
               <path d="M124 52 q12 -6 16 4 q4 10 -8 9 q-13 0 -8 -13z" />
@@ -105,7 +106,7 @@ export default function PandaPet({ mood = 'happy', stage = 0, worn = {}, dirty =
           )}
         </g>
       </g>
-      {PAL_ITEMS[worn.pal]}
+      {PAL_ITEMS[worn.pal] || MORE_ITEMS[worn.pal]}
     </svg>
   )
 }

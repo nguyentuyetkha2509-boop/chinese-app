@@ -1,13 +1,13 @@
 // Kinh va mat na (FACE), do quang co (NECK, nam sau dau), do deo lung (BACK, nam sau than).
 // Ve nua trai roi lat guong sang phai cho can doi.
-const mirrored = (half) => (
+export const mirrored = (half) => (
   <>
     {half}
     <g transform="translate(200 0) scale(-1 1)">{half}</g>
   </>
 )
 
-const starPoints = (cx, cy, outer, inner) =>
+export const starPoints = (cx, cy, outer, inner) =>
   Array.from({ length: 10 }, (_, i) => {
     const r = i % 2 ? inner : outer
     const a = (i * Math.PI) / 5 - Math.PI / 2

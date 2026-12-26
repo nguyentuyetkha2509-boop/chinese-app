@@ -7,17 +7,17 @@ const RY = 43.5
 const half = (y) => Math.round(RX * Math.sqrt(1 - ((y - 168) / RY) ** 2) * 10) / 10
 
 // Dai vai ngang than tu y1 den y2, hai dau om theo bung, mep vong xuong cho tron.
-const band = (y1, y2, sag = 4) => {
+export const band = (y1, y2, sag = 4) => {
   const a = half(y1)
   const b = half(y2)
   return `M${100 - a} ${y1} Q100 ${y1 + sag * 2} ${100 + a} ${y1} A${RX} ${RY} 0 0 1 ${100 + b} ${y2} Q100 ${y2 + sag * 2} ${100 - b} ${y2} A${RX} ${RY} 0 0 1 ${100 - a} ${y1}z`
 }
 // Than ao tu vai xuong gau o y.
-const top = (y, sag = 4) => {
+export const top = (y, sag = 4) => {
   const b = half(y)
   return `M${100 - b} ${y} A${RX} ${RY} 0 1 1 ${100 + b} ${y} Q100 ${y + sag * 2} ${100 - b} ${y}z`
 }
-const FULL = { cx: 100, cy: 168, rx: RX, ry: RY }
+export const FULL = { cx: 100, cy: 168, rx: RX, ry: RY }
 
 export const BODY_ITEMS = {
   tshirt: (
@@ -136,7 +136,7 @@ export const BODY_ITEMS = {
 }
 
 // Ban chan de len can cam cho ra dang nam chat, cung mau voi canh tay nen lien khoi.
-const paw = (
+export const paw = (
   <g>
     <ellipse cx="154" cy="179" rx="10" ry="8.5" fill={INK} />
     <path d="M157 174 q5 1 5 5 M154 179 q5 1 5 5" fill="none" stroke="#6b5a8a" strokeWidth="2" strokeLinecap="round" />
@@ -250,7 +250,7 @@ export const HAND_ITEMS = {
 }
 
 // Mat hai cham sang va ma hong dung chung cho cac ban nho.
-const face = (x, y, gap = 6, r = 3) => (
+export const face = (x, y, gap = 6, r = 3) => (
   <g stroke="none">
     <ellipse cx={x - gap - 3.5} cy={y + 5.5} rx="3" ry="2" fill="#fb7185" opacity="0.7" />
     <ellipse cx={x + gap + 3.5} cy={y + 5.5} rx="3" ry="2" fill="#fb7185" opacity="0.7" />

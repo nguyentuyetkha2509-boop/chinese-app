@@ -1,5 +1,6 @@
 import { BODY_WARDROBE } from './wardrobeBody'
 import { HEAD_WARDROBE } from './wardrobeHead'
+import { MORE_WARDROBE } from './wardrobeMore'
 import { ROOM_WARDROBE } from './wardrobeRooms'
 import { WEAR_WARDROBE } from './wardrobeWear'
 
@@ -32,7 +33,7 @@ export const SLOTS = [
   { key: 'pal', label: 'Bạn nhỏ', hanzi: '朋友' },
   { key: 'room', label: 'Khung cảnh', hanzi: '地方' }
 ]
-export const ITEMS = [...HEAD_WARDROBE, ...WEAR_WARDROBE, ...BODY_WARDROBE, ...ROOM_WARDROBE]
+export const ITEMS = [...HEAD_WARDROBE, ...WEAR_WARDROBE, ...BODY_WARDROBE, ...ROOM_WARDROBE, ...MORE_WARDROBE]
 
 export const STAGES = [
   { min: 0, name: 'Gấu sơ sinh' },

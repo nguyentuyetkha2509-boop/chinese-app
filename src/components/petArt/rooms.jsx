@@ -1,21 +1,21 @@
 // Khung canh sau lung gau, khung 400 x 340, cat bot hai ben va phia tren tuy man hinh.
-const range = (n) => Array.from({ length: n }, (_, i) => i)
+export const range = (n) => Array.from({ length: n }, (_, i) => i)
 
 // Hinh nho dung lai trong nhieu canh. Khi can vua dat cho vua chuyen dong thi g ngoai dat cho,
 // g trong gan lop pet-*, vi hoat canh CSS de len thuoc tinh transform.
-const cloud = (x, y, k = 1, fill = '#fff') => (
+export const cloud = (x, y, k = 1, fill = '#fff') => (
   <g key={`c${x}-${y}`} transform={`translate(${x} ${y}) scale(${k})`}>
     <g className="pet-drift" fill={fill}><ellipse rx="36" ry="12" /><circle cx="-10" cy="-8" r="13" /><circle cx="10" cy="-11" r="16" /></g>
   </g>
 )
-const flower = (x, y, color, k = 1) => (
+export const flower = (x, y, color, k = 1) => (
   <g key={`f${x}-${y}`} transform={`translate(${x} ${y}) scale(${k})`}>
     <path d="M0 0 v34 M0 24 q-12 -2 -14 -12 M0 28 q12 -2 14 -12" fill="none" stroke="#15803d" strokeWidth="4" strokeLinecap="round" />
     {range(5).map((i) => <circle key={i} cx={9 * Math.sin(i * 1.2566)} cy={-9 * Math.cos(i * 1.2566)} r="7.5" fill={color} />)}
     <circle r="6" fill="#fde047" />
   </g>
 )
-const butterfly = (x, y, color, dark, delay) => (
+export const butterfly = (x, y, color, dark, delay) => (
   <g key={`b${x}`} transform={`translate(${x} ${y})`}>
     <g className="pet-drift" style={{ animationDelay: `${delay}s` }}>
       <path d="M0 0 q-20 -20 -20 -2 q0 10 20 4 q-14 4 -11 13 q6 7 11 -11 q5 18 11 11 q3 -9 -11 -13 q20 6 20 -4 q0 -18 -20 2z" fill={color} stroke={dark} strokeWidth="2" strokeLinejoin="round" />
@@ -23,7 +23,7 @@ const butterfly = (x, y, color, dark, delay) => (
     </g>
   </g>
 )
-const lantern = (x, y, k = 1, char) => (
+export const lantern = (x, y, k = 1, char) => (
   <g key={`l${x}-${y}`} transform={`translate(${x} ${y}) scale(${k})`}>
     <g className="pet-sway" style={{ animationDelay: `${-x / 50}s` }}>
       <path d="M0 -26 v10 M0 18 v20 M-5 20 v13 M5 20 v13" stroke="#facc15" strokeWidth="3" strokeLinecap="round" />
@@ -43,10 +43,10 @@ const fish = (x, y, color, dark, dir, delay) => (
   </g>
 )
 // Mai ngoi cong kieu Trung Quoc: cx tam, y mep duoi, w nua chieu rong
-const roof = (cx, y, w, h, fill, dark) => (
+export const roof = (cx, y, w, h, fill, dark) => (
   <path key={`r${cx}-${y}`} d={`M${cx - w} ${y - 9} q${w * 0.35} -2 ${w * 0.5} ${-h + 9} h${w} q${w * 0.15} ${h - 11} ${w * 0.5} ${h - 9} q-4 11 -16 9 h${-2 * w + 32} q-12 2 -16 -9z`} fill={fill} stroke={dark} strokeWidth="2.5" strokeLinejoin="round" />
 )
-const heart = (x, y, fill) => <path key={`t${x}-${y}`} d={`M${x} ${y + 7} q-11 -7 -7 -12 q4 -4 7 1 q3 -5 7 -1 q4 5 -7 12z`} fill={fill} />
+export const heart = (x, y, fill) => <path key={`t${x}-${y}`} d={`M${x} ${y + 7} q-11 -7 -7 -12 q4 -4 7 1 q3 -5 7 -1 q4 5 -7 12z`} fill={fill} />
 const BOOKS = ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#a78bfa', '#fb923c', '#f472b6']
 
 export const SCENES = {
