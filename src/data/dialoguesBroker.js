@@ -9,6 +9,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK2',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '喂，您好！请问是王先生吗？', pinyin: 'Wéi, nín hǎo! Qǐngwèn shì Wáng xiānsheng ma?', meaning: 'Alo, chào anh! Xin hỏi có phải anh Vương không ạ?' },
       { speaker: 'B', hanzi: '是我。你是哪位？', pinyin: 'Shì wǒ. Nǐ shì nǎ wèi?', meaning: 'Tôi đây. Bạn là ai?' },
@@ -27,6 +28,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK2',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '您好，请坐！您想买房子还是租房子？', pinyin: 'Nín hǎo, qǐng zuò! Nín xiǎng mǎi fángzi háishi zū fángzi?', meaning: 'Chào chị, mời chị ngồi! Chị muốn mua nhà hay thuê nhà ạ?' },
       { speaker: 'B', hanzi: '我想租房子。', pinyin: 'Wǒ xiǎng zū fángzi.', meaning: 'Tôi muốn thuê nhà.' },
@@ -46,6 +48,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK2',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'B', hanzi: '喂，小李，我到地铁站了。怎么走？', pinyin: 'Wéi, Xiǎo Lǐ, wǒ dào dìtiězhàn le. Zěnme zǒu?', meaning: 'Alo, Tiểu Lý, tôi tới ga tàu điện ngầm rồi. Đi thế nào?' },
       { speaker: 'A', hanzi: '您从二号出口出来，往右走。', pinyin: 'Nín cóng èr hào chūkǒu chūlai, wǎng yòu zǒu.', meaning: 'Anh ra cửa số hai rồi đi về bên phải ạ.' },
@@ -64,6 +67,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK3',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '请进！这套房子九十平方米，有三个房间。', pinyin: 'Qǐngjìn! Zhè tào fángzi jiǔshí píngfāngmǐ, yǒu sān gè fángjiān.', meaning: 'Mời vào ạ! Căn này 90 mét vuông, có ba phòng.' },
       { speaker: 'B', hanzi: '客厅很大，也很干净。这是几楼？', pinyin: 'Kètīng hěn dà, yě hěn gānjìng. Zhè shì jǐ lóu?', meaning: 'Phòng khách rộng, lại sạch sẽ. Đây là tầng mấy?' },
@@ -82,6 +86,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK3',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'B', hanzi: '这套房子的房租一个月多少钱？', pinyin: 'Zhè tào fángzi de fángzū yí gè yuè duōshao qián?', meaning: 'Tiền thuê căn này một tháng bao nhiêu?' },
       { speaker: 'A', hanzi: '一个月四千五百块，水费和电费自己付。', pinyin: 'Yí gè yuè sìqiān wǔbǎi kuài, shuǐfèi hé diànfèi zìjǐ fù.', meaning: 'Một tháng 4.500 tệ, tiền nước và tiền điện tự trả ạ.' },
@@ -100,6 +105,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK3',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'B', hanzi: '这套房子我很喜欢，可是价格有点儿高。', pinyin: 'Zhè tào fángzi wǒ hěn xǐhuan, kěshì jiàgé yǒudiǎnr gāo.', meaning: 'Căn này tôi rất thích, nhưng giá hơi cao.' },
       { speaker: 'A', hanzi: '我能理解。您打算花多少钱？', pinyin: 'Wǒ néng lǐjiě. Nín dǎsuàn huā duōshao qián?', meaning: 'Em hiểu ạ. Anh dự định chi khoảng bao nhiêu?' },
@@ -118,6 +124,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK4',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Chủ nhà' },
+    me: 'A',
     lines: [
       { speaker: 'B', hanzi: '你好，我有一套房子想卖，你们能帮忙吗？', pinyin: 'Nǐ hǎo, wǒ yǒu yí tào fángzi xiǎng mài, nǐmen néng bāngmáng ma?', meaning: 'Chào em, tôi có căn nhà muốn bán, bên em giúp được không?' },
       { speaker: 'A', hanzi: '当然可以。您的房子在哪儿？面积有多大？', pinyin: 'Dāngrán kěyǐ. Nín de fángzi zài nǎr? Miànjī yǒu duō dà?', meaning: 'Tất nhiên được ạ. Nhà mình ở đâu, diện tích bao nhiêu ạ?' },
@@ -136,6 +143,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK4',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '王女士，您好！上次看的那套房子，您考虑得怎么样了？', pinyin: 'Wáng nǚshì, nín hǎo! Shàngcì kàn de nà tào fángzi, nín kǎolǜ de zěnmeyàng le?', meaning: 'Chào chị Vương! Căn hôm trước xem, chị cân nhắc thế nào rồi ạ?' },
       { speaker: 'B', hanzi: '房子不错，不过我丈夫觉得厨房太小了。', pinyin: 'Fángzi búcuò, búguò wǒ zhàngfu juéde chúfáng tài xiǎo le.', meaning: 'Nhà ổn, nhưng chồng tôi thấy bếp nhỏ quá.' },
@@ -154,6 +162,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK4',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'B', hanzi: '我现在的钱不够，可以向银行贷款吗？', pinyin: 'Wǒ xiànzài de qián búgòu, kěyǐ xiàng yínháng dàikuǎn ma?', meaning: 'Hiện tôi chưa đủ tiền, có thể vay ngân hàng không?' },
       { speaker: 'A', hanzi: '可以。您是第一次买房吗？', pinyin: 'Kěyǐ. Nín shì dì-yī cì mǎi fáng ma?', meaning: 'Được ạ. Anh mua nhà lần đầu phải không?' },
@@ -172,6 +181,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK5',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Chủ nhà' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '李先生，有一位客户对您的房子很感兴趣，今天就能交定金。', pinyin: 'Lǐ xiānsheng, yǒu yí wèi kèhù duì nín de fángzi hěn gǎn xìngqù, jīntiān jiù néng jiāo dìngjīn.', meaning: 'Anh Lý, có một khách rất quan tâm căn nhà của anh, hôm nay có thể đặt cọc luôn.' },
       { speaker: 'B', hanzi: '是吗？他愿意出多少？', pinyin: 'Shì ma? Tā yuànyì chū duōshao?', meaning: 'Vậy à? Họ chịu trả bao nhiêu?' },
@@ -190,6 +200,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK5',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '这是租房合同，签字以前请您仔细看一遍。', pinyin: 'Zhè shì zūfáng hétong, qiānzì yǐqián qǐng nín zǐxì kàn yí biàn.', meaning: 'Đây là hợp đồng thuê nhà, trước khi ký mời chị đọc kỹ một lượt.' },
       { speaker: 'B', hanzi: '合同期限是一年，对吧？到期以后能继续租吗？', pinyin: 'Hétong qīxiàn shì yì nián, duì ba? Dàoqī yǐhòu néng jìxù zū ma?', meaning: 'Thời hạn hợp đồng là một năm, đúng không? Hết hạn có thuê tiếp được không?' },
@@ -208,6 +219,7 @@ export const BROKER_DIALOGUES = [
     level: 'HSK5',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'B', hanzi: '我刚搬进来三天，卫生间就漏水了，你们怎么解决？', pinyin: 'Wǒ gāng bān jìnlai sān tiān, wèishēngjiān jiù lòushuǐ le, nǐmen zěnme jiějué?', meaning: 'Tôi mới dọn vào ba ngày mà nhà vệ sinh đã rò nước, bên bạn giải quyết thế nào?' },
       { speaker: 'A', hanzi: '实在抱歉，给您添麻烦了。现在漏得严重吗？', pinyin: 'Shízài bàoqiàn, gěi nín tiān máfan le. Xiànzài lòu de yánzhòng ma?', meaning: 'Thật sự xin lỗi, đã gây phiền cho anh rồi. Giờ rò có nặng không ạ?' },

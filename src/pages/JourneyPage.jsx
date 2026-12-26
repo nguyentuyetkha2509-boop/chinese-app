@@ -38,7 +38,7 @@ const NODE_STYLE = {
   locked: 'bg-gray-200 ring-4 ring-gray-100 grayscale'
 }
 
-function StationSheet({ station, state, journey, progress, onClose, onClaim }) {
+function StationSheet({ tripKey, station, state, journey, progress, onClose, onClaim }) {
   const roleplayDone = journey.roleplayDone.includes(station.key)
   const claimed = journey.claimed.includes(station.key)
   const locked = state === 'locked'
@@ -94,6 +94,7 @@ function StationSheet({ station, state, journey, progress, onClose, onClaim }) {
                   <Link
                     key={t.ref}
                     to={taskPath(t)}
+                    state={{ journeyPath: `/hanh-trinh?chuyen=${tripKey}&ga=${station.key}` }}
                     className={`flex items-center gap-3 rounded-2xl p-3 text-sm shadow-sm ${
                       ok ? 'bg-emerald-50 text-emerald-800' : 'bg-white ring-1 ring-gray-200 text-gray-800'
                     }`}
@@ -149,8 +150,8 @@ function StationSheet({ station, state, journey, progress, onClose, onClaim }) {
 
 export default function JourneyPage() {
   const { completedTopics, completedDialogues, spokenDialogues, addXp } = useProgress()
-  const progress = { completedTopics, completedDialogues, spokenDialogues }
   const [journey, setJourney] = useState(() => loadJourney())
+  const progress = { completedTopics, completedDialogues, spokenDialogues, claimed: journey.claimed }
   // Giu ga dang mo tren dia chi de bam vao nhiem vu roi quay lai van thay bang chi tiet.
   const [params, setParams] = useSearchParams()
   const openKey = params.get('ga')
@@ -294,6 +295,7 @@ export default function JourneyPage() {
 
       {openIndex >= 0 && (
         <StationSheet
+          tripKey={trip.key}
           station={stations[openIndex]}
           state={states[openIndex]}
           journey={journey}

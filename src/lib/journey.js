@@ -32,8 +32,10 @@ export function isTaskDone(task, { completedTopics, completedDialogues, spokenDi
     : completedTopics.includes(task.ref)
 }
 
+// Da nhan sticker thi ga luon tinh la xong, ke ca khi sau nay ga doi nhiem vu,
+// de nguoi hoc khong bi khoa lai cho da di qua.
 export function isStationDone(station, progress) {
-  return station.tasks.every((t) => t.optional || isTaskDone(t, progress))
+  return progress.claimed.includes(station.key) || station.tasks.every((t) => t.optional || isTaskDone(t, progress))
 }
 
 // Ga dau luon mo; cac ga sau mo khi ga truoc da xong nhiem vu bat buoc,

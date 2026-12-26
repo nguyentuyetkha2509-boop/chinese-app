@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { getTopic, getTopicWords, TOPIC_QUIZ_POOL } from '../data/topics'
 import { getNumberLesson, getNumberLessonWords, NUMBER_QUIZ_POOL } from '../data/numberLessons'
@@ -52,6 +52,8 @@ export default function TopicDetailPage({ kind = 'topic' }) {
 function TopicDetailPageInner({ kind }) {
   const { topicKey } = useParams()
   const source = SOURCES[kind]
+  // Mo tu ban do Hanh trinh thi co duong quay lai dung ga de nhan sticker
+  const journeyPath = useLocation().state?.journeyPath
   const { addXp, markTopicComplete, completedTopics } = useProgress()
   const topic = source.get(topicKey)
   const words = useMemo(() => source.getWords(topicKey), [source, topicKey])
@@ -197,6 +199,11 @@ function TopicDetailPageInner({ kind }) {
           <p className="mt-1 text-white/90">
             Đúng {correctCount}/{quiz.length} câu
           </p>
+          {journeyPath && (
+            <Link to={journeyPath} replace className="mt-4 block rounded-xl bg-white py-3 font-semibold text-brand-700">
+              🗺️ Về Hành trình
+            </Link>
+          )}
           <div className="mt-4 flex gap-2">
             <Link to={source.listPath} className="flex-1 rounded-xl bg-white/20 py-2.5 font-semibold text-white">
               {source.listLabel}

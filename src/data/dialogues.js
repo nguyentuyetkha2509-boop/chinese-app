@@ -12,6 +12,7 @@ const DIALOGUES = [
     icon: '👋',
     title: 'Chào hỏi làm quen',
     level: 'HSK1-2',
+    roles: { A: 'Vương Phương', B: 'Lý Minh' },
     lines: [
       { speaker: 'A', hanzi: '你好！你叫什么名字？', pinyin: 'Nǐ hǎo! Nǐ jiào shénme míngzi?', meaning: 'Chào bạn! Bạn tên là gì?' },
       { speaker: 'B', hanzi: '我叫李明。你呢？', pinyin: 'Wǒ jiào Lǐ Míng. Nǐ ne?', meaning: 'Tôi tên là Lý Minh. Còn bạn?' },
@@ -24,6 +25,7 @@ const DIALOGUES = [
     icon: '🙋',
     title: 'Hỏi thăm sức khỏe',
     level: 'HSK1-2',
+    roles: { A: 'Người hỏi thăm', B: 'Bạn' },
     lines: [
       { speaker: 'A', hanzi: '你好吗？', pinyin: 'Nǐ hǎo ma?', meaning: 'Bạn khỏe không?' },
       { speaker: 'B', hanzi: '我很好，谢谢。你呢？', pinyin: 'Wǒ hěn hǎo, xièxie. Nǐ ne?', meaning: 'Tôi khỏe, cảm ơn. Còn bạn?' },
@@ -35,6 +37,8 @@ const DIALOGUES = [
     icon: '🛍️',
     title: 'Mua đồ, hỏi giá',
     level: 'HSK1-2',
+    roles: { A: 'Bạn', B: 'Người bán' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '这个多少钱？', pinyin: 'Zhège duōshao qián?', meaning: 'Cái này bao nhiêu tiền?' },
       { speaker: 'B', hanzi: '二十块。', pinyin: 'Èrshí kuài.', meaning: 'Hai mươi đồng.' },
@@ -47,6 +51,7 @@ const DIALOGUES = [
     icon: '🍽️',
     title: 'Gọi món ăn',
     level: 'HSK1-2',
+    roles: { A: 'Bạn đi cùng', B: 'Bạn' },
     lines: [
       { speaker: 'A', hanzi: '你想吃什么？', pinyin: 'Nǐ xiǎng chī shénme?', meaning: 'Bạn muốn ăn gì?' },
       { speaker: 'B', hanzi: '我想吃米饭和菜。你呢？', pinyin: 'Wǒ xiǎng chī mǐfàn hé cài. Nǐ ne?', meaning: 'Tôi muốn ăn cơm và món ăn. Còn bạn?' },
@@ -58,6 +63,8 @@ const DIALOGUES = [
     icon: '🧭',
     title: 'Hỏi đường',
     level: 'HSK1-2',
+    roles: { A: 'Bạn', B: 'Người đi đường' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '请问，医院在哪儿？', pinyin: 'Qǐngwèn, yīyuàn zài nǎr?', meaning: 'Xin hỏi, bệnh viện ở đâu?' },
       { speaker: 'B', hanzi: '在前面，不远。', pinyin: 'Zài qiánmiàn, bù yuǎn.', meaning: 'Ở phía trước, không xa.' },
@@ -70,6 +77,7 @@ const DIALOGUES = [
     icon: '📅',
     title: 'Hẹn gặp mặt',
     level: 'HSK1-2',
+    roles: { A: 'Người rủ', B: 'Bạn' },
     lines: [
       { speaker: 'A', hanzi: '你今天忙吗？', pinyin: 'Nǐ jīntiān máng ma?', meaning: 'Hôm nay bạn có bận không?' },
       { speaker: 'B', hanzi: '不忙。你想做什么？', pinyin: 'Bù máng. Nǐ xiǎng zuò shénme?', meaning: 'Không bận. Bạn muốn làm gì?' },
@@ -82,6 +90,7 @@ const DIALOGUES = [
     icon: '🌦️',
     title: 'Nói về thời tiết',
     level: 'HSK1-2',
+    roles: { A: 'Bạn cùng phòng', B: 'Bạn' },
     lines: [
       { speaker: 'A', hanzi: '今天天气怎么样？', pinyin: 'Jīntiān tiānqì zěnmeyàng?', meaning: 'Hôm nay thời tiết thế nào?' },
       { speaker: 'B', hanzi: '今天很冷，下雪了。', pinyin: 'Jīntiān hěn lěng, xiàxuě le.', meaning: 'Hôm nay rất lạnh, có tuyết rơi.' },
@@ -93,6 +102,7 @@ const DIALOGUES = [
     icon: '👨‍👩‍👧',
     title: 'Giới thiệu gia đình',
     level: 'HSK1-2',
+    roles: { A: 'Bạn mới quen', B: 'Bạn' },
     lines: [
       { speaker: 'A', hanzi: '你家有几口人？', pinyin: 'Nǐ jiā yǒu jǐ kǒu rén?', meaning: 'Nhà bạn có mấy người?' },
       { speaker: 'B', hanzi: '我家有四口人：爸爸、妈妈、哥哥和我。', pinyin: 'Wǒjiā yǒu sì kǒu rén: bàba, māma, gēge hé wǒ.', meaning: 'Nhà tôi có bốn người: bố, mẹ, anh trai và tôi.' },
@@ -105,6 +115,7 @@ const DIALOGUES = [
     icon: '📞',
     title: 'Gọi điện thoại',
     level: 'HSK1-2',
+    roles: { A: 'Lý Minh', B: 'Vương Phương' },
     lines: [
       { speaker: 'A', hanzi: '喂，你好，是王芳吗？', pinyin: 'Wéi, nǐ hǎo, shì Wáng Fāng ma?', meaning: 'Alo, xin chào, có phải Vương Phương không?' },
       { speaker: 'B', hanzi: '是，我是。你是谁？', pinyin: 'Shì, wǒ shì. Nǐ shì shéi?', meaning: 'Đúng, là tôi. Bạn là ai?' },
@@ -117,6 +128,7 @@ const DIALOGUES = [
     icon: '📖',
     title: 'Học tiếng Trung',
     level: 'HSK1-2',
+    roles: { A: 'Người Trung Quốc', B: 'Bạn' },
     lines: [
       { speaker: 'A', hanzi: '你会说汉语吗？', pinyin: 'Nǐ huì shuō Hànyǔ ma?', meaning: 'Bạn biết nói tiếng Hán không?' },
       { speaker: 'B', hanzi: '我会说一点儿。', pinyin: 'Wǒ huì shuō yìdiǎnr.', meaning: 'Tôi biết nói một chút.' },
@@ -129,6 +141,8 @@ const DIALOGUES = [
     icon: '🚕',
     title: 'Đi taxi',
     level: 'HSK1-2',
+    roles: { A: 'Bạn', B: 'Bác tài' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '师傅，我要去火车站。', pinyin: 'Shīfu, wǒ yào qù huǒchēzhàn.', meaning: 'Bác tài, tôi muốn đi ga tàu.' },
       { speaker: 'B', hanzi: '好的，请上车。', pinyin: 'Hǎo de, qǐng shàng chē.', meaning: 'Được, mời lên xe.' },
@@ -141,6 +155,7 @@ const DIALOGUES = [
     icon: '🎂',
     title: 'Sinh nhật',
     level: 'HSK1-2',
+    roles: { A: 'Người có sinh nhật', B: 'Người chúc mừng' },
     lines: [
       { speaker: 'A', hanzi: '今天是我的生日。', pinyin: 'Jīntiān shì wǒ de shēngrì.', meaning: 'Hôm nay là sinh nhật tôi.' },
       { speaker: 'B', hanzi: '生日快乐！', pinyin: 'Shēngrì kuàilè!', meaning: 'Chúc mừng sinh nhật!' },
@@ -155,6 +170,7 @@ const DIALOGUES = [
     level: 'HSK7-9',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '王先生，您好！欢迎光临，这套房子就是我昨天在电话里向您介绍的那一套。', pinyin: 'Wáng xiānsheng, nín hǎo! Huānyíng guānglín, zhè tào fángzi jiùshì wǒ zuótiān zài diànhuà lǐ xiàng nín jièshào de nà yí tào.', meaning: 'Chào anh Vương! Hoan nghênh anh, căn này chính là căn hôm qua tôi đã giới thiệu với anh qua điện thoại.' },
       { speaker: 'B', hanzi: '看起来采光不错，不过小区好像有点旧了，房龄多少年了？', pinyin: 'Kànqǐlái cǎiguāng búcuò, búguò xiǎoqū hǎoxiàng yǒudiǎn jiù le, fánglíng duōshao nián le?', meaning: 'Trông lấy sáng khá tốt, nhưng khu dân cư hình như hơi cũ rồi, tuổi nhà bao nhiêu năm rồi?' },
@@ -177,6 +193,7 @@ const DIALOGUES = [
     level: 'HSK7-9',
     group: 'realestate',
     roles: { A: 'Môi giới', B: 'Khách' },
+    me: 'A',
     lines: [
       { speaker: 'A', hanzi: '李女士，这是买卖合同的初稿，请您仔细阅读每一项条款，有不明白的地方随时问我。', pinyin: 'Lǐ nǚshì, zhè shì mǎimài hétong de chūgǎo, qǐng nín zǐxì yuèdú měi yí xiàng tiáokuǎn, yǒu bù míngbai de dìfang suíshí wèn wǒ.', meaning: 'Chị Lý, đây là bản thảo hợp đồng mua bán, mời chị đọc kỹ từng điều khoản, chỗ nào chưa rõ cứ hỏi tôi bất cứ lúc nào.' },
       { speaker: 'B', hanzi: '好的。第三条写着定金是二十万，如果我反悔，定金就不退了，对吗？', pinyin: 'Hǎo de. Dì sān tiáo xiězhe dìngjīn shì èrshí wàn, rúguǒ wǒ fǎnhuǐ, dìngjīn jiù bú tuì le, duì ma?', meaning: 'Vâng. Điều 3 ghi tiền đặt cọc là 200 nghìn tệ, nếu tôi đổi ý thì cọc sẽ không được hoàn lại, đúng không?' },
@@ -219,6 +236,7 @@ const DIALOGUES = [
     icon: '💼',
     title: 'Phỏng vấn vị trí quản lý',
     level: 'HSK7-9',
+    roles: { A: 'Nhà tuyển dụng', B: 'Ứng viên' },
     lines: [
       { speaker: 'A', hanzi: '请先做个自我介绍，并谈谈您为什么应聘我们公司的销售经理一职。', pinyin: 'Qǐng xiān zuò ge zìwǒ jièshào, bìng tántan nín wèishénme yìngpìn wǒmen gōngsī de xiāoshòu jīnglǐ yì zhí.', meaning: 'Xin mời anh/chị tự giới thiệu, và cho biết vì sao ứng tuyển vị trí giám đốc kinh doanh của công ty chúng tôi.' },
       { speaker: 'B', hanzi: '好的。我在房地产行业干了十年，先后担任过置业顾问和团队主管，带过二十多人的团队。', pinyin: 'Hǎo de. Wǒ zài fángdìchǎn hángyè gàn le shí nián, xiānhòu dānrèn guo zhìyè gùwèn hé tuánduì zhǔguǎn, dài guo èrshí duō rén de tuánduì.', meaning: 'Vâng. Tôi làm trong ngành bất động sản mười năm, lần lượt đảm nhiệm chuyên viên tư vấn và trưởng nhóm, từng dẫn dắt đội ngũ hơn hai mươi người.' },
@@ -239,6 +257,7 @@ const DIALOGUES = [
     icon: '🤝',
     title: 'Đàm phán hợp tác kinh doanh',
     level: 'HSK7-9',
+    roles: { A: 'Công ty A', B: 'Công ty B' },
     lines: [
       { speaker: 'A', hanzi: '感谢贵公司百忙之中抽空前来，今天我们就合作的具体条款进行磋商。', pinyin: 'Gǎnxiè guì gōngsī bǎi máng zhī zhōng chōukòng qiánlái, jīntiān wǒmen jiù hézuò de jùtǐ tiáokuǎn jìnxíng cuōshāng.', meaning: 'Cảm ơn quý công ty đã bớt chút thời gian giữa lúc bận rộn tới đây, hôm nay chúng ta sẽ thương thảo các điều khoản cụ thể của việc hợp tác.' },
       { speaker: 'B', hanzi: '客气了。我方对这次合作非常重视，希望能达成互利共赢的协议。', pinyin: 'Kèqi le. Wǒ fāng duì zhè cì hézuò fēicháng zhòngshì, xīwàng néng dáchéng hùlì gòngyíng de xiéyì.', meaning: 'Anh quá khách sáo. Phía chúng tôi rất coi trọng lần hợp tác này, mong đạt được thỏa thuận đôi bên cùng có lợi.' },
@@ -259,6 +278,7 @@ const DIALOGUES = [
     icon: '🤖',
     title: 'Tranh luận về AI và mạng xã hội',
     level: 'HSK7-9',
+    roles: { A: 'Người ủng hộ AI', B: 'Người lo ngại AI' },
     lines: [
       { speaker: 'A', hanzi: '我认为人工智能的普及利大于弊，它能把人从重复劳动中解放出来。', pinyin: 'Wǒ rènwéi réngōng zhìnéng de pǔjí lì dà yú bì, tā néng bǎ rén cóng chóngfù láodòng zhōng jiěfàng chūlái.', meaning: 'Tôi cho rằng việc phổ cập trí tuệ nhân tạo lợi nhiều hơn hại, nó giải phóng con người khỏi lao động lặp đi lặp lại.' },
       { speaker: 'B', hanzi: '话是这么说，但很多岗位会被取代，大量劳动者面临失业，这个代价谁来承担？', pinyin: 'Huà shì zhème shuō, dàn hěn duō gǎngwèi huì bèi qǔdài, dàliàng láodòngzhě miànlín shīyè, zhège dàijià shéi lái chéngdān?', meaning: 'Nói thì nói vậy, nhưng nhiều vị trí sẽ bị thay thế, rất đông người lao động đối mặt thất nghiệp, cái giá này ai gánh?' },

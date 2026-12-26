@@ -47,11 +47,11 @@ const SHANGHAI_STATIONS = [
     name: 'Đi taxi vào phố',
     hanziName: '坐出租车',
     story:
-      'Ra khỏi sân bay, bạn vẫy một chiếc taxi. Bác tài vui tính hỏi bạn đi đâu. Nhớ hỏi mất bao lâu, rồi ngắm thành phố qua cửa kính.',
+      'Ra khỏi sân bay, bạn vẫy một chiếc taxi. Bác tài vui tính hỏi bạn đi đâu. Nhớ hỏi mất bao lâu nhé. Xuống xe chưa thấy khách sạn đâu, bạn hỏi thêm một người đi đường.',
     phrase: { hanzi: '师傅，我要去这个地方。', pinyin: 'Shīfu, wǒ yào qù zhège dìfang.', meaning: 'Bác tài ơi, tôi muốn đến chỗ này.' },
     tasks: [
-      { type: 'dialogue', ref: 'taxi', label: 'Hội thoại: Đi taxi' },
-      { type: 'dialogue', ref: 'direction', label: 'Hội thoại: Hỏi đường' }
+      { type: 'dialogue', ref: 'dl-taxi-san-bay', label: 'Hội thoại: Taxi từ sân bay' },
+      { type: 'dialogue', ref: 'dl-hoi-duong', label: 'Hội thoại: Hỏi đường tới khách sạn' }
     ],
     sticker: { icon: '🚕', label: '出租车 · Taxi' },
     roleplay: {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { getDialogue } from '../data/dialogues'
 import { useProgress } from '../store/ProgressContext'
@@ -22,6 +22,8 @@ function DialogueDetailPageInner() {
   const dialogue = getDialogue(dialogueKey)
   const { completedDialogues, spokenDialogues, markDialogueComplete, markDialogueSpoken, addXp } = useProgress()
   const [role, setRole] = useState(null)
+  // Mo tu ban do Hanh trinh thi co duong quay lai dung ga de nhan sticker
+  const journeyPath = useLocation().state?.journeyPath
   const done = dialogue ? completedDialogues.includes(dialogue.key) : false
 
   const { playingAll, activeLine, failed, playAll, stop, setActiveLine } = useSequencePlayer({
@@ -43,6 +45,7 @@ function DialogueDetailPageInner() {
     )
   }
 
+  const me = dialogue.me ?? 'B'
   const spoken = spokenDialogues.includes(dialogue.key)
 
   if (role) {
@@ -105,10 +108,10 @@ function DialogueDetailPageInner() {
 
       <div className="space-y-3">
         {dialogue.lines.map((line, i) => {
-          const isA = line.speaker === 'A'
+          const mine = line.speaker === me
           const isActive = activeLine === i
           return (
-            <div key={i} className={`flex ${isA ? 'justify-start' : 'justify-end'}`}>
+            <div key={i} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <button
                 onClick={() => {
                   // Phai dung chuoi "nghe ca doan" truoc. Giua hai cau co khoang
@@ -125,15 +128,18 @@ function DialogueDetailPageInner() {
                   })
                 }}
                 className={`max-w-[80%] rounded-2xl p-3 text-left shadow-sm transition ${
-                  isA ? 'rounded-tl-sm bg-white' : 'rounded-tr-sm bg-brand-600 text-white'
+                  mine ? 'rounded-tr-sm bg-brand-600 text-white' : 'rounded-tl-sm bg-white'
                 } ${isActive ? 'ring-2 ring-candy-400' : ''}`}
               >
+                <p className={`mb-0.5 text-xs ${mine ? 'text-white/80' : 'text-gray-500'}`}>
+                  {dialogue.roles[line.speaker]}
+                </p>
                 <div className="flex items-center gap-2">
-                  <span className={`text-lg ${isA ? 'text-gray-800' : 'text-white'}`}>{line.hanzi}</span>
-                  <VolumeIcon width={18} height={18} className={isA ? 'text-gray-500' : 'text-white/70'} />
+                  <span className={`text-lg ${mine ? 'text-white' : 'text-gray-800'}`}>{line.hanzi}</span>
+                  <VolumeIcon width={18} height={18} className={mine ? 'text-white/70' : 'text-gray-500'} />
                 </div>
-                <p className={`mt-0.5 text-xs ${isA ? 'text-brand-600' : 'text-white/80'}`}>{line.pinyin}</p>
-                <p className={`mt-0.5 text-xs ${isA ? 'text-gray-500' : 'text-white/70'}`}>{line.meaning}</p>
+                <p className={`mt-0.5 text-xs ${mine ? 'text-white/80' : 'text-brand-600'}`}>{line.pinyin}</p>
+                <p className={`mt-0.5 text-xs ${mine ? 'text-white/70' : 'text-gray-500'}`}>{line.meaning}</p>
               </button>
             </div>
           )
@@ -146,11 +152,21 @@ function DialogueDetailPageInner() {
         <div className="mt-3 grid grid-cols-2 gap-2">
           {['A', 'B'].map((r) => (
             <button key={r} onClick={() => startRole(r)} className="rounded-xl bg-teal-600 py-3 text-base text-white">
-              {dialogue.roles?.[r] ?? `Vai ${r}`}
+              {dialogue.roles[r]}
             </button>
           ))}
         </div>
       </div>
+
+      {journeyPath && (done || spoken) && (
+        <Link
+          to={journeyPath}
+          replace
+          className="mt-5 block rounded-xl bg-brand-700 py-3 text-center text-base font-semibold text-white"
+        >
+          🗺️ Về Hành trình
+        </Link>
+      )}
 
       {done && (
         <div className="mt-5 flex gap-3 text-center text-xs">

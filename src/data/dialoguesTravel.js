@@ -1,4 +1,4 @@
-// Hoi thoai du lich cho ban do Hanh trinh (data/journey.js), noi vao nhom doi song o dialogues.js.
+// Hoi thoai du lich cho ban do Hanh trinh (data/journey.js), hien o muc Du lich trong dialogues.js.
 // Vai B luon la nguoi hoc di du lich. Ten rieng va mon an ngoai HSK (外滩, 小笼包, 丝巾) co y giu lai.
 export const TRAVEL_DIALOGUES = [
   {
@@ -16,6 +16,40 @@ export const TRAVEL_DIALOGUES = [
       { speaker: 'B', hanzi: '五天。', pinyin: 'Wǔ tiān.', meaning: 'Năm ngày.' },
       { speaker: 'A', hanzi: '好了。欢迎来上海！', pinyin: 'Hǎo le. Huānyíng lái Shànghǎi!', meaning: 'Xong rồi. Chào mừng đến Thượng Hải!' },
       { speaker: 'B', hanzi: '谢谢！', pinyin: 'Xièxie!', meaning: 'Cảm ơn!' }
+    ]
+  },
+  {
+    key: 'dl-taxi-san-bay',
+    icon: '🚕',
+    title: 'Taxi từ sân bay',
+    level: 'HSK2',
+    roles: { A: 'Bác tài', B: 'Bạn' },
+    lines: [
+      { speaker: 'B', hanzi: '师傅，您好！我要去这个酒店。', pinyin: 'Shīfu, nín hǎo! Wǒ yào qù zhège jiǔdiàn.', meaning: 'Chào bác tài! Cháu muốn đến khách sạn này.' },
+      { speaker: 'A', hanzi: '好的，请上车！你是来旅游的吗？', pinyin: 'Hǎo de, qǐng shàngchē! Nǐ shì lái lǚyóu de ma?', meaning: 'Được, mời lên xe! Cháu đến du lịch à?' },
+      { speaker: 'B', hanzi: '是，我第一次来上海。', pinyin: 'Shì, wǒ dì-yī cì lái Shànghǎi.', meaning: 'Vâng, lần đầu cháu đến Thượng Hải.' },
+      { speaker: 'A', hanzi: '欢迎，欢迎！', pinyin: 'Huānyíng, huānyíng!', meaning: 'Chào mừng, chào mừng!' },
+      { speaker: 'B', hanzi: '师傅，到酒店要多长时间？', pinyin: 'Shīfu, dào jiǔdiàn yào duō cháng shíjiān?', meaning: 'Bác ơi, đến khách sạn mất bao lâu ạ?' },
+      { speaker: 'A', hanzi: '五十分钟。你可以休息一下。', pinyin: 'Wǔshí fēnzhōng. Nǐ kěyǐ xiūxi yíxià.', meaning: 'Năm mươi phút. Cháu nghỉ một chút đi.' },
+      { speaker: 'B', hanzi: '好的，谢谢您！', pinyin: 'Hǎo de, xièxie nín!', meaning: 'Vâng, cảm ơn bác!' },
+      { speaker: 'A', hanzi: '到了！酒店就在前面。', pinyin: 'Dào le! Jiǔdiàn jiù zài qiánmiàn.', meaning: 'Đến rồi! Khách sạn ở ngay phía trước.' }
+    ]
+  },
+  {
+    key: 'dl-hoi-duong',
+    icon: '🧭',
+    title: 'Hỏi đường tới khách sạn',
+    level: 'HSK2',
+    roles: { A: 'Người đi đường', B: 'Bạn' },
+    lines: [
+      { speaker: 'B', hanzi: '请问，这个酒店在哪儿？', pinyin: 'Qǐngwèn, zhège jiǔdiàn zài nǎr?', meaning: 'Xin hỏi, khách sạn này ở đâu ạ?' },
+      { speaker: 'A', hanzi: '往前走，再往右走。', pinyin: 'Wǎng qián zǒu, zài wǎng yòu zǒu.', meaning: 'Đi thẳng, rồi rẽ phải.' },
+      { speaker: 'B', hanzi: '远不远？', pinyin: 'Yuǎn bu yuǎn?', meaning: 'Có xa không ạ?' },
+      { speaker: 'A', hanzi: '不远，走五分钟就到。', pinyin: 'Bù yuǎn, zǒu wǔ fēnzhōng jiù dào.', meaning: 'Không xa, đi năm phút là tới.' },
+      { speaker: 'B', hanzi: '是那个很高的楼吗？', pinyin: 'Shì nàge hěn gāo de lóu ma?', meaning: 'Có phải tòa nhà rất cao kia không ạ?' },
+      { speaker: 'A', hanzi: '不是，酒店在它的旁边。', pinyin: 'Bú shì, jiǔdiàn zài tā de pángbiān.', meaning: 'Không phải, khách sạn ở bên cạnh nó.' },
+      { speaker: 'B', hanzi: '知道了，谢谢您！', pinyin: 'Zhīdào le, xièxie nín!', meaning: 'Tôi biết rồi, cảm ơn anh/chị!' },
+      { speaker: 'A', hanzi: '不客气！', pinyin: 'Bú kèqi!', meaning: 'Không có gì!' }
     ]
   },
   {
