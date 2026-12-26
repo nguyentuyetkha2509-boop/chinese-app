@@ -45,6 +45,8 @@ export const XP_REWARDS = {
   dialogueSpoken: 20,
   caseSolved: 20,
   caseStar: 5,
+  episodeWatched: 20,
+  episodeStar: 5,
   letterComplete: 15,
   grammarQuizCorrect: 5,
   grammarComplete: 10,

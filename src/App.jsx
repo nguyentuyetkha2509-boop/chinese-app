@@ -40,6 +40,7 @@ const ExamPage = lazy(() => import('./pages/ExamPage'))
 const GrammarPage = lazy(() => import('./pages/GrammarPage'))
 const GrammarDetailPage = lazy(() => import('./pages/GrammarDetailPage'))
 const SentenceBuilderPage = lazy(() => import('./pages/SentenceBuilderPage'))
+const SeriesPage = lazy(() => import('./pages/SeriesPage'))
 const HandsFreePage = lazy(() => import('./pages/HandsFreePage'))
 const DictationPage = lazy(() => import('./pages/DictationPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
@@ -123,6 +124,7 @@ export default function App() {
           <Route path="/ngu-phap/:pointKey" element={<GrammarDetailPage />} />
           <Route path="/sap-xep-cau" element={<SentenceBuilderPage />} />
           <Route path="/nghe-chep-chinh-ta" element={<DictationPage />} />
+          <Route path="/phim-bo" element={<SeriesPage />} />
           <Route path="/ranh-tay" element={<HandsFreePage />} />
           <Route path="/cai-dat" element={<SettingsPage />} />
           <Route path="/tro-chuyen-ai" element={<AiChatPage />} />

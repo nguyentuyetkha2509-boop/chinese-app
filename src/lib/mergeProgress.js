@@ -93,7 +93,8 @@ const RULES = {
   lessonStages: (a, b) => mergeMap(a, b, (x, y) => (num(y.done) > num(x.done) ? y : x)),
   journeyProgress: (a, b) => ({ roleplayDone: union(a.roleplayDone, b.roleplayDone), claimed: union(a.claimed, b.claimed) }),
   pandaPet: mergePet,
-  examResults: (a, b) => mergeMap(a, b, mergeExam)
+  examResults: (a, b) => mergeMap(a, b, mergeExam),
+  seriesProgress: (a, b) => mergeMap(a, b, (x, y) => ({ done: maxMap(x.done, y.done) }))
 }
 
 export function mergeProgress(a, b) {

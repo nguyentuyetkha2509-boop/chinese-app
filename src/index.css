@@ -134,7 +134,51 @@ a img,
 @keyframes catch-fall { from { top: -5rem; } to { top: 100%; } }
 .catch-fall { animation: catch-fall linear forwards; }
 
+/* Phim bo */
+@keyframes film-rain { to { transform: translate(-22px, var(--fall)); } }
+.film-rain { animation: film-rain 0.9s linear infinite; }
+@keyframes film-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+.film-sway { animation: film-sway 4.6s ease-in-out infinite; }
+@keyframes film-glow { 50% { opacity: 0.55; } }
+.film-glow { animation: film-glow 4s ease-in-out infinite; }
+.film-twinkle { animation: pet-twinkle 2.6s ease-in-out infinite; }
+@keyframes film-flash { 0%, 88%, 92%, 100% { opacity: 0; } 90%, 94% { opacity: 0.85; } }
+.film-flash { animation: film-flash 6s linear infinite; }
+@keyframes film-loom { from { transform: scale(0.9); } to { transform: scale(1.12); } }
+.film-loom { transform-origin: 200px 320px; animation: film-loom 9s ease-out both; }
+@keyframes film-slide { to { transform: translateX(-400px); } }
+.film-slide { animation: film-slide 20s linear infinite; }
+@keyframes film-shimmer { 50% { transform: translateX(9px); opacity: 0.6; } }
+.film-shimmer { animation: film-shimmer 3.4s ease-in-out infinite; }
+@keyframes film-boat { 50% { transform: translate(24px, 3px); } }
+.film-boat { animation: film-boat 11s ease-in-out infinite; }
+@keyframes film-steam { 0% { opacity: 0; transform: translateY(10px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+.film-steam { animation: film-steam 3s ease-out infinite; }
+@keyframes film-mote { 50% { transform: translate(16px, -40px); opacity: 0.1; } }
+.film-mote { animation: film-mote 9s ease-in-out infinite; }
+@keyframes film-drift { 50% { transform: translateX(60px); } }
+.film-drift { animation: film-drift 16s ease-in-out infinite; }
+@keyframes film-birds { from { transform: translate(-90px, 30px); } to { transform: translate(380px, -60px); } }
+.film-birds { animation: film-birds 24s linear infinite; }
+@keyframes film-petal { from { transform: translate(0, 0) rotate(0); } to { transform: translate(-130px, 640px) rotate(500deg); } }
+.film-petal { transform-box: fill-box; animation: film-petal 9s linear infinite; }
+@keyframes film-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+.film-blink { animation: film-blink 4.4s infinite; }
+@keyframes film-talk { 50% { transform: scaleY(0.35); } }
+.film-talk { animation: film-talk 0.26s ease-in-out infinite; }
+@keyframes film-tear { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(40px); } }
+.film-tear { animation: film-tear 2.6s ease-in infinite; }
+@keyframes film-breathe { 50% { transform: translateY(-3px); } }
+.film-breathe { animation: film-breathe 4s ease-in-out infinite; }
+@keyframes film-enter { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+.film-enter { animation: film-enter 0.45s ease-out both; }
+@keyframes film-fade { from { opacity: 0; } to { opacity: 1; } }
+.film-fade { animation: film-fade 0.7s ease-out both; }
+@keyframes film-zoom { from { transform: scale(1); } to { transform: scale(1.07); } }
+.film-zoom { animation: film-zoom 18s ease-out both; }
+
 /* Chi tat chuyen dong trang tri. catch-fall giu lai vi no la luat choi. */
 @media (prefers-reduced-motion: reduce) {
-  [class*='pet-']:not(.pet-float) { animation: none; }
+  [class*='pet-']:not(.pet-float), [class*='film-'] { animation: none; }
+  .film-flash { opacity: 0; }
 }

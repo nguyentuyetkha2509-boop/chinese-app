@@ -34,6 +34,7 @@ import { buildSessionSteps, getCurrentStep } from '../lib/sessionPlan'
 import { todayKey } from '../lib/date'
 import { useScrollRestoration } from '../lib/useScrollRestoration'
 import HomePetCard from '../components/HomePetCard'
+import HomeSeriesCard from '../components/series/HomeSeriesCard'
 import CelebrationBadge from '../components/CelebrationBadge'
 
 // Chua co anh bieu tuong rieng cho Hanh trinh va So do chu nen tam dung emoji,
@@ -235,6 +236,7 @@ export default function HomePage() {
         <ArrowRightIcon width={32} height={32} />
       </Link>
 
+      <HomeSeriesCard />
       <HomePetCard />
 
       <p className="mb-2 mt-5 text-sm font-semibold text-gray-500">Học thêm mỗi ngày</p>

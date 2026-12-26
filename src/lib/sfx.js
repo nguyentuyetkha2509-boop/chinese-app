@@ -209,3 +209,15 @@ export function playBurp() {
     ;[150, 130, 118, 105].forEach((f, i) => tone(audioCtx, f, now + i * 0.07, 0.1, { type: 'sawtooth', level: BASE_LEVEL * 1.3 }))
   })
 }
+
+// Tieng dong trong phim bo
+const FILM_SOUNDS = {
+  rain: () => noise(1.6, 3200, 0.12),
+  thunder: () => { noise(1.3, 90, 0.9); noise(0.35, 700, 0.18) },
+  knock: () => playScheduled((audioCtx, now) => [0, 0.22, 0.44].forEach((t) => { tone(audioCtx, 150, now + t, 0.09, { type: 'triangle', level: 0.3 }); tone(audioCtx, 95, now + t, 0.12, { level: 0.3 }) })),
+  heart: () => playScheduled((audioCtx, now) => [0, 0.2, 0.8, 1].forEach((t) => { tone(audioCtx, 72, now + t, 0.16, { level: 0.35 }); tone(audioCtx, 144, now + t, 0.1, { level: 0.14 }) })),
+  door: () => { noise(0.5, 420, 0.2); noise(0.12, 160, 0.6) },
+  ring: () => playScheduled((audioCtx, now) => [0, 0.12, 0.24, 0.36, 0.8, 0.92, 1.04, 1.16].forEach((t, i) => tone(audioCtx, i % 2 ? 1175 : 988, now + t, 0.11, { level: 0.08 }))),
+  magic: () => playScheduled((audioCtx, now) => [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(audioCtx, f, now + i * 0.08, 0.4, { level: 0.07 })))
+}
+export const playFilmSound = (name) => FILM_SOUNDS[name]?.()
