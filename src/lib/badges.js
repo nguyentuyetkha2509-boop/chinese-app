@@ -6,7 +6,6 @@ export const BADGES = [
   { id: 'streak-30', icon: '👑', title: 'Bền bỉ', desc: 'Học 30 ngày liên tiếp', check: (s) => s.streak >= 30 },
   { id: 'words-100', icon: '📖', title: '100 từ', desc: 'Học được 100 từ vựng', check: (s) => s.learned >= 100 },
   { id: 'words-500', icon: '📚', title: '500 từ', desc: 'Học được 500 từ vựng', check: (s) => s.learned >= 500 },
-  { id: 'words-all', icon: '🏆', title: 'Bậc thầy', desc: 'Học hết toàn bộ từ vựng', check: (s) => s.learned >= s.total },
   { id: 'hsk1-done', icon: '🥉', title: 'Xong HSK1', desc: 'Hoàn thành hết các bài HSK1', check: (s) => s.hsk1Done },
   { id: 'hsk2-done', icon: '🥈', title: 'Xong HSK2', desc: 'Hoàn thành hết các bài HSK2', check: (s) => s.hsk2Done },
   { id: 'hsk3-done', icon: '🥇', title: 'Xong HSK3', desc: 'Hoàn thành hết các bài HSK3', check: (s) => s.hsk3Done },
@@ -19,7 +18,9 @@ export const BADGES = [
     title: 'Cao thủ thanh điệu',
     desc: 'Đúng từ 90% trở lên, ít nhất 30 câu luyện thanh điệu',
     check: (s) => s.toneTotal >= 30 && s.toneAccuracy >= 90
-  }
+  },
+  // Dat cuoi vi xa nhat: trang chu goi y huy hieu ke tiep theo thu tu trong danh sach nay
+  { id: 'words-all', icon: '🏆', title: 'Bậc thầy', desc: 'Học hết toàn bộ từ vựng', check: (s) => s.learned >= s.total }
 ]
 
 export function getEarnedBadgeIds(stats) {

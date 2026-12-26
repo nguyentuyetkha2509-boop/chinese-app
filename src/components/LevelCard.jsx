@@ -23,7 +23,7 @@ export default function LevelCard({ xp }) {
   }
 
   return (
-    <div className="mb-4 rounded-2xl bg-white p-3 shadow-sm">
+    <div className="mt-4">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-candy-500 text-lg font-bold text-white">
           {level}

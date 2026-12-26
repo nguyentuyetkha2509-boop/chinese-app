@@ -25,6 +25,8 @@ Không có bộ test tự động. Mỗi thay đổi nên chạy lint và build,
 
 - `src/App.jsx` khai báo toàn bộ đường dẫn tiếng Việt như `/chu-de`, `/truyen`, `/ghep-cap`.
 - Trang Bài học (`/bai-hoc`) có 3 tag lưu trong địa chỉ `?muc=`: HSK 1-6 (mặc định), `so-tien`, `bo-thu`. Bộ thủ không còn ô riêng ở trang chủ.
+- Trang chủ (`HomePage.jsx`) giữ gọn: không lặp lại 4 mục đã có ở thanh dưới, tính năng mới thêm vào đúng nhóm trong `EXTRA_GROUPS` (Nghe nói, Đọc viết, Trò chơi).
+- Hình trong `src/assets/` do chủ dự án tự làm rất công phu: không xóa, không nén, không thay bằng hình khác; bỏ một ô có hình thì phải chắc hình đó vẫn hiện ở nơi khác.
 - `src/pages/` mỗi trang một file. `src/components/` là thành phần dùng chung.
 - `src/lib/` là logic dùng chung: `quiz.js`, `sfx.js`, `tts.js`, `storage.js`, `gamification.js`, `srs.js`.
 - `src/store/ProgressContext.jsx` giữ tiến độ học và hàm `addXp`.
@@ -58,4 +60,4 @@ Không có bộ test tự động. Mỗi thay đổi nên chạy lint và build,
 - Bảng `src/data/charPinyin.js` là phiên âm mặc định của từng chữ, dùng để đối chiếu tự động. Chữ đa âm sẽ báo lệch giả, cần tự rà.
 - Bình luận trong mã viết tiếng Việt không dấu, giải thích lý do chứ không mô tả lại mã.
 - Commit viết tiếng Việt có dấu, nêu rõ thay đổi và lý do.
-- Thêm trò chơi hay tính năng mới thì làm theo mẫu có sẵn: `RadicalGamePage.jsx` và `MemoryMatchPage.jsx` cho trò chơi, gắn XP qua `XP_REWARDS` trong `gamification.js`, đăng ký đường dẫn trong `App.jsx`, thêm thẻ vào `HomePage.jsx`.
+- Thêm trò chơi hay tính năng mới thì làm theo mẫu có sẵn: `RadicalGamePage.jsx` và `MemoryMatchPage.jsx` cho trò chơi, gắn XP qua `XP_REWARDS` trong `gamification.js`, đăng ký đường dẫn trong `App.jsx`, thêm thẻ vào nhóm hợp trong `HomePage.jsx`.

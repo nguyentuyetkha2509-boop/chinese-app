@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LEVELS, ALL_WORDS } from '../data/levels'
 import { useProgress } from '../store/ProgressContext'
@@ -5,11 +6,7 @@ import { useFirebaseAuth } from '../store/FirebaseSyncContext'
 import { getCardStats } from '../lib/srs'
 import {
   FireIcon,
-  BookIcon,
-  CardsIcon,
-  MicIcon,
   AiChatIcon,
-  PencilIcon,
   ArrowRightIcon,
   SpeedIcon,
   TopicIcon,
@@ -39,13 +36,6 @@ import { useScrollRestoration } from '../lib/useScrollRestoration'
 import HomePetCard from '../components/HomePetCard'
 import CelebrationBadge from '../components/CelebrationBadge'
 
-const STAT_STYLES = [
-  { key: 'total', label: 'Tổng từ', className: 'bg-sky-100 text-sky-700' },
-  { key: 'learned', label: 'Đã học', className: 'bg-teal-100 text-teal-700' },
-  { key: 'percent', label: 'Tiến độ', className: 'bg-sun-100 text-sun-700' },
-  { key: 'due', label: 'Cần ôn', className: 'bg-brand-100 text-brand-700' }
-]
-
 // Chua co anh bieu tuong rieng cho Hanh trinh va So do chu nen tam dung emoji,
 // cung kich thuoc voi anh.
 function emojiIcon(emoji) {
@@ -61,27 +51,9 @@ const MapIcon = emojiIcon('🗺️')
 const BrainIcon = emojiIcon('🧠')
 const ExamIcon = emojiIcon('💯')
 
-// Vong lap hoc chinh moi ngay - hien ngay sau nut "tiep tuc hoc", khong can cuon.
-// Moi the la mot cap mau chuyen sac. Bang mau gom 5 tong: tim, hong, xanh duong,
-// xanh la (emerald/teal) va cam - xep sao cho hai the ke nhau (ngang va doc)
-// khong trung tong. "col-span-2" = the dai (ca hang), khong co = the vuong; moi
-// hang deu du 2 cot nen khong the nao bi le.
-//
-// Lo trinh chinh: 6 the vuong, 3 hang du. O cuoi la Hanh trinh (ban do theo tinh
-// huong), lap vao cho trong de lai tu khi Bo thu chuyen vao Bai hoc.
+// Bai hoc, On tap, Phat am, Viet chu KHONG dat o day vi da luon co o thanh duoi (BottomNav).
+// Moi nhom so the chan de khong hang nao bi le; hai the ke nhau khong trung tong mau.
 const CORE_CARDS = [
-  {
-    to: '/on-tap',
-    icon: CardsIcon,
-    title: 'Ôn tập ngay',
-    className: 'bg-gradient-to-br from-brand-500 to-candy-500'
-  },
-  {
-    to: '/bai-hoc',
-    icon: BookIcon,
-    title: 'Bài học',
-    className: 'bg-gradient-to-br from-sky-500 to-emerald-500'
-  },
   {
     to: '/ngu-phap',
     icon: GrammarIcon,
@@ -89,126 +61,72 @@ const CORE_CARDS = [
     className: 'bg-gradient-to-br from-brand-600 to-sky-500'
   },
   {
-    to: '/phat-am',
-    icon: MicIcon,
-    title: 'Phát âm & thanh điệu',
-    className: 'bg-gradient-to-br from-sun-500 to-candy-500'
-  },
-  {
-    to: '/viet-chu',
-    icon: PencilIcon,
-    title: 'Viết chữ Hán',
-    className: 'bg-gradient-to-br from-emerald-500 to-teal-600'
-  },
-  {
     to: '/hanh-trinh',
     icon: MapIcon,
     title: 'Hành trình',
-    className: 'bg-gradient-to-br from-sky-500 to-candy-500'
-  }
-]
-
-
-// Noi dung phu / mo rong - luyen them khi da xong vong hoc chinh, dat cuoi trang.
-// 13 the xep thanh 9 hang: 1 dai (thi thu), 2 vuong (hoc), 1 dai (so do chu), 2 vuong (AI), 1 dai (truyen), 2 vuong
-// (thu, nghe chep), 2 vuong (tro choi), roi 2 thanh dai lien nhau o cuoi (dua
-// toc do, bang xep hang).
-const EXTRA_CARDS = [
-  {
-    to: '/thi-thu',
-    icon: ExamIcon,
-    title: 'Thi thử HSK',
-    className: 'col-span-2 bg-gradient-to-br from-sky-600 to-brand-700'
+    className: 'bg-gradient-to-br from-sun-500 to-candy-500'
   },
   {
     to: '/chu-de',
     icon: TopicIcon,
     title: 'Học theo chủ đề',
-    className: 'bg-gradient-to-br from-candy-500 to-sun-500'
-  },
-  {
-    to: '/hoi-thoai',
-    icon: ChatIcon,
-    title: 'Hội thoại',
-    className: 'bg-gradient-to-br from-emerald-500 to-sky-600'
-  },
-  {
-    to: '/so-do-chu',
-    icon: BrainIcon,
-    title: 'Sơ đồ chữ',
-    className: 'col-span-2 bg-gradient-to-br from-sun-500 to-brand-600'
-  },
-  {
-    to: '/tro-chuyen-ai',
-    icon: AiChatIcon,
-    title: 'Trò chuyện AI',
-    className: 'bg-gradient-to-br from-brand-600 to-candy-500'
-  },
-  {
-    to: '/cham-bai-viet',
-    icon: WritingCheckIcon,
-    title: 'Chấm bài viết AI',
-    className: 'bg-gradient-to-br from-sun-500 to-candy-600'
-  },
-  {
-    to: '/truyen',
-    icon: StoryIcon,
-    title: 'Truyện dài',
-    className: 'col-span-2 bg-gradient-to-br from-brand-600 to-sky-500'
-  },
-  {
-    to: '/thu',
-    icon: LetterIcon,
-    title: 'Thư gửi chính mình',
-    className: 'bg-gradient-to-br from-candy-500 to-brand-600'
-  },
-  {
-    to: '/nghe-chep-chinh-ta',
-    icon: EarIcon,
-    title: 'Nghe chép chính tả',
-    className: 'bg-gradient-to-br from-teal-500 to-sky-600'
-  },
-  {
-    to: '/sap-xep-cau',
-    icon: ShuffleIcon,
-    title: 'Sắp xếp câu',
     className: 'bg-gradient-to-br from-emerald-500 to-teal-600'
   },
   {
-    to: '/ghep-cap',
-    icon: MatchGameIcon,
-    title: 'Ghép cặp',
-    className: 'bg-gradient-to-br from-candy-500 to-sky-500'
-  },
-  {
-    to: '/tro-choi',
-    icon: SpeedIcon,
-    title: 'Đua tốc độ',
-    className: 'col-span-2 bg-gradient-to-br from-candy-500 via-brand-500 to-sky-500'
-  },
-  {
-    to: '/bang-xep-hang',
-    icon: TrophyIcon,
-    title: 'Bảng xếp hạng',
-    className: 'col-span-2 bg-gradient-to-br from-gold-500 to-sun-500'
+    to: '/thi-thu',
+    icon: ExamIcon,
+    title: 'Thi thử HSK',
+    className: 'bg-gradient-to-br from-sky-600 to-brand-700'
   }
 ]
 
-// The dai: bieu tuong ben trai, chu ben phai. The vuong: bieu tuong tren, chu duoi.
+const EXTRA_GROUPS = [
+  {
+    title: 'Nghe nói',
+    cards: [
+      { to: '/hoi-thoai', icon: ChatIcon, title: 'Hội thoại', className: 'bg-gradient-to-br from-emerald-500 to-sky-600' },
+      { to: '/tro-chuyen-ai', icon: AiChatIcon, title: 'Trò chuyện AI', className: 'bg-gradient-to-br from-brand-600 to-candy-500' },
+      { to: '/nghe-chep-chinh-ta', icon: EarIcon, title: 'Nghe chép chính tả', className: 'col-span-2 bg-gradient-to-br from-teal-500 to-sky-600' }
+    ]
+  },
+  {
+    title: 'Đọc viết',
+    cards: [
+      { to: '/truyen', icon: StoryIcon, title: 'Truyện dài', className: 'bg-gradient-to-br from-brand-600 to-sky-500' },
+      { to: '/thu', icon: LetterIcon, title: 'Thư gửi chính mình', className: 'bg-gradient-to-br from-candy-500 to-brand-600' },
+      { to: '/so-do-chu', icon: BrainIcon, title: 'Sơ đồ chữ', className: 'bg-gradient-to-br from-emerald-500 to-teal-600' },
+      { to: '/cham-bai-viet', icon: WritingCheckIcon, title: 'Chấm bài viết AI', className: 'bg-gradient-to-br from-sun-500 to-candy-600' }
+    ]
+  },
+  {
+    title: 'Trò chơi',
+    cards: [
+      { to: '/ghep-cap', icon: MatchGameIcon, title: 'Ghép cặp', className: 'bg-gradient-to-br from-candy-500 to-sky-500' },
+      { to: '/sap-xep-cau', icon: ShuffleIcon, title: 'Sắp xếp câu', className: 'bg-gradient-to-br from-emerald-500 to-teal-600' },
+      { to: '/tro-choi', icon: SpeedIcon, title: 'Đua tốc độ', className: 'bg-gradient-to-br from-brand-500 to-sky-500' },
+      { to: '/bang-xep-hang', icon: TrophyIcon, title: 'Bảng xếp hạng', className: 'bg-gradient-to-br from-gold-500 to-sun-500' }
+    ]
+  }
+]
+
+const BADGES_PER_ROW = 4
+
 function HomeCard({ to, icon: Icon, title, className, subtitle }) {
-  const wide = className.includes('col-span-2')
   return (
-    <Link
-      to={to}
-      className={`flex min-h-[7.5rem] rounded-2xl p-4 text-white shadow-sm ${
-        wide ? 'items-center gap-4' : 'flex-col'
-      } ${className}`}
-    >
-      <Icon width={wide ? 40 : 28} height={wide ? 40 : 28} className="shrink-0" />
-      <div className={wide ? '' : 'mt-2'}>
-        <p className="text-lg leading-snug">{title}</p>
-        {subtitle && <p className="text-xs text-white/85">{subtitle}</p>}
-      </div>
+    <Link to={to} className={`flex min-h-[7.5rem] flex-col rounded-2xl p-4 text-white shadow-sm ${className}`}>
+      <Icon width={36} height={36} className="shrink-0" />
+      <p className="mt-2 text-lg leading-snug">{title}</p>
+      {subtitle && <p className="text-xs text-white/85">{subtitle}</p>}
+    </Link>
+  )
+}
+
+// The thap cho phan luyen them: hinh ben trai, ten ben phai, khong mo ta de trang ngan lai.
+function CompactCard({ to, icon: Icon, title, className }) {
+  return (
+    <Link to={to} className={`flex min-h-[4.5rem] items-center gap-2.5 rounded-2xl p-3 text-white shadow-sm ${className}`}>
+      <Icon width={40} height={40} className="shrink-0" />
+      <p className="text-base leading-snug">{title}</p>
     </Link>
   )
 }
@@ -225,11 +143,12 @@ export default function HomePage() {
   const { nickname } = useFirebaseAuth()
   const allIds = ALL_WORDS.map((w) => w.id)
   const stats = getCardStats(allIds, srsState)
-  const dueCount = stats.due
   const toneAccuracy = toneStats.total ? Math.round((toneStats.correct / toneStats.total) * 100) : null
-  const totalUnits = LEVELS.reduce((sum, l) => sum + l.units.length, 0)
+  const [allBadges, setAllBadges] = useState(false)
+  // Tien do tinh theo cap dang hoc: so voi ca 10.969 tu thi thanh gan nhu khong nhuc nhich
+  const level = LEVELS.find((l) => !isLevelDone(l.id, completedUnits)) ?? LEVELS[LEVELS.length - 1]
+  const levelDone = level.units.filter((u) => completedUnits.includes(`${level.id}:${u.id}`)).length
   const unitsDone = completedUnits.length
-  const percent = Math.round((stats.learned / stats.total) * 100)
 
   // Cung logic combo voi TodayPlanPage: neu hom nay da khoa 1 bai muc tieu thi
   // doc lai dung bai do, chua khoa thi xem truoc bai se duoc khoa (xem ghi chu
@@ -244,8 +163,6 @@ export default function HomePage() {
   const todayCombo = getComboByUnitKey(LEVELS, lockedUnitKey, completedUnits, completedGrammar, writingStats)
   const currentStep = getCurrentStep(buildSessionSteps({ srsState, reviewsToday, lessonStages, combo: todayCombo }))
   const todayPlanSubtitle = currentStep ? currentStep.title : 'Hoàn thành nhiệm vụ 🎉'
-
-  const statValues = { total: stats.total, learned: stats.learned, percent: `${percent}%`, due: dueCount }
 
   const todayXp = dailyXp.date === todayKey() ? dailyXp.amount : 0
   const nextMilestone = DAILY_MILESTONES.find((m) => todayXp < m)
@@ -266,22 +183,17 @@ export default function HomePage() {
     toneAccuracy: toneAccuracy ?? 0
   })
 
+  // Mac dinh chi bay huy hieu da dat va vai cai ke tiep cho day hang, cho nguoi hoc thay dich gan
+  const earnedBadges = BADGES.filter((b) => earnedBadgeIds.has(b.id))
+  const nextBadges = BADGES.filter((b) => !earnedBadgeIds.has(b.id))
+  const fill = BADGES_PER_ROW - (earnedBadges.length % BADGES_PER_ROW)
+  const shownBadges = allBadges ? BADGES : [...earnedBadges, ...nextBadges.slice(0, fill)]
+
   function cardSubtitle(to) {
-    // So the can on da nam o dai "Phien hoc hom nay" ngay phia tren, khong lap lai o day
-    if (to === '/on-tap') return 'Lật thẻ để nhớ lâu hơn'
-    if (to === '/phat-am') return toneAccuracy === null ? 'Chưa luyện' : `Độ chính xác ${toneAccuracy}%`
-    if (to === '/viet-chu') return 'Luyện nét theo thứ tự chuẩn'
-    if (to === '/chu-de') return 'Ngành nghề, bất động sản, đời sống'
-    if (to === '/bai-hoc') return 'HSK 1-9 · Số và tiền · Bộ thủ'
-    if (to === '/hoi-thoai') return 'Xem tiếng Trung dùng thật'
-    if (to === '/thu') return 'Tự dịch rồi đối chiếu đáp án'
-    if (to === '/tro-choi') return 'Trả lời nhanh trong 60 giây!'
-    if (to === '/ghep-cap') return 'Lật thẻ ghép chữ với nghĩa'
-    if (to === '/tro-chuyen-ai') return 'Nói chuyện bằng giọng nói với AI'
-    if (to === '/cham-bai-viet') return 'AI chấm và sửa câu văn bạn viết'
-    if (to === '/so-do-chu') return '1 chữ mở ra 10 từ, kèm ví dụ'
-    if (to === '/thi-thu') return 'Đề đầy đủ, chấm điểm và giải thích từng câu'
+    if (to === '/ngu-phap') return 'Mẫu câu theo từng cấp'
     if (to === '/hanh-trinh') return 'Du lịch 7 nơi ở Trung Quốc'
+    if (to === '/chu-de') return 'Đồ ăn, gia đình, đời sống'
+    if (to === '/thi-thu') return 'Chấm điểm, giải thích từng câu'
     return null
   }
 
@@ -323,16 +235,14 @@ export default function HomePage() {
 
       <HomePetCard />
 
-      <p className="mb-2 mt-5 text-sm font-semibold text-gray-500">Lộ trình chính</p>
+      <p className="mb-2 mt-5 text-sm font-semibold text-gray-500">Học thêm mỗi ngày</p>
       <section className="mb-6 grid grid-cols-2 gap-3">
         {CORE_CARDS.map((card) => (
           <HomeCard key={card.to} {...card} subtitle={cardSubtitle(card.to)} />
         ))}
       </section>
 
-      <LevelCard xp={xp} />
-
-      <div className={`mb-5 rounded-2xl p-4 shadow-sm ${dailyGoalDone ? 'bg-teal-100' : 'bg-white'}`}>
+      <section className={`mb-5 rounded-2xl p-4 shadow-sm ${dailyGoalDone ? 'bg-teal-100' : 'bg-white'}`}>
         <div className="flex items-center justify-between">
           <p className="flex items-center gap-2 text-sm font-semibold text-gray-700">
             {dailyGoalDone ? (
@@ -353,42 +263,37 @@ export default function HomePage() {
         <p className="mt-2 text-center text-xs text-gray-600">
           {nextMilestone ? `Còn ${nextMilestone - todayXp} XP nữa là có quà cho gấu` : 'Tuyệt vời, bạn đã đạt hết mốc quà hôm nay!'}
         </p>
-      </div>
 
-      <section className="mb-5 grid grid-cols-2 gap-3">
-        {STAT_STYLES.map((s) => (
-          <div key={s.key} className={`rounded-2xl p-3 text-center ${s.className}`}>
-            <p className="text-xl">{statValues[s.key]}</p>
-            <p className="text-xs opacity-80">{s.label}</p>
-          </div>
-        ))}
-      </section>
+        <LevelCard xp={xp} />
 
-      <section className="mb-5 rounded-2xl bg-white p-4 shadow-sm">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold text-gray-500">Tiến độ học tập</p>
-          <Link to="/lo-trinh" className="text-xs font-semibold text-brand-600">
-            Xem lộ trình →
+        <div className="mt-4 flex items-center justify-between text-xs text-gray-600">
+          <span>
+            {level.label}: {levelDone}/{level.units.length} bài · đã học {stats.learned} từ
+          </span>
+          <Link to="/lo-trinh" className="shrink-0 py-1 pl-2 font-semibold text-brand-600">
+            Lộ trình →
           </Link>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-50">
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-gray-200">
           <div
             className="h-full rounded-full bg-gradient-to-r from-brand-500 to-candy-500"
-            style={{ width: `${Math.min(100, percent)}%` }}
+            style={{ width: `${(levelDone / level.units.length) * 100}%` }}
           />
         </div>
-        <p className="mt-1 text-right text-xs text-gray-500">{unitsDone}/{totalUnits} bài hoàn thành</p>
       </section>
 
       <section className="mb-5 rounded-2xl bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center gap-2">
           <img src={achievementPanda} alt="" className="h-11 w-11 rounded-full object-cover" />
-          <p className="text-sm text-gray-500">
+          <p className="flex-1 text-sm text-gray-500">
             Thành tích ({earnedBadgeIds.size}/{BADGES.length})
           </p>
+          <button onClick={() => setAllBadges(!allBadges)} aria-expanded={allBadges} className="min-h-11 pl-3 text-xs font-semibold text-brand-600">
+            {allBadges ? 'Thu gọn' : 'Xem tất cả'}
+          </button>
         </div>
         <div className="grid grid-cols-4 gap-2">
-          {BADGES.map((b) => {
+          {shownBadges.map((b) => {
             const earned = earnedBadgeIds.has(b.id)
             return (
               <div
@@ -411,21 +316,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <p className="mb-2 text-sm font-semibold text-gray-500">Luyện thêm & giải trí</p>
-      <section className="mb-5 grid grid-cols-2 gap-3">
-        {EXTRA_CARDS.map((card) => (
-          <HomeCard key={card.to} {...card} subtitle={cardSubtitle(card.to)} />
-        ))}
-      </section>
-
-      <section className="rounded-2xl bg-white p-4 shadow-sm">
-        <p className="mb-2 text-sm text-gray-500">Gợi ý học hiệu quả</p>
-        <ul className="space-y-1.5 text-sm text-gray-700">
-          <li>🔥 Học bài mới mỗi ngày, sau đó ôn tập bằng flashcard đều đặn.</li>
-          <li>🎧 Luyện nghe - nói ngay từ đầu để quen thanh điệu.</li>
-          <li>✍️ Viết tay chữ Hán vài lần giúp nhớ mặt chữ lâu hơn.</li>
-        </ul>
-      </section>
+      {EXTRA_GROUPS.map((g) => (
+        <section key={g.title} className="mb-5">
+          <p className="mb-2 text-sm font-semibold text-gray-500">{g.title}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {g.cards.map((card) => (
+              <CompactCard key={card.to} {...card} />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }
