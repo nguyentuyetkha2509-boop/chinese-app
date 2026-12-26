@@ -24,10 +24,10 @@ const GAPS = [
   { value: 7, label: 'Dài' }
 ]
 const MODES = [
-  { key: 'ladder', icon: '🧱', title: 'Ghép câu', note: 'Nói từ câu ngắn đến câu dài', isNew: true },
-  { key: 'radio', icon: '📻', title: 'Đài gấu trúc', note: 'Chuyện vui hai người, có câu hỏi', isNew: true },
-  { key: 'words', icon: '🗣️', title: 'Ôn từ', note: 'Các từ bạn đã học trong bài' },
-  { key: 'story', icon: '📖', title: 'Nghe truyện', note: 'Truyện và hội thoại có trong app' }
+  { key: 'ladder', icon: '🧱', title: 'Ghép câu', isNew: true },
+  { key: 'radio', icon: '📻', title: 'Đài gấu trúc', isNew: true },
+  { key: 'words', icon: '🗣️', title: 'Ôn từ' },
+  { key: 'story', icon: '📖', title: 'Nghe truyện' }
 ]
 // Che do nghe theo danh sach bai: bai lay o dau, doc theo kich ban nao
 const LISTS = {
@@ -71,7 +71,6 @@ export default function HandsFreePage() {
   // Moi che do nho cho nghe do rieng
   const spot = mode === 'story' ? rank : `${mode}${rank}`
   const parts = useMemo(() => LISTS[mode]?.parts(rank) ?? [], [mode, rank])
-  const learned = useMemo(() => ALL_WORDS.filter((w) => srsState[w.id]).length, [srsState])
 
   const set = (change) => setOptions((prev) => {
     const next = { ...prev, ...change }
@@ -172,7 +171,6 @@ export default function HandsFreePage() {
         </p>
         <button onClick={begin} className="mt-4 w-full rounded-2xl bg-brand-700 py-3 text-lg text-white">Nghe thêm {minutes} phút</button>
         <button onClick={() => setStage('setup')} className="mt-2 w-full rounded-2xl bg-white py-3 text-lg text-brand-700 shadow-sm">Xong</button>
-        {words.length > 0 && <p className="mb-2 mt-5 text-sm text-gray-600">Chạm từ nào còn quên để nghe lại</p>}
         <div className="mt-3 space-y-2 pb-4 text-left">
           {words.map((w) => (
             <button key={w.id} onClick={() => speakChinese(w.hanzi)} className="flex w-full items-baseline gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-sm">
@@ -190,18 +188,15 @@ export default function HandsFreePage() {
   const next = parts.find((p) => p.key === loadJSON(STORY_KEY, {})[spot]) ?? parts[0]
   return (
     <div className="px-4 pt-6">
-      <div className="mb-1 flex items-center gap-2">
+      <div className="mb-4 flex items-center gap-2">
         <BackButton />
         <h1 className="text-2xl text-brand-800">Học rảnh tay</h1>
       </div>
-      <p className="mb-4 text-sm text-gray-600">Bấm một lần rồi đi rửa chén, dọn nhà. Máy tự đọc, bạn chỉ cần nghe và nói theo.</p>
-
       <div className="grid grid-cols-2 gap-3">
         {MODES.map((m) => (
           <button key={m.key} onClick={() => { playPop(); set({ mode: m.key }) }} aria-pressed={mode === m.key} className={`rounded-2xl border-2 bg-white p-3 text-left shadow-sm ${mode === m.key ? 'border-brand-700' : 'border-transparent'}`}>
             <span className="flex items-center justify-between text-3xl"><span aria-hidden="true">{m.icon}</span>{m.isNew && <span className="rounded-full bg-candy-600 px-2 py-0.5 text-xs text-white">Mới</span>}</span>
             <span className="mt-1 block text-lg leading-tight text-gray-900">{m.title}</span>
-            <span className="mt-1 block text-xs leading-snug text-gray-600">{m.note}</span>
           </button>
         ))}
       </div>
@@ -209,16 +204,13 @@ export default function HandsFreePage() {
       <button onClick={begin} className="mt-4 w-full rounded-2xl bg-brand-700 py-4 text-xl text-white shadow-md">▶ Bắt đầu nghe {minutes} phút</button>
 
       <Choice label="Nghe bao lâu" options={MINUTES.map((m) => ({ value: m, label: `${m} phút` }))} value={minutes} onChange={(v) => set({ minutes: v })} />
-      {mode !== 'story' && <Choice label="Khoảng chờ để bạn tự nói" options={GAPS} value={gap} onChange={(v) => set({ gap: v })} />}
+      {mode !== 'story' && <Choice label="Khoảng chờ" options={GAPS} value={gap} onChange={(v) => set({ gap: v })} />}
       {list && <Choice label="Cấp độ" options={LEVELS.slice(0, list.levels).map((l, i) => ({ value: i + 1, label: l.label }))} value={rank} onChange={setRank} />}
-      <p className="mt-3 text-sm text-gray-600">
-        {list
-          ? `${parts.length} bài. Nghe tiếp từ: ${next.icon} ${next.name ?? next.title}`
-          : learned >= 10 ? `Lấy từ ${learned} từ bạn đã học, từ hay quên được đọc trước.` : 'Bạn chưa học nhiều từ nên máy đọc 30 từ đầu của HSK1.'}
-      </p>
+      {next && <p className="mt-3 text-sm text-gray-600">Nghe tiếp: {next.icon} {next.name ?? next.title}</p>}
 
       {!vietnamese && <p className="mt-3 rounded-2xl bg-amber-100 p-3 text-sm text-amber-800">Máy chưa có giọng đọc tiếng Việt nên app chỉ đọc tiếng Trung. Muốn nghe cả nghĩa, bạn thêm giọng Tiếng Việt trong Cài đặt máy, phần Đọc nội dung hoặc Chuyển văn bản thành giọng nói.</p>}
-      <p className="mt-3 text-xs leading-relaxed text-gray-600">Để máy ở chỗ khô, tăng âm lượng và <b>đừng tắt màn hình</b> vì tắt là máy ngừng đọc. App tự giữ màn hình sáng{navigator.wakeLock ? '' : ', nhưng máy này không hỗ trợ: bạn vào Cài đặt máy chỉnh Tự động khóa thành Không bao giờ trong lúc nghe'}. Mỗi phút nghe được {XP_REWARDS.listenMinute} XP.</p>
+      {/* Chi nhac khi may khong tu giu man hinh sang duoc, vi tat man hinh la ngung doc */}
+      {!navigator.wakeLock && <p className="mt-3 rounded-2xl bg-amber-100 p-3 text-sm text-amber-800">Máy này không tự giữ màn hình sáng được. Trong lúc nghe, bạn chỉnh Tự động khóa thành Không bao giờ.</p>}
     </div>
   )
 }
