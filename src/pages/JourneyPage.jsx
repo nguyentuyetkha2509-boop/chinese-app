@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { VolumeIcon } from '../components/Icons'
 import { useProgress } from '../store/ProgressContext'
-import { JOURNEY_STATIONS, JOURNEY_TITLE, taskPath } from '../data/journey'
+import { JOURNEY_STATIONS, JOURNEY_TITLE, OLD_STICKERS, taskPath } from '../data/journey'
 import { loadJourney, markStickerClaimed, isTaskDone, stationStates } from '../lib/journey'
 import { XP_REWARDS } from '../lib/gamification'
 import { speakChinese } from '../lib/tts'
@@ -145,8 +145,8 @@ function StationSheet({ station, state, journey, progress, onClose, onClaim }) {
 }
 
 export default function JourneyPage() {
-  const { completedTopics, completedDialogues, addXp } = useProgress()
-  const progress = { completedTopics, completedDialogues }
+  const { completedTopics, completedDialogues, spokenDialogues, addXp } = useProgress()
+  const progress = { completedTopics, completedDialogues, spokenDialogues }
   const [journey, setJourney] = useState(() => loadJourney())
   // Giu ga dang mo tren dia chi de bam vao nhiem vu roi quay lai van thay bang chi tiet.
   const [params, setParams] = useSearchParams()
@@ -154,6 +154,7 @@ export default function JourneyPage() {
   const states = stationStates(progress)
   const doneCount = states.filter((s) => s === 'done').length
   const stars = journey.roleplayDone.length
+  const oldStickers = Object.keys(OLD_STICKERS).filter((k) => journey.claimed.includes(k))
   // Chua them cho trong duoi cung vi nhan ga cuoi co the xuong 2 dong.
   const height = JOURNEY_STATIONS.length * ROW_H + 28
 
@@ -174,7 +175,7 @@ export default function JourneyPage() {
       </div>
 
       <div className="rounded-2xl bg-gradient-to-br from-sky-500 to-brand-600 p-4 text-white shadow-sm">
-        <p className="text-xs text-white/80">Bạn là môi giới mới ở 上海 Thượng Hải</p>
+        <p className="text-xs text-white/80">Bạn đi chơi ở 上海 Thượng Hải</p>
         <p className="text-lg font-semibold">{JOURNEY_TITLE}</p>
         <div className="mt-2 flex items-center gap-3 text-xs">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/30">
@@ -186,12 +187,12 @@ export default function JourneyPage() {
           <span>{doneCount}/{JOURNEY_STATIONS.length} ga</span>
           <span>⭐ {stars}</span>
         </div>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex justify-between gap-1">
           {JOURNEY_STATIONS.map((s) => (
             <span
               key={s.key}
               title={s.sticker.label}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl ${
+              className={`flex h-9 w-9 items-center justify-center rounded-xl text-lg ${
                 journey.claimed.includes(s.key) ? 'bg-white/90' : 'bg-white/15 opacity-50 grayscale'
               }`}
             >
@@ -199,6 +200,9 @@ export default function JourneyPage() {
             </span>
           ))}
         </div>
+        {oldStickers.length > 0 && (
+          <p className="mt-3 text-xs text-white/80">Sticker chuyến trước: {oldStickers.map((k) => OLD_STICKERS[k].icon).join(' ')}</p>
+        )}
       </div>
 
       <div
@@ -254,7 +258,7 @@ export default function JourneyPage() {
       </div>
 
       <p className="mt-4 text-center text-xs text-gray-500">
-        Bấm vào một ga để xem nhiệm vụ. Mỗi ga dùng lại bài học bạn đã có.
+        Bấm vào một ga để xem nhiệm vụ. Xong một ga là mở ga tiếp theo.
       </p>
 
       {openIndex >= 0 && (

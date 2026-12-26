@@ -26,8 +26,11 @@ function addTo(field, key) {
 export const markRoleplayDone = (key) => addTo('roleplayDone', key)
 export const markStickerClaimed = (key) => addTo('claimed', key)
 
-export function isTaskDone(task, { completedTopics, completedDialogues }) {
-  return task.type === 'dialogue' ? completedDialogues.includes(task.ref) : completedTopics.includes(task.ref)
+export function isTaskDone(task, { completedTopics, completedDialogues, spokenDialogues }) {
+  // Dong vai kho hon nghe nen cung tinh la xong hoi thoai
+  return task.type === 'dialogue'
+    ? completedDialogues.includes(task.ref) || spokenDialogues.includes(task.ref)
+    : completedTopics.includes(task.ref)
 }
 
 export function isStationDone(station, progress) {

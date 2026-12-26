@@ -37,11 +37,10 @@ Quy tắc trả lời, đúng định dạng 3 dòng:
 
 const SYSTEM_PROMPT = `${FRIEND_INTRO}\n${RULES}`
 
-// Nhap vai theo ga cua Hanh trinh: AI dong mot nhan vat, nguoi dung la moi gioi.
-// Cho phep tu chuyen nganh bat dong san vi do chinh la thu nguoi hoc can luyen.
+// Nhap vai theo ga cua Hanh trinh: AI dong mot nhan vat, nguoi dung la khach du lich.
 function rolePrompt(station) {
-  return `Bạn đang NHẬP VAI bằng LỜI NÓI để giúp một người Việt Nam làm môi giới bất động sản luyện nói tiếng Trung. ${station.roleplay.role}
-Luôn giữ vai, không nói mình là AI hay Gấu Trúc. Được dùng thuật ngữ bất động sản thông dụng, còn lại ưu tiên câu ngắn dễ hiểu.
+  return `Bạn đang NHẬP VAI bằng LỜI NÓI để giúp một người Việt Nam mới học luyện nói tiếng Trung khi đi du lịch. ${station.roleplay.role}
+Luôn giữ vai, không nói mình là AI hay Gấu Trúc. Ưu tiên từ HSK1-HSK2, câu ngắn dễ hiểu, mỗi lượt chỉ hỏi một điều.
 ${RULES}`
 }
 

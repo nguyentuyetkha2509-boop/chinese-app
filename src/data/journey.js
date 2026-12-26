@@ -1,113 +1,183 @@
-// Ban do hanh trinh "Mot ngay lam moi gioi o Thuong Hai".
-// Moi ga chi tro toi noi dung DA CO (chu de, bai so va tien, hoi thoai) chu khong
-// soan noi dung moi, de tien do hoc cu van duoc tinh va khong phai sua du lieu goc.
+// Ban do hanh trinh "5 ngay du lich Thuong Hai".
+// Moi ga tro toi noi dung hoc nam o noi khac (chu de, bai so va tien, hoi thoai) de tien do
+// hoc duoc tinh chung mot cho; hoi thoai rieng cua chuyen di o dialoguesTravel.js.
 // Nhiem vu bat buoc (tasks) quyet dinh ga da xong hay chua; nhap vai AI la phan
 // thuong them vi can API key DeepSeek, khong bat buoc de nguoi chua co key khong bi ket.
 //
 // type: 'topic' -> /chu-de/:ref, 'number' -> /so-va-tien/:ref (ca hai luu o completedTopics),
-// 'dialogue' -> /hoi-thoai/:ref (luu o completedDialogues).
+// 'dialogue' -> /hoi-thoai/:ref (luu o completedDialogues, spokenDialogues).
 
-export const JOURNEY_TITLE = 'Một ngày làm môi giới ở Thượng Hải'
+export const JOURNEY_TITLE = '5 ngày du lịch Thượng Hải'
+
+// Ban do truoc la "Mot ngay lam moi gioi". Khoa ga cu khong dung lai cho ga moi, va sticker
+// da nhan van duoc bay de nguoi hoc khong mat thu da kiem duoc.
+export const OLD_STICKERS = {
+  'van-phong': { icon: '📋', label: '房源 · Nguồn nhà' },
+  'quan-ca-phe': { icon: '📇', label: '名片 · Danh thiếp' },
+  'can-ho-mau': { icon: '🔑', label: '钥匙 · Chìa khóa' },
+  'ngan-hang': { icon: '💰', label: '贷款 · Khoản vay' },
+  'ky-hop-dong': { icon: '🏆', label: '成交 · Chốt giao dịch' }
+}
 
 export const JOURNEY_STATIONS = [
   {
-    key: 'van-phong',
-    icon: '🏢',
-    time: '8:00',
-    name: 'Văn phòng môi giới',
-    hanziName: '房产中介公司',
+    key: 'du-lich-san-bay',
+    icon: '✈️',
+    time: 'Ngày 1',
+    name: 'Sân bay Phố Đông',
+    hanziName: '浦东机场',
     story:
-      'Buổi sáng đầu tiên ở văn phòng. Trưởng phòng Trương đưa bạn danh sách căn hộ mới. Muốn giới thiệu cho khách, trước hết phải đọc được diện tích, số phòng và tầng.',
-    phrase: { hanzi: '早上好！今天有新房源吗？', pinyin: 'Zǎoshang hǎo! Jīntiān yǒu xīn fángyuán ma?', meaning: 'Chào buổi sáng! Hôm nay có nguồn nhà mới không?' },
+      'Máy bay vừa hạ cánh! Bạn kéo vali tới quầy nhập cảnh. Nhân viên hỏi vài câu ngắn: đến làm gì, ở mấy ngày. Trả lời được là vào Thượng Hải thôi.',
+    phrase: { hanzi: '我来旅游。', pinyin: 'Wǒ lái lǚyóu.', meaning: 'Tôi đến du lịch.' },
     tasks: [
-      { type: 'number', ref: 'dien-tich-can-ho', label: 'Số & tiền: Diện tích, căn hộ' },
-      { type: 'topic', ref: 'realestate-property', label: 'Từ vựng: Loại hình & thông số nhà' }
+      { type: 'topic', ref: 'place', label: 'Từ vựng: Giao thông & địa điểm' },
+      { type: 'dialogue', ref: 'dl-nhap-canh', label: 'Hội thoại: Nhập cảnh ở sân bay' }
     ],
-    sticker: { icon: '📋', label: '房源 · Nguồn nhà' },
+    sticker: { icon: '🛂', label: '护照 · Hộ chiếu' },
     roleplay: {
-      role: 'Bạn đóng vai 张经理 (trưởng phòng Trương) ở một công ty môi giới bất động sản tại Thượng Hải. Người dùng là nhân viên môi giới mới, hôm nay là buổi sáng đầu tiên. Hãy giao việc: giới thiệu vài căn hộ mới (diện tích, số phòng, tầng, hướng), hỏi người dùng muốn nhận căn nào để tìm khách.',
-      mission: 'Chào trưởng phòng, hỏi về căn hộ mới và nhận một căn để đi tìm khách.',
-      opening: { hanzi: '早上好！今天我们有三套新房源，你想先听哪一套？', pinyin: 'Zǎoshang hǎo! Jīntiān wǒmen yǒu sān tào xīn fángyuán, nǐ xiǎng xiān tīng nǎ yí tào?', meaning: 'Chào buổi sáng! Hôm nay chúng ta có ba căn mới, em muốn nghe căn nào trước?' }
+      role: 'Bạn đóng vai nhân viên nhập cảnh thân thiện ở sân bay Phố Đông, Thượng Hải. Người dùng là khách du lịch người Việt. Hãy hỏi lần lượt từng câu ngắn: đến làm gì, ở mấy ngày, ở đâu, đi một mình hay với ai, rồi chúc đi chơi vui.',
+      mission: 'Nói bạn đến du lịch, ở mấy ngày và ở đâu.',
+      opening: { hanzi: '您好！您来上海做什么？', pinyin: 'Nín hǎo! Nín lái Shànghǎi zuò shénme?', meaning: 'Xin chào! Bạn đến Thượng Hải làm gì?' }
     }
   },
   {
-    key: 'quan-ca-phe',
-    icon: '☕',
-    time: '10:00',
-    name: 'Quán cà phê gặp khách',
-    hanziName: '咖啡馆',
+    key: 'du-lich-taxi',
+    icon: '🚕',
+    time: 'Ngày 1',
+    name: 'Đi taxi vào phố',
+    hanziName: '坐出租车',
     story:
-      'Bạn gọi điện hẹn anh Vương, một khách đang tìm mua căn hộ cho gia đình. Ngồi ở quán cà phê, bạn đưa danh thiếp, hỏi nhu cầu và ngân sách của anh ấy.',
-    phrase: { hanzi: '您好，这是我的名片。', pinyin: 'Nín hǎo, zhè shì wǒ de míngpiàn.', meaning: 'Chào anh, đây là danh thiếp của tôi.' },
+      'Ra khỏi sân bay, bạn vẫy một chiếc taxi. Bác tài vui tính hỏi bạn đi đâu. Nhớ hỏi mất bao lâu, rồi ngắm thành phố qua cửa kính.',
+    phrase: { hanzi: '师傅，我要去这个地方。', pinyin: 'Shīfu, wǒ yào qù zhège dìfang.', meaning: 'Bác tài ơi, tôi muốn đến chỗ này.' },
     tasks: [
-      { type: 'dialogue', ref: 'phone', label: 'Hội thoại: Gọi điện thoại' },
-      { type: 'topic', ref: 'realestate-client', label: 'Từ vựng: Đàm phán & chăm sóc khách' }
+      { type: 'dialogue', ref: 'taxi', label: 'Hội thoại: Đi taxi' },
+      { type: 'dialogue', ref: 'direction', label: 'Hội thoại: Hỏi đường' }
     ],
-    sticker: { icon: '📇', label: '名片 · Danh thiếp' },
+    sticker: { icon: '🚕', label: '出租车 · Taxi' },
     roleplay: {
-      role: 'Bạn đóng vai 王先生 (anh Vương), khách hàng lần đầu gặp nhân viên môi giới (người dùng) ở quán cà phê tại Thượng Hải. Anh muốn mua căn hộ 2-3 phòng ngủ gần trường học cho con, ngân sách khoảng 400 vạn tệ, còn đang phân vân. Chỉ tiết lộ nhu cầu khi người dùng hỏi.',
-      mission: 'Giới thiệu bản thân, hỏi khách cần căn thế nào và ngân sách bao nhiêu.',
-      opening: { hanzi: '你好，你就是小李吧？我想买房，但是还不太清楚。', pinyin: 'Nǐ hǎo, nǐ jiù shì Xiǎo Lǐ ba? Wǒ xiǎng mǎi fáng, dànshì hái bú tài qīngchu.', meaning: 'Chào em, em là Tiểu Lý phải không? Anh muốn mua nhà nhưng vẫn chưa rõ lắm.' }
+      role: 'Bạn đóng vai 张师傅 (bác Trương), tài xế taxi vui tính ở Thượng Hải. Người dùng là khách du lịch người Việt vừa ra khỏi sân bay. Hãy hỏi đi đâu, có hành lý không, lần đầu tới Thượng Hải à, rồi nói mất bao lâu và hết khoảng bao nhiêu tiền.',
+      mission: 'Nói nơi bạn muốn đến, hỏi mất bao lâu và bao nhiêu tiền.',
+      opening: { hanzi: '你好，请上车！你要去哪儿？', pinyin: 'Nǐ hǎo, qǐng shàng chē! Nǐ yào qù nǎr?', meaning: 'Chào bạn, mời lên xe! Bạn muốn đi đâu?' }
     }
   },
   {
-    key: 'can-ho-mau',
-    icon: '🏠',
-    time: '14:00',
-    name: 'Dẫn khách xem căn hộ',
-    hanziName: '看房',
+    key: 'du-lich-khach-san',
+    icon: '🏨',
+    time: 'Ngày 1',
+    name: 'Nhận phòng khách sạn',
+    hanziName: '酒店',
     story:
-      'Buổi chiều bạn dẫn anh Vương đi xem một căn ở khu dân cư gần ga tàu điện. Anh ấy hỏi về hướng nhà, ánh sáng, tiện ích xung quanh, rồi bắt đầu trả giá.',
-    phrase: { hanzi: '这套房子南北通透，采光很好。', pinyin: 'Zhè tào fángzi nánběi tōngtòu, cǎiguāng hěn hǎo.', meaning: 'Căn này thông thoáng hai hướng Nam Bắc, lấy sáng rất tốt.' },
+      'Tới khách sạn rồi! Bạn đọc tên để lễ tân tìm phòng đã đặt. Đừng quên hỏi mật khẩu mạng và mấy giờ có bữa sáng.',
+    phrase: { hanzi: '我在网上订了一个房间。', pinyin: 'Wǒ zài wǎngshàng dìng le yí gè fángjiān.', meaning: 'Tôi có đặt một phòng trên mạng.' },
     tasks: [
-      { type: 'topic', ref: 'realestate-location', label: 'Từ vựng: Khu dân cư & vị trí' },
-      { type: 'dialogue', ref: 'hsk9-xem-can-ho', label: 'Hội thoại: Xem căn hộ, thương lượng giá' }
+      { type: 'number', ref: 'dien-thoai-ngay-gio', label: 'Số & tiền: Điện thoại, ngày, giờ' },
+      { type: 'dialogue', ref: 'dl-nhan-phong', label: 'Hội thoại: Nhận phòng khách sạn' }
     ],
-    sticker: { icon: '🔑', label: '钥匙 · Chìa khóa' },
+    sticker: { icon: '🛎️', label: '酒店 · Khách sạn' },
     roleplay: {
-      role: 'Bạn đóng vai 王先生 (anh Vương), khách hàng đang được nhân viên môi giới (người dùng) dẫn đi xem một căn hộ 3 phòng ngủ, 100 mét vuông, tầng 15, giá niêm yết 380 vạn tệ, ở Thượng Hải. Hãy hỏi về hướng, ánh sáng, trường học, tàu điện, phí quản lý, và trả giá xuống. Đừng đồng ý quá nhanh.',
-      mission: 'Giới thiệu ưu điểm căn hộ, trả lời câu hỏi của khách và giữ giá tốt nhất có thể.',
-      opening: { hanzi: '这套房子看起来不错，是朝南的吗？', pinyin: 'Zhè tào fángzi kànqǐlái búcuò, shì cháo nán de ma?', meaning: 'Căn này trông được đấy, có phải hướng nam không?' }
+      role: 'Bạn đóng vai lễ tân một khách sạn ở Thượng Hải. Người dùng là khách du lịch người Việt đến nhận phòng. Hãy hỏi tên, ở mấy đêm, muốn phòng tầng cao hay thấp, rồi đưa thẻ phòng và trả lời về mạng, giờ ăn sáng.',
+      mission: 'Nhận phòng, hỏi về mạng và giờ ăn sáng.',
+      opening: { hanzi: '您好，欢迎！请问您叫什么名字？', pinyin: 'Nín hǎo, huānyíng! Qǐngwèn nín jiào shénme míngzi?', meaning: 'Xin chào, chào mừng bạn! Xin hỏi bạn tên gì ạ?' }
     }
   },
   {
-    key: 'ngan-hang',
-    icon: '🏦',
-    time: '16:00',
-    name: 'Ngân hàng',
-    hanziName: '银行',
+    key: 'du-lich-an-sang',
+    icon: '🥟',
+    time: 'Ngày 2',
+    name: 'Ăn sáng ở Dự Viên',
+    hanziName: '豫园',
     story:
-      'Anh Vương ưng căn hộ nhưng cần vay. Bạn đi cùng anh ấy tới ngân hàng hỏi về trả trước, lãi suất và số tiền phải trả mỗi tháng.',
-    phrase: { hanzi: '首付百分之三十，月供大概多少？', pinyin: 'Shǒufù bǎifēnzhī sānshí, yuègōng dàgài duōshao?', meaning: 'Trả trước 30%, mỗi tháng trả góp khoảng bao nhiêu?' },
+      'Sáng dậy sớm, bạn đi dạo khu phố cổ Dự Viên. Mùi tiểu long bao thơm lừng từ quán nhỏ góc phố. Gọi một phần thôi, mà cẩn thận kẻo bỏng lưỡi!',
+    phrase: { hanzi: '这里什么最好吃？', pinyin: 'Zhèli shénme zuì hǎochī?', meaning: 'Ở đây món gì ngon nhất?' },
     tasks: [
-      { type: 'number', ref: 'gia-nha', label: 'Số & tiền: Giá nhà, thanh toán' },
-      { type: 'dialogue', ref: 'hsk9-phap-ly-so-do', label: 'Hội thoại: Pháp lý sổ đỏ, vay thế chấp' }
+      { type: 'topic', ref: 'food', label: 'Từ vựng: Đồ ăn & đồ uống' },
+      { type: 'dialogue', ref: 'dl-an-sang', label: 'Hội thoại: Ăn sáng tiểu long bao' }
     ],
-    sticker: { icon: '💰', label: '贷款 · Khoản vay' },
+    sticker: { icon: '🥟', label: '小笼包 · Tiểu long bao' },
     roleplay: {
-      role: 'Bạn đóng vai 陈经理 (giám đốc Trần), nhân viên tín dụng nhà ở của một ngân hàng tại Thượng Hải. Người dùng là nhân viên môi giới đi cùng khách tới hỏi vay mua nhà 365 vạn tệ. Hãy giải thích trả trước tối thiểu, lãi suất, thời hạn vay, giấy tờ cần chuẩn bị (身份证, 银行流水, 征信...). Đưa số liệu cụ thể nhưng ghi rõ chỉ là ví dụ.',
-      mission: 'Hỏi trả trước bao nhiêu, lãi suất, mỗi tháng trả bao nhiêu và cần giấy tờ gì.',
-      opening: { hanzi: '您好，请坐。您想办理房贷，对吗？', pinyin: 'Nín hǎo, qǐng zuò. Nín xiǎng bànlǐ fángdài, duì ma?', meaning: 'Chào anh, mời ngồi. Anh muốn làm thủ tục vay mua nhà phải không?' }
+      role: 'Bạn đóng vai cô chủ một quán điểm tâm nhỏ gần Dự Viên, Thượng Hải, rất hiếu khách. Người dùng là khách du lịch người Việt. Hãy giới thiệu món, hỏi uống gì, có ăn cay không, tính tiền và hỏi có ngon không.',
+      mission: 'Hỏi món ngon nhất, gọi món và trả tiền.',
+      opening: { hanzi: '早上好！你想吃什么？', pinyin: 'Zǎoshang hǎo! Nǐ xiǎng chī shénme?', meaning: 'Chào buổi sáng! Bạn muốn ăn gì?' }
     }
   },
   {
-    key: 'ky-hop-dong',
-    icon: '✍️',
-    time: '18:00',
-    name: 'Đặt cọc & ký hợp đồng',
-    hanziName: '签约',
+    key: 'du-lich-ben-thuong-hai',
+    icon: '🌃',
+    time: 'Ngày 2',
+    name: 'Bến Thượng Hải',
+    hanziName: '外滩',
     story:
-      'Cuối ngày, chủ nhà và anh Vương ngồi lại ở văn phòng. Bạn đọc lại hợp đồng, nói rõ tiền đặt cọc, ngày sang tên, rồi mời hai bên ký.',
-    phrase: { hanzi: '合同没问题的话，我们今天就签约吧。', pinyin: 'Hétong méi wèntí dehuà, wǒmen jīntiān jiù qiānyuē ba.', meaning: 'Nếu hợp đồng không có vấn đề, hôm nay chúng ta ký luôn nhé.' },
+      'Bến Thượng Hải nhìn sang dãy nhà cao tầng bên kia sông. Cảnh đẹp thế này phải có ảnh. Bạn lấy can đảm nhờ một người đi đường chụp giúp.',
+    phrase: { hanzi: '能帮我照相吗？', pinyin: 'Néng bāng wǒ zhàoxiàng ma?', meaning: 'Chụp ảnh giúp mình được không?' },
     tasks: [
-      { type: 'topic', ref: 'realestate-legal', label: 'Từ vựng: Hợp đồng & pháp lý' },
-      { type: 'dialogue', ref: 'hsk9-dat-coc-hop-dong', label: 'Hội thoại: Đặt cọc, đọc hợp đồng' }
+      { type: 'topic', ref: 'weather', label: 'Từ vựng: Thời tiết & thiên nhiên' },
+      { type: 'dialogue', ref: 'dl-chup-anh', label: 'Hội thoại: Nhờ chụp ảnh' }
     ],
-    sticker: { icon: '🏆', label: '成交 · Chốt giao dịch' },
+    sticker: { icon: '📸', label: '照片 · Tấm ảnh' },
     roleplay: {
-      role: 'Bạn đóng vai 刘女士 (chị Lưu), chủ nhà đang chuẩn bị ký hợp đồng bán căn hộ cho khách qua nhân viên môi giới (người dùng) tại Thượng Hải. Hãy hỏi kỹ về tiền đặt cọc, thời gian khách thanh toán đủ, ngày sang tên, ai chịu thuế phí, xử lý nếu bên mua vi phạm. Hơi cẩn thận, muốn mọi điều ghi rõ trong hợp đồng.',
-      mission: 'Giải thích tiền cọc, ngày sang tên, thuế phí và thuyết phục chủ nhà ký.',
-      opening: { hanzi: '小李，定金是多少？什么时候可以过户？', pinyin: 'Xiǎo Lǐ, dìngjīn shì duōshao? Shénme shíhou kěyǐ guòhù?', meaning: 'Tiểu Lý, tiền đặt cọc là bao nhiêu? Khi nào có thể sang tên?' }
+      role: 'Bạn đóng vai 小雨 (Tiểu Vũ), một bạn trẻ người Thượng Hải đang đi dạo ở 外滩. Người dùng là khách du lịch người Việt nhờ bạn chụp ảnh. Hãy vui vẻ giúp, hỏi họ từ đâu đến, thích gì ở Thượng Hải, và gợi ý một nơi đẹp để đi.',
+      mission: 'Nhờ chụp ảnh, cảm ơn và hỏi chỗ nào đẹp nữa.',
+      opening: { hanzi: '你好！你要照相吗？', pinyin: 'Nǐ hǎo! Nǐ yào zhàoxiàng ma?', meaning: 'Chào bạn! Bạn muốn chụp ảnh à?' }
+    }
+  },
+  {
+    key: 'du-lich-nam-kinh',
+    icon: '🛍️',
+    time: 'Ngày 3',
+    name: 'Phố Nam Kinh',
+    hanziName: '南京路',
+    story:
+      'Phố Nam Kinh sáng đèn, cửa hàng san sát. Bạn muốn mua một món quà cho mẹ. Nghe giá xong thì cứ mạnh dạn trả giá nhé!',
+    phrase: { hanzi: '太贵了，便宜一点儿吧！', pinyin: 'Tài guì le, piányi yìdiǎnr ba!', meaning: 'Đắt quá, rẻ một chút đi!' },
+    tasks: [
+      { type: 'number', ref: 'tien-te', label: 'Số & tiền: Tiền tệ, hỏi giá' },
+      { type: 'dialogue', ref: 'dl-mua-qua', label: 'Hội thoại: Mua quà, trả giá' }
+    ],
+    sticker: { icon: '🎁', label: '礼物 · Món quà' },
+    roleplay: {
+      role: 'Bạn đóng vai người bán ở một tiệm quà lưu niệm nhỏ gần 南京路, Thượng Hải, khéo miệng và thích mặc cả. Người dùng là khách du lịch người Việt. Hãy hỏi mua cho ai, giới thiệu khăn lụa, trà, quạt, nói giá hơi cao rồi giảm dần khi khách trả giá.',
+      mission: 'Chọn một món quà, hỏi giá và trả giá xuống.',
+      opening: { hanzi: '欢迎！你想给谁买礼物？', pinyin: 'Huānyíng! Nǐ xiǎng gěi shéi mǎi lǐwù?', meaning: 'Chào mừng! Bạn muốn mua quà cho ai?' }
+    }
+  },
+  {
+    key: 'du-lich-thap',
+    icon: '🗼',
+    time: 'Ngày 4',
+    name: 'Tháp Minh Châu',
+    hanziName: '东方明珠',
+    story:
+      'Tháp Minh Châu Phương Đông cao vút giữa trời. Mua một vé, vào thang máy, vèo một cái là cả Thượng Hải nằm dưới chân bạn.',
+    phrase: { hanzi: '一张票多少钱？', pinyin: 'Yì zhāng piào duōshao qián?', meaning: 'Một vé bao nhiêu tiền?' },
+    tasks: [
+      { type: 'number', ref: 'so-11-99', label: 'Số & tiền: Số từ 11 đến 99' },
+      { type: 'dialogue', ref: 'dl-mua-ve', label: 'Hội thoại: Mua vé lên tháp' }
+    ],
+    sticker: { icon: '🎫', label: '门票 · Vé vào cửa' },
+    roleplay: {
+      role: 'Bạn đóng vai nhân viên bán vé ở tháp truyền hình 东方明珠, Thượng Hải. Người dùng là khách du lịch người Việt. Hãy hỏi mua mấy vé, muốn lên lúc mấy giờ, chỉ đường tới thang máy và nói trên đó nhìn thấy gì. Giá vé nêu ra chỉ là ví dụ.',
+      mission: 'Mua vé, hỏi đường lên và hỏi trên đó nhìn thấy gì.',
+      opening: { hanzi: '您好！您要买几张票？', pinyin: 'Nín hǎo! Nín yào mǎi jǐ zhāng piào?', meaning: 'Xin chào! Bạn muốn mua mấy vé?' }
+    }
+  },
+  {
+    key: 'du-lich-co-tran',
+    icon: '🛶',
+    time: 'Ngày 5',
+    name: 'Cổ trấn Chu Gia Giác',
+    hanziName: '朱家角',
+    story:
+      'Ngày cuối, bạn tới một trấn cổ bên sông. Thuyền gỗ lướt qua cầu đá, nhà cũ soi bóng nước. Chú lái thuyền hỏi bạn từ đâu tới, và hẹn bạn lần sau quay lại.',
+    phrase: { hanzi: '我非常喜欢上海！', pinyin: 'Wǒ fēicháng xǐhuan Shànghǎi!', meaning: 'Tôi rất thích Thượng Hải!' },
+    tasks: [
+      { type: 'topic', ref: 'feeling', label: 'Từ vựng: Cảm xúc' },
+      { type: 'dialogue', ref: 'dl-di-thuyen', label: 'Hội thoại: Đi thuyền ở cổ trấn' }
+    ],
+    sticker: { icon: '🛶', label: '坐船 · Đi thuyền' },
+    roleplay: {
+      role: 'Bạn đóng vai 老周 (chú Chu), người chèo thuyền hiền lành ở cổ trấn 朱家角, Thượng Hải. Người dùng là khách du lịch người Việt đang ngồi trên thuyền, mai sẽ về nước. Hãy hỏi họ đã đi những đâu, ăn gì, thích nhất điều gì, và mời họ quay lại.',
+      mission: 'Kể bạn đã đi đâu, ăn gì và thích nhất điều gì.',
+      opening: { hanzi: '你好！请坐！你是从哪儿来的？', pinyin: 'Nǐ hǎo! Qǐng zuò! Nǐ shì cóng nǎr lái de?', meaning: 'Chào bạn! Mời ngồi! Bạn từ đâu đến?' }
     }
   }
 ]
