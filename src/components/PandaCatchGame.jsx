@@ -49,7 +49,7 @@ export default function PandaCatchGame({ words, stage, worn, best, onAgain, onEn
     const nextLives = right ? lives : lives - 1
     if (right) {
       setCorrect((c) => c + 1)
-      playCorrect(correct + 1)
+      playCorrect()
       speakChinese(round.word.hanzi)
     } else {
       setLives(nextLives)

@@ -144,7 +144,7 @@ export default function PandaMeal({ pet, leaves, stage, worn, onFeed, onExit }) 
     setPhase('react')
     setReaction({ ...react, favorite })
     doTrick(react.tint ? 'pet-shiver' : favorite ? 'pet-spin' : 'pet-jump')
-    playCorrect(favorite ? 5 : 1)
+    playCorrect()
     say(react)
   }
 

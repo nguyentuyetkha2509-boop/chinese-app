@@ -155,7 +155,7 @@ function Play({ level, state, stage, worn, onCommit, onNext, onExit }) {
         playCelebrate()
         speakChinese(level.solve[result.way][1])
       } else {
-        if (log.newFind) playCorrect(3)
+        if (log.newFind) playCorrect()
         else soundOf(char)
         speakChinese(result.recipe ? result.recipe[2] : char)
       }

@@ -60,4 +60,4 @@ Không có bộ test tự động. Mỗi thay đổi nên chạy lint và build,
 - Bảng `src/data/charPinyin.js` là phiên âm mặc định của từng chữ, dùng để đối chiếu tự động. Chữ đa âm sẽ báo lệch giả, cần tự rà.
 - Bình luận trong mã viết tiếng Việt không dấu, giải thích lý do chứ không mô tả lại mã.
 - Commit viết tiếng Việt có dấu, nêu rõ thay đổi và lý do.
-- Thêm trò chơi hay tính năng mới thì làm theo mẫu có sẵn: `RadicalGamePage.jsx` và `MemoryMatchPage.jsx` cho trò chơi, gắn XP qua `XP_REWARDS` trong `gamification.js`, đăng ký đường dẫn trong `App.jsx`, thêm thẻ vào nhóm hợp trong `HomePage.jsx`.
+- Thêm trò chơi hay tính năng mới thì làm theo mẫu có sẵn: `RadicalGamePage.jsx` và `MemoryMatchPage.jsx` cho trò chơi, gắn XP qua `XP_REWARDS` trong `gamification.js`, trả lời đúng/sai luôn dùng `playCorrect()`/`playWrong()` trong `sfx.js` (không tự lấy tiếng khác, không đổi cao độ), hết bài chưa đạt dùng `playTryAgain()`, đăng ký đường dẫn trong `App.jsx`, thêm thẻ vào nhóm hợp trong `HomePage.jsx`.

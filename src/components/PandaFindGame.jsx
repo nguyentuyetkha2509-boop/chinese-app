@@ -30,7 +30,7 @@ export default function PandaFindGame({ stage, worn, best, onAgain, onEnd }) {
     }
     setFound(true)
     if (wrong.length === 0) setScore(score + 1)
-    playCorrect(round + 1)
+    playCorrect()
     speakChinese(puzzle.clues.map((c) => c.hanzi).join(''))
     timer.current = setTimeout(() => {
       if (round + 1 >= ROUNDS) {

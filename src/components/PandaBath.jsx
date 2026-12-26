@@ -93,7 +93,7 @@ export default function PandaBath({ stage, dirty, onDone, onExit }) {
   }
 
   function finishPart() {
-    playCorrect(partIndex + 1)
+    playCorrect()
     setProgress(1)
     setMood('love')
     say(BATH_LINES.praise)
@@ -125,7 +125,7 @@ export default function PandaBath({ stage, dirty, onDone, onExit }) {
     setProgress(0)
     setMood('love')
     setStep(2)
-    playCorrect(4)
+    playCorrect()
     say(BATH_LINES.shake)
   }
 

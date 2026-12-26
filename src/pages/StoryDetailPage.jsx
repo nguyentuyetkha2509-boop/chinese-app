@@ -5,7 +5,7 @@ import { getStory } from '../data/stories'
 import { useProgress } from '../store/ProgressContext'
 import { speakChinese } from '../lib/tts'
 import { useSequencePlayer } from '../lib/useSequencePlayer'
-import { playCelebrate, playWrong } from '../lib/sfx'
+import { playCelebrate, playTryAgain } from '../lib/sfx'
 import { XP_REWARDS } from '../lib/gamification'
 import { QUIZ_PASS_THRESHOLD, quizPassed } from '../lib/quizResult'
 import { CheckIcon, VolumeIcon } from '../components/Icons'
@@ -86,7 +86,7 @@ function StoryDetailPageInner() {
       markStoryComplete(story.key)
       playCelebrate()
     } else {
-      playWrong()
+      playTryAgain()
     }
     setPhase('done')
   }

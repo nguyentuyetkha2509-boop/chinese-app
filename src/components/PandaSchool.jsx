@@ -93,7 +93,7 @@ function Lesson({ lesson, stage, worn, onFinish, onAloud, onExit }) {
     }
     setWon(true)
     if (tried.length === 0) setFlowers(flowers + 1)
-    playCorrect(question + 1)
+    playCorrect()
     speakChinese(quiz[4][0])
   }
 

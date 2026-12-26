@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BUILDINGS, SPECIALS, TIER_LABELS, UNHAPPY } from '../data/tycoon'
 import { addMoney, bonusOf, boostOf, buy, closeDeal, collectRent, costOf, fireworks, makeDeal, maxLevel, missDeal, nextGoal, normalize, rankOf, rentOf, rollClient, SHOW_COST, streakBoost } from '../lib/tycoon'
-import { playCelebrate, playCorrect, playFlip, playPop, playWrong } from '../lib/sfx'
+import { playCelebrate, playCorrect, playFlip, playPop, playWrong, ANSWER_MS } from '../lib/sfx'
 import { speakChinese, stopSpeaking } from '../lib/tts'
 import PandaPet from './PandaPet'
 import City from './tycoon/City'
@@ -173,8 +173,8 @@ function Deal({ deal, state, pet, stage, worn, onSave, onNext, onCity, onBuild }
     }
     const paid = closeDeal(state, deal, { tries: run.tries.length, peeked: run.peeked })
     onSave(paid.state, paid.leaves, paid.xp)
-    if (deal.special) playCelebrate()
-    else playCorrect(paid.state.streak)
+    playCorrect()
+    if (deal.special) playCelebrate(ANSWER_MS)
     speakChinese(deal.happy[0])
     update({ stage: 'won', paid })
   }
@@ -185,7 +185,7 @@ function Deal({ deal, state, pet, stage, worn, onSave, onNext, onCity, onBuild }
     const tip = good ? bonusOf(run.paid.fee.total) : 0
     if (good) {
       onSave(addMoney(state, tip))
-      playCorrect(3)
+      playCorrect()
     } else playWrong()
     speakChinese(bonus.options.find((o) => o.right).text[0])
     update({ answer: i, tip })
@@ -367,7 +367,7 @@ export default function PandaTycoon({ pet, stage, worn, saved, onSave, onExit })
   function rent() {
     const got = collectRent(state)
     if (!got) return
-    playCorrect(2)
+    playCorrect()
     save(got.state)
     setNote({ head: `+${got.amount}万 房租`, text: 'Tiền thuê nhà hôm nay đã vào túi. Mai lại có.' })
   }

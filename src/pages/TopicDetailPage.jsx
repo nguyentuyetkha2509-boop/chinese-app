@@ -5,7 +5,7 @@ import { getTopic, getTopicWords, TOPIC_QUIZ_POOL } from '../data/topics'
 import { getNumberLesson, getNumberLessonWords, NUMBER_QUIZ_POOL } from '../data/numberLessons'
 import { useProgress } from '../store/ProgressContext'
 import { speakChinese } from '../lib/tts'
-import { playCorrect, playWrong, playCelebrate } from '../lib/sfx'
+import { playCorrect, playWrong, playCelebrate, playTryAgain } from '../lib/sfx'
 import { XP_REWARDS } from '../lib/gamification'
 import { VolumeIcon } from '../components/Icons'
 import { accentFor } from '../lib/colors'
@@ -107,7 +107,7 @@ function TopicDetailPageInner({ kind }) {
           markTopicComplete(topic.key)
           playCelebrate()
         } else {
-          playWrong()
+          playTryAgain()
         }
         setPhase('done')
       }

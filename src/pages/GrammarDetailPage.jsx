@@ -4,7 +4,7 @@ import BackButton from '../components/BackButton'
 import { getGrammarPoint } from '../data/grammar'
 import { useProgress } from '../store/ProgressContext'
 import { speakChinese } from '../lib/tts'
-import { playCelebrate, playWrong } from '../lib/sfx'
+import { playCelebrate, playTryAgain } from '../lib/sfx'
 import { XP_REWARDS } from '../lib/gamification'
 import { VolumeIcon, RobotIcon } from '../components/Icons'
 import MiniQuiz from '../components/MiniQuiz'
@@ -139,7 +139,7 @@ function GrammarDetailPageInner() {
       markGrammarComplete(point.key)
       playCelebrate()
     } else {
-      playWrong()
+      playTryAgain()
     }
     setPhase('done')
   }

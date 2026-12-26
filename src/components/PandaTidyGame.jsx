@@ -53,7 +53,7 @@ export default function PandaTidyGame({ stage, worn, best, onAgain, onEnd }) {
       return
     }
     if (misses === 0) setScore(score + 1)
-    playCorrect(round + 1)
+    playCorrect()
     speakChinese(task.order.hanzi)
     timer.current = setTimeout(() => {
       if (round + 1 >= ROUNDS) {

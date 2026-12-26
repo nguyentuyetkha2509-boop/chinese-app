@@ -63,7 +63,7 @@ function Trip({ trip, stage, worn, onFinish, onExit }) {
       speakChinese(option.reply.hanzi)
       if (i === 0) {
         if (tried.length === 0) setStars((s) => s + 1)
-        playCorrect(index + 1)
+        playCorrect()
         setTurn('won')
       } else {
         playWrong()

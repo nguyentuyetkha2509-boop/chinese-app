@@ -74,14 +74,28 @@ function playScheduled(schedule) {
   else audioCtx.resume().then(run).catch(() => {})
 }
 
-// combo: so cau dung lien tiep. Moi cau cao them nua cung (toi da 6) de tai nghe ra
-// minh dang co chuoi dung.
-export function playCorrect(combo = 0) {
-  const pitch = 2 ** (Math.min(Math.max(combo - 1, 0), 6) / 12)
+// Tieng dung va tieng sai la MOT CAP: cung nhac cu, cung do dai, cung do to, chi khac huong di (dung di
+// len, sai di xuong) de vua nghe la biet. Moi bai, moi tro deu goi hai ham nay, khong doi cao do theo
+// chuoi dung hay tu lay tieng khac thay vao, neu khong nguoi hoc nghe moi noi mot kieu.
+//
+// Hoa am bac 2 va 3 giup loa nho cua dien thoai phat ro ca not thap ma khong gat nhu song vuong.
+function chime(notes, level = BASE_LEVEL) {
   playScheduled((audioCtx, now) => {
-    tone(audioCtx, 880 * pitch, now, 0.12)
-    tone(audioCtx, 1318.5 * pitch, now + 0.09, 0.2)
+    notes.forEach((freq, i) => {
+      const at = now + i * 0.11
+      const long = i === notes.length - 1 ? 0.3 : 0.16
+      tone(audioCtx, freq, at, long, { type: 'triangle', level })
+      tone(audioCtx, freq * 2, at, long * 0.8, { level: level * 0.45 })
+      tone(audioCtx, freq * 3, at, long * 0.5, { level: level * 0.25 })
+    })
   })
+}
+
+// Thoi gian (ms) tieng dung/sai vang het, de tieng khac noi vao sau ma khong de len nhau
+export const ANSWER_MS = 380
+
+export function playCorrect() {
+  chime([783.99, 1174.66], BASE_LEVEL * 0.85)
 }
 
 // Rung may khi bao sai. Chi dien thoai Android moi ho tro (Safari tren iPhone
@@ -98,28 +112,20 @@ function vibrate(pattern) {
   }
 }
 
-// Am sai o dai tram nen tai nguoi nghe kem nhay hon am dung (880-1318 Hz), tang
-// nhe de nghe ngang nhau.
-const WRONG_LEVEL = BASE_LEVEL * 1.3
-
+// Tai nghe kem nhay hon o not thap nen tieng sai dat cao hon tieng dung de nghe ngang nhau (da do bang loc A).
 export function playWrong() {
   vibrate([45, 60, 90])
-  playScheduled((audioCtx, now) => {
-    // Am bao SAI phai nghe ro tren loa dien thoai/laptop. Ban cu dung 330 roi
-    // 220 Hz, song tam giac: do la vung tram ma loa nho phat rat kem, va song
-    // tam giac gan nhu khong co hai am bac cao nen tieng bi "chim" han - do
-    // duoc bien do khong nho hon am dung bao nhieu ma nguoi dung van thay nhu
-    // khong co tieng.
-    // Nay dung song vuong (rat nhieu hai am bac cao, loa nho phat ro) va ha
-    // xuong o dai 622 -> 466 Hz, la vung loa nho lam viec tot nhat. Di XUONG
-    // de phan biet voi am dung (di len) va khong lan voi tieng giong doc.
-    tone(audioCtx, 622.25, now, 0.13, { type: 'square', level: WRONG_LEVEL })
-    tone(audioCtx, 466.16, now + 0.11, 0.24, { type: 'square', level: WRONG_LEVEL })
-  })
+  chime([622.25, 415.3], BASE_LEVEL * 1.4)
 }
 
-export function playCelebrate() {
-  playScheduled((audioCtx, now) => {
+// Het bai ma chua dat: khong dung tieng sai, vi cau cuoi co the vua dung, nghe hai tieng nguoc nhau rat roi.
+export function playTryAgain() {
+  chime([523.25, 523.25], BASE_LEVEL * 0.8)
+}
+
+export function playCelebrate(delayMs = 0) {
+  playScheduled((audioCtx, start) => {
+    const now = start + delayMs / 1000
     const notes = [523.25, 659.25, 783.99, 1046.5] // Do-Mi-Sol-Do (hop am vui)
     notes.forEach((freq, i) => tone(audioCtx, freq, now + i * 0.1, 0.25))
   })
@@ -139,8 +145,9 @@ export function playPop() {
 
 // Xu vang roi vao tui: moi dong xu la hai tieng kim loai lech nhau (chuong khong dung quang tam
 // nen nghe ra kim loai chu khong ra not nhac), cuoi cung la tieng "bup" cua mieng tui.
-export function playCoins(count = 5) {
-  playScheduled((audioCtx, now) => {
+export function playCoins(count = 5, delayMs = 0) {
+  playScheduled((audioCtx, start) => {
+    const now = start + delayMs / 1000
     const n = Math.min(12, Math.max(3, count))
     for (let i = 0; i < n; i++) {
       const at = now + i * 0.075 + Math.random() * 0.02
@@ -199,6 +206,6 @@ export function playNote(freq) {
 
 export function playBurp() {
   playScheduled((audioCtx, now) => {
-    ;[150, 130, 118, 105].forEach((f, i) => tone(audioCtx, f, now + i * 0.07, 0.1, { type: 'sawtooth', level: WRONG_LEVEL }))
+    ;[150, 130, 118, 105].forEach((f, i) => tone(audioCtx, f, now + i * 0.07, 0.1, { type: 'sawtooth', level: BASE_LEVEL * 1.3 }))
   })
 }

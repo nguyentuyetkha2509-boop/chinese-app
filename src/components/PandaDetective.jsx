@@ -150,7 +150,7 @@ function Case({ data, season, stage, worn, onSolved, onExit }) {
       update({ broken })
       setReply({ line: lie.reply, good: true })
       setHint(0)
-      playCorrect(broken.length)
+      playCorrect()
       speakChinese(lie.reply[0])
       return
     }
@@ -177,7 +177,7 @@ function Case({ data, season, stage, worn, onSolved, onExit }) {
       return
     }
     setWon(true)
-    playCorrect(run.asked + 1)
+    playCorrect()
     speakChinese(quiz.options[0][0])
   }
 

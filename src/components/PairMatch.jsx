@@ -28,7 +28,7 @@ export default function PairMatch({ words, onDone }) {
       const nextMatched = [...matched, id]
       setMatched(nextMatched)
       setPicked({ hanzi: null, meaning: null })
-      playCorrect(nextMatched.length)
+      playCorrect()
       if (nextMatched.length === words.length) timer.current = setTimeout(onDone, 600)
       return
     }

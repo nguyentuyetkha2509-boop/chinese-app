@@ -6,7 +6,7 @@ import Zh from '../components/Zh'
 import { getExam } from '../data/exams'
 import { audioLines, buildPaper, countQuestions, gradePaper, isAnswered, isHand, isRight, isSelfGraded, needsSelf, pointsOf, totalMinutes } from '../lib/exam'
 import { XP_REWARDS } from '../lib/gamification'
-import { playCelebrate, playPop, playWrong } from '../lib/sfx'
+import { playCelebrate, playPop, playWrong, playCorrect } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
 import { todayKey } from '../lib/date'
 import { subscribeTtsFailure } from '../lib/tts'
@@ -189,14 +189,15 @@ function ExamRunner({ exam, initial, onFinish, onExit }) {
     setState((s) => ({ ...s, answers: { ...s.answers, [question.no]: value } }))
     if (isHand(question)) return
     if (!practice) return playPop()
-    if (isRight(question, value)) playPop()
+    if (isRight(question, value)) playCorrect()
     else playWrong()
   }
 
   function check() {
     const value = { ...answer, checked: true }
     setState((s) => ({ ...s, answers: { ...s.answers, [question.no]: value } }))
-    if (isSelfGraded(question) || isRight(question, value)) playPop()
+    if (isSelfGraded(question)) playPop()
+    else if (isRight(question, value)) playCorrect()
     else playWrong()
   }
   const selfGrade = (no, self) => setState((s) => ({ ...s, answers: { ...s.answers, [no]: { ...s.answers[no], self } } }))

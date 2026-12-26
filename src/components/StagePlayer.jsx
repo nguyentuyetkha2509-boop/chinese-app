@@ -123,7 +123,7 @@ export default function StagePlayer({ words, pool, addXp, onFinish, onExit }) {
         s.correct += 1
         gainXp(XP_REWARDS.quizCorrect)
       }
-      playCorrect(nextCombo)
+      playCorrect()
       timer.current = setTimeout(next, CORRECT_DELAY_MS)
       return
     }

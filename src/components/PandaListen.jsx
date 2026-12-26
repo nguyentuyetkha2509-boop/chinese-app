@@ -57,7 +57,7 @@ export default function PandaListen({ lesson, stage, worn, onDone, onExit }) {
       }
       setScores((s) => ({ ...s, [index]: Math.max(s[index] ?? 0, best.score) }))
       setSay(best.score >= GREAT ? 'great' : 'good')
-      playCorrect(index + 1)
+      playCorrect()
     },
     onFail(kind) {
       setError(FAIL_TEXT[kind])

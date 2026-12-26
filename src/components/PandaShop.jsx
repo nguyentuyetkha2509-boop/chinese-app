@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ALL_GEAR, GOODS, STAGES, THANKS, WRONGS } from '../data/shop'
 import { billOf, borrow, canStock, CASE, caseCost, checkBasket, goodsOf, inStock, invest, isBroke, isKnown, LOAN, makeChange, makeClient, makeNews, nextGoal, normalize, plansOf, restock, restockAll, roomOf, serveClient, shiftSize, stockOf, unitCost, whyWrong, worthOf } from '../lib/shop'
-import { playCelebrate, playCoins, playCorrect, playFlip, playPop, playWrong } from '../lib/sfx'
+import { playCelebrate, playCoins, playCorrect, playFlip, playPop, playWrong, ANSWER_MS } from '../lib/sfx'
 import { speakChinese, stopSpeaking } from '../lib/tts'
 import PandaPet from './PandaPet'
 import Storefront from './shop/Storefront'
@@ -54,7 +54,7 @@ function Bar({ left, onLeft, label, title, sub, money, coins = 0 }) {
         <span className={`inline-block ${coins ? 'pet-bag' : ''}`}>💰</span> {shown}元
         {/* Xu bay tu giua man hinh len tui tien */}
         {Array.from({ length: coins }, (_, i) => (
-          <span key={i} aria-hidden="true" className="pet-coin pointer-events-none absolute text-2xl" style={{ left: -150 + ((i * 37) % 90), top: 170, '--sx': `${((i * 53) % 70) - 35}px`, '--dx': `${150 - ((i * 37) % 90)}px`, '--dy': '-170px', animationDelay: `${i * 0.075}s` }}>🪙</span>
+          <span key={i} aria-hidden="true" className="pet-coin pointer-events-none absolute text-2xl" style={{ left: -150 + ((i * 37) % 90), top: 170, '--sx': `${((i * 53) % 70) - 35}px`, '--dx': `${150 - ((i * 37) % 90)}px`, '--dy': '-170px', animationDelay: `${ANSWER_MS / 1000 + i * 0.075}s` }}>🪙</span>
         ))}
       </span>
     </div>
@@ -113,7 +113,7 @@ function Stock({ state, onSave, onBack }) {
         </div>
       </div>
       <div className={FOOT}>
-        <button disabled={!quick} onClick={() => { playCorrect(1); onSave(quick.state) }} className="w-full rounded-2xl bg-white py-2.5 text-base text-brand-700 shadow-sm disabled:opacity-50">⚡ {quick ? `Nhập nhanh · ${quick.spent}元` : order.some((k) => !stockOf(state, k)) ? 'Hết vốn, bán bớt đã nhé' : 'Chưa cần nhập thêm'}</button>
+        <button disabled={!quick} onClick={() => { playCorrect(); onSave(quick.state) }} className="w-full rounded-2xl bg-white py-2.5 text-base text-brand-700 shadow-sm disabled:opacity-50">⚡ {quick ? `Nhập nhanh · ${quick.spent}元` : order.some((k) => !stockOf(state, k)) ? 'Hết vốn, bán bớt đã nhé' : 'Chưa cần nhập thêm'}</button>
         <button onClick={onBack} className={MAIN_BUTTON}>Xong</button>
       </div>
     </>
@@ -189,7 +189,7 @@ function News({ state, last, onDone, onSave, onBack }) {
             const ok = news.ok.includes(k)
             const tone = !pick ? 'bg-white' : ok ? 'bg-teal-100 ring-2 ring-teal-500' : k === pick ? 'bg-red-100 ring-2 ring-red-400' : 'bg-white opacity-50'
             return (
-              <button key={k} disabled={Boolean(pick)} onClick={() => { setPick(k); if (ok) playCorrect(1); else playWrong(); speakChinese(GOODS[k].h) }} className={`rounded-2xl p-3 text-center shadow-sm ${tone}`}>
+              <button key={k} disabled={Boolean(pick)} onClick={() => { setPick(k); if (ok) playCorrect(); else playWrong(); speakChinese(GOODS[k].h) }} className={`rounded-2xl p-3 text-center shadow-sm ${tone}`}>
                 <span className="block text-4xl">{GOODS[k].emoji}</span>
                 <span className="mt-1 block text-lg leading-tight" lang="zh-CN">{GOODS[k].h}</span>
                 {pick && <span className="block text-xs text-gray-600">{GOODS[k].p} · {GOODS[k].v}</span>}
@@ -241,8 +241,11 @@ function Serve({ order, state, special, index, size, pet, stage, worn, onSave, o
     setResult(got)
     // Nhieu tien thi nhieu xu hon; loi cam on cho xu roi xong moi noi
     const coins = coinsOf(got.fee.total)
-    playCoins(coins)
-    later.current = setTimeout(() => speakChinese(thanks[0]), coins * 75 + 350)
+    // Bao dung hay sai truoc roi xu moi roi, neu khong thoi nham van chi nghe tieng tien
+    if (changeRight === false) playWrong()
+    else playCorrect()
+    playCoins(coins, ANSWER_MS)
+    later.current = setTimeout(() => speakChinese(thanks[0]), ANSWER_MS + coins * 75 + 350)
   }
 
   function miss(hint) {
@@ -257,13 +260,14 @@ function Serve({ order, state, special, index, size, pet, stage, worn, onSave, o
     // Khoang mot nua so khach tra tien mat, de luyen doc so ma khong cham nhip
     const cash = tries === 0 && Math.random() < 0.55 ? makeChange(billOf(order, basket)) : null
     if (!cash) return finish(null)
-    playFlip()
-    speakChinese(cash.say[0])
+    playCorrect()
+    later.current = setTimeout(() => speakChinese(cash.say[0]), ANSWER_MS)
     setChange(cash)
   }
 
   function giveBack(o) {
     if (paid !== null) return
+    clearTimeout(later.current)
     setPaid(o.n)
     finish(o.n === change.back)
   }

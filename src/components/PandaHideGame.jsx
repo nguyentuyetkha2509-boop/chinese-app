@@ -62,7 +62,7 @@ export default function PandaHideGame({ stage, worn, best, onAgain, onEnd }) {
     setFound(true)
     const firstTry = opened.length === 0
     if (firstTry) setScore(score + 1)
-    playCorrect(score + 1)
+    playCorrect()
     speakChinese('找到了！')
     timer.current = setTimeout(() => {
       if (round + 1 >= ROUNDS) {

@@ -50,7 +50,7 @@ export default function DialogueRoleplay({ dialogue, role, onDone, onExit }) {
       }
       setScores((s) => ({ ...s, [index]: s[index] ?? (shown ? 'peek' : 'self') }))
       setShown(true)
-      playCorrect(index + 1)
+      playCorrect()
     },
     onFail: (kind) => setError(FAIL_TEXT[kind])
   })

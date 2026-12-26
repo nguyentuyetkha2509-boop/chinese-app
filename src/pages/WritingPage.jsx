@@ -10,7 +10,7 @@ import LevelTabs from '../components/LevelTabs'
 import { accentFor } from '../lib/colors'
 import PictographIcon, { PICTOGRAPH_HINTS, hasPictograph } from '../components/PictographIcon'
 import { getRadicalHint, getRadicalSymbol, hasRadicalHint } from '../lib/radicals'
-import { playCelebrate, playCorrect } from '../lib/sfx'
+import { playCelebrate, playCorrect, ANSWER_MS } from '../lib/sfx'
 import { XP_REWARDS } from '../lib/gamification'
 import CelebrationBadge from '../components/CelebrationBadge'
 import SessionBar from '../components/SessionBar'
@@ -165,7 +165,7 @@ function WritingPageInner() {
         setQuizResult(perfect ? 'perfect' : `Xong! Sai ${mistakes} lần`)
 
         if (willCompleteUnit) {
-          playCelebrate()
+          if (!perfect) playCelebrate(ANSWER_MS)
           setJustCompletedUnit(true)
           return
         }

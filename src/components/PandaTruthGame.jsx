@@ -43,7 +43,7 @@ export default function PandaTruthGame({ stage, worn, best, onAgain, onEnd }) {
     if (value === isTrue) {
       setScore(score + 1)
       setStreak(streak + 1)
-      playCorrect(streak + 1)
+      playCorrect()
       setIndex(index + 1)
       return
     }
