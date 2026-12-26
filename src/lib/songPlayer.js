@@ -1,11 +1,17 @@
-// May phat nhac tong hop bang Web Audio: khong can file, choi duoc khi mat mang.
-import { getAudio } from './sfx'
+// May phat nhac: dung san ca bai thanh file WAV ngay tren may roi phat bang the <audio>, nen khong can
+// tai file va choi duoc khi mat mang.
+//
+// Khong phat truc tiep bang Web Audio: tren iPhone, sau khi giong doc chay thi Safari hay ngat luong do,
+// dong ho van chay (chu van sang) ma khong co tieng. The <audio> duoc doi xu nhu trinh nghe nhac nen khong bi.
+import { enablePlaybackAudio } from './audioSession'
 
 const SCALE = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 }
 const CHORDS = { C: [0, 4, 7], F: [5, 9, 12], G: [-5, -1, 2] }
 const ROUNDS = 2
-// Len lich truoc tung doan ngan, de dung hay doi nhac cu thi khong phai huy ca bai
-const AHEAD = 1.2
+const RATE = 32000
+const LEAD_IN = 0.1
+const TAIL = 1.2
+const KEEP = 4 // so ban da dung giu lai, moi ban vai MB
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12)
 
 export const INSTRUMENTS = [
@@ -51,114 +57,172 @@ export function layoutSong(song) {
   return { notes, syllables, backing, beats: beat }
 }
 
-function voice(ctx, out, kind, midi, at, length, level) {
-  const add = (type, freq, gain, attack, end, shape) => {
-    const osc = ctx.createOscillator()
-    const g = ctx.createGain()
-    osc.type = type
-    osc.frequency.setValueAtTime(freq, at)
-    shape?.(osc)
-    g.gain.setValueAtTime(0.0001, at)
-    g.gain.linearRampToValueAtTime(level * gain, at + attack)
-    g.gain.exponentialRampToValueAtTime(0.0008, at + end)
-    osc.connect(g)
-    g.connect(out)
-    osc.start(at)
-    osc.stop(at + end + 0.02)
-    return g
-  }
-  const f = hz(midi)
-  if (kind === 'box') {
-    add('sine', f * 2, 0.8, 0.004, Math.max(0.9, length))
-    add('sine', f * 4, 0.22, 0.003, 0.35)
-  } else if (kind === 'zheng') {
+const WAVES = {
+  sine: (p) => Math.sin(2 * Math.PI * p),
+  triangle: (p) => 1 - 4 * Math.abs(((p + 0.25) % 1) - 0.5),
+  square: (p) => (p % 1 < 0.5 ? 1 : -1),
+  sawtooth: (p) => 2 * (p % 1) - 1
+}
+
+// Cong mot am vao buf. hold: giu do to den gan het not (sao), khong thi tat dan nhu go, gay (dan, hop nhac).
+function add(buf, type, freq, at, level, attack, length, { hold = false, bend = 0 } = {}) {
+  const wave = WAVES[type]
+  const from = Math.round(at * RATE)
+  const count = Math.min(Math.round(length * RATE), buf.length - from)
+  const rise = attack * RATE
+  const release = 0.06 * RATE
+  const fade = Math.exp(-7 / (length * RATE))
+  let env = level
+  let phase = 0
+  for (let i = 0; i < count; i += 1) {
     // Day dan bat len hoi cao roi ve dung cao do
-    const pluck = (osc) => { osc.frequency.setValueAtTime(osc.frequency.value * 1.02, at); osc.frequency.exponentialRampToValueAtTime(osc.frequency.value, at + 0.05) }
-    add('triangle', f, 1, 0.003, Math.max(0.8, length * 1.2), pluck)
-    add('sawtooth', f, 0.16, 0.003, 0.3)
-    add('sine', f * 3, 0.2, 0.003, 0.25)
-  } else if (kind === 'flute') {
-    const g = add('sine', f * 2, 0.7, 0.06, length + 0.08)
-    g.gain.cancelScheduledValues(at)
-    g.gain.setValueAtTime(0.0001, at)
-    g.gain.linearRampToValueAtTime(level * 0.7, at + 0.06)
-    g.gain.setValueAtTime(level * 0.6, at + Math.max(0.07, length * 0.8))
-    g.gain.linearRampToValueAtTime(0.0001, at + length + 0.06)
-    add('triangle', f * 2, 0.12, 0.05, length)
-  } else if (kind === 'pixel') {
-    add('square', f, 0.32, 0.004, Math.max(0.12, length * 0.9))
-  } else {
-    add('triangle', f, 0.95, 0.005, Math.max(0.6, length * 1.3))
-    add('sine', f * 2, 0.35, 0.005, 0.5)
-    add('sine', f * 3, 0.12, 0.004, 0.25)
+    phase += (freq * (bend ? 1 + bend * Math.max(0, 1 - i / (0.05 * RATE)) : 1)) / RATE
+    if (!hold) env *= fade
+    buf[from + i] += wave(phase) * env * Math.min(1, i / rise, (count - i) / release)
   }
 }
 
-// Phat mot bai, tra ve { stop, position, setInstrument }. position(): { beat, round } dang vang, null khi chua bat dau.
-export function playSong(song, { instrument = 'box', onEnd } = {}) {
-  const plan = layoutSong(song)
-  const sec = 60 / song.bpm
-  const events = [...plan.notes.map((n) => ({ ...n, lead: true })), ...plan.backing].sort((a, b) => a.at - b.at)
-  let kind = instrument
-  let stopped = false
-  let timer = null
-  let start = null
-  let index = 0
-  let round = 0
-  const audio = getAudio()
-  if (!audio) {
-    return { stop() {}, position: () => null, setInstrument() {} }
+function voice(buf, kind, midi, at, length, level) {
+  const f = hz(midi)
+  if (kind === 'box') {
+    add(buf, 'sine', f * 2, at, level * 0.8, 0.004, Math.max(1.2, length))
+    add(buf, 'sine', f * 4, at, level * 0.22, 0.003, 0.4)
+  } else if (kind === 'zheng') {
+    add(buf, 'triangle', f, at, level, 0.003, Math.max(1, length * 1.4), { bend: 0.02 })
+    add(buf, 'sawtooth', f, at, level * 0.16, 0.003, 0.35)
+    add(buf, 'sine', f * 3, at, level * 0.2, 0.003, 0.3)
+  } else if (kind === 'flute') {
+    add(buf, 'sine', f * 2, at, level * 0.6, 0.06, length + 0.04, { hold: true })
+    add(buf, 'triangle', f * 2, at, level * 0.12, 0.05, length)
+  } else if (kind === 'pixel') {
+    add(buf, 'square', f, at, level * 0.5, 0.004, Math.max(0.2, length * 1.2))
+  } else {
+    add(buf, 'triangle', f, at, level * 0.95, 0.005, Math.max(0.8, length * 1.6))
+    add(buf, 'sine', f * 2, at, level * 0.35, 0.005, 0.6)
+    add(buf, 'sine', f * 3, at, level * 0.12, 0.004, 0.3)
   }
-  const { ctx } = audio
-  const out = ctx.createGain()
-  out.gain.value = 0.9
-  out.connect(audio.out)
+}
 
-  function pump() {
-    if (stopped) return
-    const now = ctx.currentTime
-    while (round < ROUNDS) {
-      const e = events[index]
-      const at = start + (round * plan.beats + e.at) * sec
-      if (at > now + AHEAD) break
-      // Trinh duyet ngu lau (khoa man hinh) thi bo not da qua, khong don lai keu mot luc
-      if (at > now - 0.05) voice(ctx, out, e.lead ? kind : 'piano', e.midi, Math.max(at, now), (e.beats ?? 1) * sec, e.lead ? 0.24 : e.soft ? 0.05 : 0.09)
-      index += 1
-      if (index === events.length) { index = 0; round += 1 }
-    }
-    if (round >= ROUNDS && now > start + ROUNDS * plan.beats * sec + 0.6) {
-      handle.stop()
-      onEnd?.()
-      return
-    }
-    timer = setTimeout(pump, 200)
+// Mau 16 bit mot kenh. Can theo do to trung binh de nhac cu nao cung nghe ngang nhau, dinh khong qua nguong vo tieng.
+function toWav(samples) {
+  let peak = 0.001
+  let power = 0
+  for (const v of samples) {
+    peak = Math.max(peak, Math.abs(v))
+    power += v * v
   }
+  const scale = Math.min(0.95 / peak, 0.16 / Math.sqrt(power / samples.length + 1e-9)) * 32767
+  const view = new DataView(new ArrayBuffer(44 + samples.length * 2))
+  const text = (at, word) => [...word].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)))
+  text(0, 'RIFF')
+  view.setUint32(4, 36 + samples.length * 2, true)
+  text(8, 'WAVEfmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, RATE, true)
+  view.setUint32(28, RATE * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  text(36, 'data')
+  view.setUint32(40, samples.length * 2, true)
+  samples.forEach((v, i) => view.setInt16(44 + i * 2, v * scale, true))
+  return URL.createObjectURL(new Blob([view], { type: 'audio/wav' }))
+}
+
+// Tu tinh song am chu khong nho OfflineAudioContext: cach do mat vai giay va bat dong bo, dung xong thi
+// Safari da coi nhu het lan cham nen khong cho phat.
+function render(song, kind) {
+  const { notes, backing, beats } = layoutSong(song)
+  const sec = 60 / song.bpm
+  const once = new Float32Array(Math.ceil((LEAD_IN + beats * sec + TAIL) * RATE))
+  for (const n of notes) voice(once, kind, n.midi, LEAD_IN + n.at * sec, n.beats * sec, 0.24)
+  for (const n of backing) voice(once, 'piano', n.midi, LEAD_IN + n.at * sec, sec, n.soft ? 0.05 : 0.09)
+  const shift = Math.round(beats * sec * RATE)
+  const all = new Float32Array(once.length + shift * (ROUNDS - 1))
+  for (let round = 0; round < ROUNDS; round += 1) once.forEach((v, i) => { all[round * shift + i] += v })
+  return toWav(all)
+}
+
+const ready = new Map() // 'bai|nhac cu' -> URL
+function prepare(song, kind) {
+  const id = `${song.key}|${kind}`
+  const url = ready.get(id) ?? render(song, kind)
+  ready.delete(id)
+  ready.set(id, url)
+  while (ready.size > KEEP) {
+    const [oldest, old] = ready.entries().next().value
+    ready.delete(oldest)
+    URL.revokeObjectURL(old)
+  }
+  return url
+}
+
+// Mot the audio dung chung: da duoc phep phat trong mot lan cham thi cac bai sau tu phat duoc
+let audio = null
+
+// Phat mot bai, tra ve { stop, position, setInstrument }. position(): { beat, round, share }, null khi chua keu.
+// PHAI goi ngay trong lan cham. onStop: may khong cho phat hoac bi ngat giua chung (co cuoc goi den...).
+export function playSong(song, { instrument = 'box', onEnd, onStop } = {}) {
+  const { beats } = layoutSong(song)
+  const sec = 60 / song.bpm
+  const length = ROUNDS * beats
+  let stopped = false
+  let sounding = false
+  let turn = 0
+  enablePlaybackAudio()
+  audio ??= new Audio()
+  const player = audio
+  const events = new AbortController()
+  const on = (name, run) => player.addEventListener(name, run, { signal: events.signal })
 
   const handle = {
     stop() {
       if (stopped) return
       stopped = true
-      clearTimeout(timer)
-      out.gain.setTargetAtTime(0, ctx.currentTime, 0.03)
-      setTimeout(() => out.disconnect(), 300)
+      events.abort()
+      player.pause()
     },
     position() {
-      if (start === null || stopped) return null
-      const beat = (ctx.currentTime - start) / sec
+      if (!sounding || stopped) return null
+      const beat = (player.currentTime - LEAD_IN) / sec
       if (beat < 0) return null
-      const at = Math.min(ROUNDS - 1, Math.floor(beat / plan.beats))
-      return { round: at, beat: beat - at * plan.beats, share: Math.min(1, beat / (plan.beats * ROUNDS)) }
+      const round = Math.min(ROUNDS - 1, Math.floor(beat / beats))
+      return { round, beat: beat - round * beats, share: Math.min(1, beat / length) }
     },
     setInstrument(next) {
-      kind = next
+      load(next)
     }
   }
-  const begin = () => {
+  const fail = () => {
     if (stopped) return
-    start = ctx.currentTime + 0.25
-    pump()
+    handle.stop()
+    onStop?.()
   }
-  if (ctx.state === 'running') begin()
-  else ctx.resume().then(begin).catch(() => {})
+
+  async function load(kind) {
+    const mine = ++turn
+    try {
+      const url = prepare(song, kind)
+      const from = sounding ? player.currentTime : 0
+      sounding = false
+      player.src = url
+      if (from) player.currentTime = from
+      await player.play()
+      if (!stopped && mine === turn) sounding = true
+    } catch {
+      if (mine === turn) fail()
+    }
+  }
+
+  on('ended', () => {
+    if (!sounding) return
+    handle.stop()
+    onEnd?.()
+  })
+  on('pause', () => {
+    if (sounding && !player.ended) fail()
+  })
+  load(instrument)
   return handle
 }

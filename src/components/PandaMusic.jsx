@@ -55,6 +55,7 @@ function Player({ song, room, stage, worn, loop, onLoop, onSkip, onQuiz }) {
     stopSpeaking()
     const now = playSong(song, {
       instrument: latest.current.instrument,
+      onStop: () => setPlaying(false),
       onEnd: () => (latest.current.loop ? latest.current.onSkip(1) : setPlaying(false))
     })
     player.current = now
