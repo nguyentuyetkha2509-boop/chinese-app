@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import BackButton from '../components/BackButton'
 import PandaPet from '../components/PandaPet'
-import { ALL_WORDS, LEVELS } from '../data/levels'
+import { LEVELS } from '../data/levels'
 import { todayKey } from '../lib/date'
 import { XP_REWARDS } from '../lib/gamification'
-import { ladderParts, ladderQueue, pickWords, radioParts, radioQueue, storyParts, storyQueue, wordQueue } from '../lib/handsFree'
+import { ladderParts, ladderQueue, radioParts, radioQueue, storyParts, storyQueue } from '../lib/handsFree'
 import { stageIndex, usePet } from '../lib/pet'
 import { playCelebrate, playPop } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
-import { hasVietnameseVoice, speakChinese } from '../lib/tts'
+import { hasVietnameseVoice } from '../lib/tts'
 import { useHandsFree } from '../lib/useHandsFree'
 import { useProgress } from '../store/ProgressContext'
 
@@ -24,9 +24,8 @@ const GAPS = [
   { value: 7, label: 'Dài' }
 ]
 const MODES = [
-  { key: 'ladder', icon: '🧱', title: 'Ghép câu', isNew: true },
-  { key: 'radio', icon: '📻', title: 'Đài gấu trúc', isNew: true },
-  { key: 'words', icon: '🗣️', title: 'Ôn từ' },
+  { key: 'ladder', icon: '🧱', title: 'Ghép câu' },
+  { key: 'radio', icon: '📻', title: 'Đài gấu trúc' },
   { key: 'story', icon: '📖', title: 'Nghe truyện' }
 ]
 // Che do nghe theo danh sach bai: bai lay o dau, doc theo kich ban nao
@@ -53,13 +52,17 @@ function Choice({ label, options, value, onChange }) {
 
 // Hoc luc rua chen, don nha: bam mot lan roi khong dung toi may nua.
 export default function HandsFreePage() {
-  const { srsState, completedUnits, addXp } = useProgress()
+  const { completedUnits, addXp } = useProgress()
   const [pet] = usePet()
   const myLevel = useMemo(() => {
     const i = LEVELS.findIndex((l) => l.units.some((u) => !completedUnits.includes(`${l.id}:${u.id}`)))
     return i < 0 ? LEVELS.length : i + 1
   }, [completedUnits])
-  const [options, setOptions] = useState(() => ({ mode: 'ladder', minutes: 10, gap: 4, ...loadJSON(OPTIONS_KEY, {}) }))
+  const [options, setOptions] = useState(() => {
+    const saved = { mode: 'ladder', minutes: 10, gap: 4, ...loadJSON(OPTIONS_KEY, {}) }
+    // Che do On tu da bo, may tung chon no thi ve Ghep cau
+    return LISTS[saved.mode] ? saved : { ...saved, mode: 'ladder' }
+  })
   const [wantRank, setRank] = useState(myLevel)
   const [stage, setStage] = useState('setup') // setup | play | done
   const [heard, setHeard] = useState([]) // muc da nghe tron
@@ -67,10 +70,10 @@ export default function HandsFreePage() {
   const vietnamese = hasVietnameseVoice()
   const { mode, minutes, gap } = options
   const list = LISTS[mode]
-  const rank = Math.min(wantRank, list?.levels ?? wantRank)
+  const rank = Math.min(wantRank, list.levels)
   // Moi che do nho cho nghe do rieng
   const spot = mode === 'story' ? rank : `${mode}${rank}`
-  const parts = useMemo(() => LISTS[mode]?.parts(rank) ?? [], [mode, rank])
+  const parts = useMemo(() => LISTS[mode].parts(rank), [mode, rank])
 
   const set = (change) => setOptions((prev) => {
     const next = { ...prev, ...change }
@@ -82,10 +85,8 @@ export default function HandsFreePage() {
     minutes,
     onItem(item) {
       setHeard((prev) => (prev.some((x) => x.id === item.id) ? prev : [...prev, item]))
-      if (item.part) {
-        const next = parts[(parts.indexOf(item.part) + 1) % parts.length]
-        saveJSON(STORY_KEY, { ...loadJSON(STORY_KEY, {}), [spot]: next.key })
-      }
+      const next = parts[(parts.indexOf(item.part) + 1) % parts.length]
+      saveJSON(STORY_KEY, { ...loadJSON(STORY_KEY, {}), [spot]: next.key })
     },
     onMinute() {
       const today = todayKey()
@@ -108,7 +109,7 @@ export default function HandsFreePage() {
     setHeard([])
     setXp(0)
     setStage('play')
-    player.start(mode === 'words' ? wordQueue(pickWords(ALL_WORDS, srsState), { gap, vietnamese }) : list.queue(parts, loadJSON(STORY_KEY, {})[spot], { gap, vietnamese }))
+    player.start(list.queue(parts, loadJSON(STORY_KEY, {})[spot], { gap, vietnamese }))
   }
 
   function finish() {
@@ -123,7 +124,7 @@ export default function HandsFreePage() {
 
   if (stage === 'play') {
     const { view, shown, playing, waiting, problem } = player
-    const hidden = (mode === 'words' || mode === 'ladder') && !shown
+    const hidden = mode === 'ladder' && !shown
     const size = !view ? '' : view.big ? 'text-8xl' : view.hanzi.length <= 2 ? 'text-8xl' : view.hanzi.length <= 4 ? 'text-6xl' : view.hanzi.length <= 8 ? 'text-5xl' : 'text-3xl'
     return (
       <div className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col bg-[#0d0a1a] pt-[calc(max(env(safe-area-inset-top),20px)_+_4px)] text-white" role="dialog" aria-modal="true" aria-label="Đang học rảnh tay">
@@ -153,33 +154,24 @@ export default function HandsFreePage() {
         <div className="grid shrink-0 grid-cols-3 gap-2 px-4 pb-[calc(16px_+_env(safe-area-inset-bottom))] pt-2">
           <button onClick={player.again} className="h-16 whitespace-nowrap rounded-2xl bg-white/10 text-base [@media(max-width:350px)]:text-sm">🔁 Lại</button>
           <button onClick={finish} className="h-16 whitespace-nowrap rounded-2xl bg-white/10 text-base [@media(max-width:350px)]:text-sm">⏹ Kết thúc</button>
-          <button onClick={player.skip} className="h-16 whitespace-nowrap rounded-2xl bg-white/10 text-base [@media(max-width:350px)]:text-sm">⏭ {mode === 'words' ? 'Từ sau' : 'Bài sau'}</button>
+          <button onClick={player.skip} className="h-16 whitespace-nowrap rounded-2xl bg-white/10 text-base [@media(max-width:350px)]:text-sm">⏭ Bài sau</button>
         </div>
       </div>
     )
   }
 
   if (stage === 'done') {
-    const words = [...new Map(heard.filter((x) => x.word).map((x) => [x.word.id, x.word])).values()]
-    const talks = heard.filter((x) => x.part)
     return (
       <div className="px-4 pt-6 text-center">
         {pet && <div className="pet-jump"><PandaPet mood="love" stage={stageIndex(pet.love)} worn={pet.worn} className="mx-auto h-40" /></div>}
         <h1 className="mt-2 text-2xl text-brand-800">Vừa làm vừa học, giỏi quá!</h1>
         <p className="mt-1 text-base text-gray-700">
-          {words.length ? `Đã ôn ${words.length} từ` : `Đã nghe ${talks.length} bài`} trong {clockText(player.seconds)}{xp > 0 && ` · +${xp} XP`}
+          Đã nghe {heard.length} bài trong {clockText(player.seconds)}{xp > 0 && ` · +${xp} XP`}
         </p>
         <button onClick={begin} className="mt-4 w-full rounded-2xl bg-brand-700 py-3 text-lg text-white">Nghe thêm {minutes} phút</button>
         <button onClick={() => setStage('setup')} className="mt-2 w-full rounded-2xl bg-white py-3 text-lg text-brand-700 shadow-sm">Xong</button>
         <div className="mt-3 space-y-2 pb-4 text-left">
-          {words.map((w) => (
-            <button key={w.id} onClick={() => speakChinese(w.hanzi)} className="flex w-full items-baseline gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-sm">
-              <span className="shrink-0 text-xl text-gray-900" lang="zh-CN">{w.hanzi}</span>
-              <span className="shrink-0 text-sm text-brand-700">{w.pinyin}</span>
-              <span className="min-w-0 flex-1 text-right text-sm text-gray-600">{w.meaning}</span>
-            </button>
-          ))}
-          {talks.map((t) => <p key={t.id} className="rounded-2xl bg-white px-4 py-3 text-base text-gray-800 shadow-sm">{t.title}</p>)}
+          {heard.map((t) => <p key={t.id} className="rounded-2xl bg-white px-4 py-3 text-base text-gray-800 shadow-sm">{t.title}</p>)}
         </div>
       </div>
     )
@@ -192,11 +184,11 @@ export default function HandsFreePage() {
         <BackButton />
         <h1 className="text-2xl text-brand-800">Học rảnh tay</h1>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-2">
         {MODES.map((m) => (
-          <button key={m.key} onClick={() => { playPop(); set({ mode: m.key }) }} aria-pressed={mode === m.key} className={`rounded-2xl border-2 bg-white p-3 text-left shadow-sm ${mode === m.key ? 'border-brand-700' : 'border-transparent'}`}>
-            <span className="flex items-center justify-between text-3xl"><span aria-hidden="true">{m.icon}</span>{m.isNew && <span className="rounded-full bg-candy-600 px-2 py-0.5 text-xs text-white">Mới</span>}</span>
-            <span className="mt-1 block text-lg leading-tight text-gray-900">{m.title}</span>
+          <button key={m.key} onClick={() => { playPop(); set({ mode: m.key }) }} aria-pressed={mode === m.key} className={`rounded-2xl border-2 bg-white px-1 py-3 text-center shadow-sm ${mode === m.key ? 'border-brand-700' : 'border-transparent'}`}>
+            <span className="block text-4xl" aria-hidden="true">{m.icon}</span>
+            <span className="mt-1 block text-base leading-tight text-gray-900">{m.title}</span>
           </button>
         ))}
       </div>
@@ -205,8 +197,8 @@ export default function HandsFreePage() {
 
       <Choice label="Nghe bao lâu" options={MINUTES.map((m) => ({ value: m, label: `${m} phút` }))} value={minutes} onChange={(v) => set({ minutes: v })} />
       {mode !== 'story' && <Choice label="Khoảng chờ" options={GAPS} value={gap} onChange={(v) => set({ gap: v })} />}
-      {list && <Choice label="Cấp độ" options={LEVELS.slice(0, list.levels).map((l, i) => ({ value: i + 1, label: l.label }))} value={rank} onChange={setRank} />}
-      {next && <p className="mt-3 text-sm text-gray-600">Nghe tiếp: {next.icon} {next.name ?? next.title}</p>}
+      <Choice label="Cấp độ" options={LEVELS.slice(0, list.levels).map((l, i) => ({ value: i + 1, label: l.label }))} value={rank} onChange={setRank} />
+      <p className="mt-3 text-sm text-gray-600">Nghe tiếp: {next.icon} {next.name ?? next.title}</p>
 
       {!vietnamese && <p className="mt-3 rounded-2xl bg-amber-100 p-3 text-sm text-amber-800">Máy chưa có giọng đọc tiếng Việt nên app chỉ đọc tiếng Trung. Muốn nghe cả nghĩa, bạn thêm giọng Tiếng Việt trong Cài đặt máy, phần Đọc nội dung hoặc Chuyển văn bản thành giọng nói.</p>}
       {/* Chi nhac khi may khong tu giu man hinh sang duoc, vi tat man hinh la ngung doc */}
