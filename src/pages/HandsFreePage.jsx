@@ -4,7 +4,7 @@ import PandaPet from '../components/PandaPet'
 import { ALL_WORDS, LEVELS } from '../data/levels'
 import { todayKey } from '../lib/date'
 import { XP_REWARDS } from '../lib/gamification'
-import { pickWords, storyParts, storyQueue, wordQueue } from '../lib/handsFree'
+import { ladderParts, ladderQueue, pickWords, radioParts, radioQueue, storyParts, storyQueue, wordQueue } from '../lib/handsFree'
 import { stageIndex, usePet } from '../lib/pet'
 import { playCelebrate, playPop } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
@@ -24,9 +24,17 @@ const GAPS = [
   { value: 7, label: 'Dài' }
 ]
 const MODES = [
-  { key: 'words', icon: '🗣️', title: 'Ôn từ', note: 'Nghe nghĩa, tự nói tiếng Trung, rồi nghe đáp án' },
-  { key: 'story', icon: '📻', title: 'Nghe truyện', note: 'Từng câu có nghĩa tiếng Việt, rồi nghe lại cả đoạn' }
+  { key: 'ladder', icon: '🧱', title: 'Ghép câu', note: 'Nói từ câu ngắn đến câu dài', isNew: true },
+  { key: 'radio', icon: '📻', title: 'Đài gấu trúc', note: 'Chuyện vui hai người, có câu hỏi', isNew: true },
+  { key: 'words', icon: '🗣️', title: 'Ôn từ', note: 'Các từ bạn đã học trong bài' },
+  { key: 'story', icon: '📖', title: 'Nghe truyện', note: 'Truyện và hội thoại có trong app' }
 ]
+// Che do nghe theo danh sach bai: bai lay o dau, doc theo kich ban nao
+const LISTS = {
+  ladder: { parts: ladderParts, queue: ladderQueue, levels: 2 },
+  radio: { parts: radioParts, queue: radioQueue, levels: 2 },
+  story: { parts: storyParts, queue: storyQueue, levels: LEVELS.length }
+}
 
 const clockText = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -51,14 +59,18 @@ export default function HandsFreePage() {
     const i = LEVELS.findIndex((l) => l.units.some((u) => !completedUnits.includes(`${l.id}:${u.id}`)))
     return i < 0 ? LEVELS.length : i + 1
   }, [completedUnits])
-  const [options, setOptions] = useState(() => ({ mode: 'words', minutes: 10, gap: 4, ...loadJSON(OPTIONS_KEY, {}) }))
-  const [rank, setRank] = useState(myLevel)
+  const [options, setOptions] = useState(() => ({ mode: 'ladder', minutes: 10, gap: 4, ...loadJSON(OPTIONS_KEY, {}) }))
+  const [wantRank, setRank] = useState(myLevel)
   const [stage, setStage] = useState('setup') // setup | play | done
   const [heard, setHeard] = useState([]) // muc da nghe tron
   const [xp, setXp] = useState(0)
   const vietnamese = hasVietnameseVoice()
   const { mode, minutes, gap } = options
-  const parts = useMemo(() => storyParts(rank), [rank])
+  const list = LISTS[mode]
+  const rank = Math.min(wantRank, list?.levels ?? wantRank)
+  // Moi che do nho cho nghe do rieng
+  const spot = mode === 'story' ? rank : `${mode}${rank}`
+  const parts = useMemo(() => LISTS[mode]?.parts(rank) ?? [], [mode, rank])
   const learned = useMemo(() => ALL_WORDS.filter((w) => srsState[w.id]).length, [srsState])
 
   const set = (change) => setOptions((prev) => {
@@ -73,7 +85,7 @@ export default function HandsFreePage() {
       setHeard((prev) => (prev.some((x) => x.id === item.id) ? prev : [...prev, item]))
       if (item.part) {
         const next = parts[(parts.indexOf(item.part) + 1) % parts.length]
-        saveJSON(STORY_KEY, { ...loadJSON(STORY_KEY, {}), [rank]: next.key })
+        saveJSON(STORY_KEY, { ...loadJSON(STORY_KEY, {}), [spot]: next.key })
       }
     },
     onMinute() {
@@ -97,7 +109,7 @@ export default function HandsFreePage() {
     setHeard([])
     setXp(0)
     setStage('play')
-    player.start(mode === 'words' ? wordQueue(pickWords(ALL_WORDS, srsState), { gap, vietnamese }) : storyQueue(parts, loadJSON(STORY_KEY, {})[rank], { vietnamese }))
+    player.start(mode === 'words' ? wordQueue(pickWords(ALL_WORDS, srsState), { gap, vietnamese }) : list.queue(parts, loadJSON(STORY_KEY, {})[spot], { gap, vietnamese }))
   }
 
   function finish() {
@@ -112,7 +124,7 @@ export default function HandsFreePage() {
 
   if (stage === 'play') {
     const { view, shown, playing, waiting, problem } = player
-    const hidden = mode === 'words' && !shown
+    const hidden = (mode === 'words' || mode === 'ladder') && !shown
     const size = !view ? '' : view.big ? 'text-8xl' : view.hanzi.length <= 2 ? 'text-8xl' : view.hanzi.length <= 4 ? 'text-6xl' : view.hanzi.length <= 8 ? 'text-5xl' : 'text-3xl'
     return (
       <div className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col bg-[#0d0a1a] pt-[calc(max(env(safe-area-inset-top),20px)_+_4px)] text-white" role="dialog" aria-modal="true" aria-label="Đang học rảnh tay">
@@ -156,7 +168,7 @@ export default function HandsFreePage() {
         {pet && <div className="pet-jump"><PandaPet mood="love" stage={stageIndex(pet.love)} worn={pet.worn} className="mx-auto h-40" /></div>}
         <h1 className="mt-2 text-2xl text-brand-800">Vừa làm vừa học, giỏi quá!</h1>
         <p className="mt-1 text-base text-gray-700">
-          {words.length ? `Đã ôn ${words.length} từ` : `Đã nghe ${talks.length} đoạn`} trong {clockText(player.seconds)}{xp > 0 && ` · +${xp} XP`}
+          {words.length ? `Đã ôn ${words.length} từ` : `Đã nghe ${talks.length} bài`} trong {clockText(player.seconds)}{xp > 0 && ` · +${xp} XP`}
         </p>
         <button onClick={begin} className="mt-4 w-full rounded-2xl bg-brand-700 py-3 text-lg text-white">Nghe thêm {minutes} phút</button>
         <button onClick={() => setStage('setup')} className="mt-2 w-full rounded-2xl bg-white py-3 text-lg text-brand-700 shadow-sm">Xong</button>
@@ -169,13 +181,13 @@ export default function HandsFreePage() {
               <span className="min-w-0 flex-1 text-right text-sm text-gray-600">{w.meaning}</span>
             </button>
           ))}
-          {talks.map((t) => <p key={t.id} className="rounded-2xl bg-white px-4 py-3 text-base text-gray-800 shadow-sm">{t.part.icon} {t.title}</p>)}
+          {talks.map((t) => <p key={t.id} className="rounded-2xl bg-white px-4 py-3 text-base text-gray-800 shadow-sm">{t.title}</p>)}
         </div>
       </div>
     )
   }
 
-  const next = parts.find((p) => p.key === loadJSON(STORY_KEY, {})[rank]) ?? parts[0]
+  const next = parts.find((p) => p.key === loadJSON(STORY_KEY, {})[spot]) ?? parts[0]
   return (
     <div className="px-4 pt-6">
       <div className="mb-1 flex items-center gap-2">
@@ -187,7 +199,7 @@ export default function HandsFreePage() {
       <div className="grid grid-cols-2 gap-3">
         {MODES.map((m) => (
           <button key={m.key} onClick={() => { playPop(); set({ mode: m.key }) }} aria-pressed={mode === m.key} className={`rounded-2xl border-2 bg-white p-3 text-left shadow-sm ${mode === m.key ? 'border-brand-700' : 'border-transparent'}`}>
-            <span className="text-3xl" aria-hidden="true">{m.icon}</span>
+            <span className="flex items-center justify-between text-3xl"><span aria-hidden="true">{m.icon}</span>{m.isNew && <span className="rounded-full bg-candy-600 px-2 py-0.5 text-xs text-white">Mới</span>}</span>
             <span className="mt-1 block text-lg leading-tight text-gray-900">{m.title}</span>
             <span className="mt-1 block text-xs leading-snug text-gray-600">{m.note}</span>
           </button>
@@ -197,17 +209,13 @@ export default function HandsFreePage() {
       <button onClick={begin} className="mt-4 w-full rounded-2xl bg-brand-700 py-4 text-xl text-white shadow-md">▶ Bắt đầu nghe {minutes} phút</button>
 
       <Choice label="Nghe bao lâu" options={MINUTES.map((m) => ({ value: m, label: `${m} phút` }))} value={minutes} onChange={(v) => set({ minutes: v })} />
-      {mode === 'words' ? (
-        <>
-          <Choice label="Khoảng chờ để bạn tự nói" options={GAPS} value={gap} onChange={(v) => set({ gap: v })} />
-          <p className="mt-3 text-sm text-gray-600">{learned >= 10 ? `Lấy từ ${learned} từ bạn đã học, từ hay quên được đọc trước.` : 'Bạn chưa học nhiều từ nên máy đọc 30 từ đầu của HSK1.'}</p>
-        </>
-      ) : (
-        <>
-          <Choice label="Cấp độ" options={LEVELS.map((l, i) => ({ value: i + 1, label: l.label }))} value={rank} onChange={setRank} />
-          <p className="mt-3 text-sm text-gray-600">{parts.length} đoạn truyện và hội thoại. Nghe tiếp từ: {next.icon} {next.name}</p>
-        </>
-      )}
+      {mode !== 'story' && <Choice label="Khoảng chờ để bạn tự nói" options={GAPS} value={gap} onChange={(v) => set({ gap: v })} />}
+      {list && <Choice label="Cấp độ" options={LEVELS.slice(0, list.levels).map((l, i) => ({ value: i + 1, label: l.label }))} value={rank} onChange={setRank} />}
+      <p className="mt-3 text-sm text-gray-600">
+        {list
+          ? `${parts.length} bài. Nghe tiếp từ: ${next.icon} ${next.name ?? next.title}`
+          : learned >= 10 ? `Lấy từ ${learned} từ bạn đã học, từ hay quên được đọc trước.` : 'Bạn chưa học nhiều từ nên máy đọc 30 từ đầu của HSK1.'}
+      </p>
 
       {!vietnamese && <p className="mt-3 rounded-2xl bg-amber-100 p-3 text-sm text-amber-800">Máy chưa có giọng đọc tiếng Việt nên app chỉ đọc tiếng Trung. Muốn nghe cả nghĩa, bạn thêm giọng Tiếng Việt trong Cài đặt máy, phần Đọc nội dung hoặc Chuyển văn bản thành giọng nói.</p>}
       <p className="mt-3 text-xs leading-relaxed text-gray-600">Để máy ở chỗ khô, tăng âm lượng và <b>đừng tắt màn hình</b> vì tắt là máy ngừng đọc. App tự giữ màn hình sáng{navigator.wakeLock ? '' : ', nhưng máy này không hỗ trợ: bạn vào Cài đặt máy chỉnh Tự động khóa thành Không bao giờ trong lúc nghe'}. Mỗi phút nghe được {XP_REWARDS.listenMinute} XP.</p>

@@ -4,6 +4,7 @@
 //   view: doi noi dung hien tren man hinh.
 import { STORIES } from '../data/stories'
 import { DIALOGUE_GROUPS } from '../data/dialogues'
+import { EPISODES, LADDERS } from '../data/listening'
 import { parseLevelRank } from './contentLevel'
 import { shuffle } from './quiz'
 
@@ -94,12 +95,12 @@ export function* storyQueue(parts, startKey, { vietnamese }) {
   for (;;) {
     const part = parts[at]
     const pitch = (line) => (line.speaker === 'B' ? 0.85 : line.speaker ? 1.15 : 1)
-    const title = `${part.name} · ${part.part}`
+    const title = `${part.icon} ${part.name} · ${part.part}`
     yield {
       id: part.key,
       part,
       title,
-      view: { hanzi: part.icon, meaning: title, big: true },
+      view: { hanzi: part.icon, meaning: `${part.name} · ${part.part}`, big: true },
       steps: [
         ...(vietnamese ? [{ vi: `${part.name}. ${part.part}`, show: true }] : [{ zh: '我们开始吧。', show: true }]),
         { wait: 700 },
@@ -119,3 +120,69 @@ export function* storyQueue(parts, startKey, { vietnamese }) {
     at = (at + 1) % parts.length
   }
 }
+
+export const ladderParts = (level) => LADDERS.filter((x) => x.level === level)
+export const radioParts = (level) => EPISODES.filter((x) => x.level === level)
+
+// Di het danh sach tu bai dang nghe do, het thi quay vong
+function* rounds(parts, startKey, build) {
+  let at = Math.max(0, parts.findIndex((p) => p.key === startKey))
+  for (;;) {
+    yield { id: parts[at].key, part: parts[at], title: `${parts[at].icon} ${parts[at].title}`, ...build(parts[at]) }
+    at = (at + 1) % parts.length
+  }
+}
+
+// hide: con giau tieng Trung de nguoi hoc tu noi
+const askLine = (line, gap, vietnamese) => [
+  ...(vietnamese
+    ? [{ vi: line.meaning, view: line, hide: true }, { wait: gap * 1000 + line.hanzi.length * 250 }]
+    : []),
+  { zh: line.hanzi, rate: 0.65, view: line, show: true },
+  { wait: 1000 + line.hanzi.length * 200 },
+  { zh: line.hanzi, rate: 0.85 },
+  { wait: 1200 + line.hanzi.length * 200 }
+]
+
+// Ghep cau: lan dau di tung bac, xong hoi lai cau dai nhat
+export const ladderQueue = (parts, startKey, { gap, vietnamese }) =>
+  rounds(parts, startKey, ({ lines }) => ({
+    view: lines[0],
+    steps: [...lines, lines[lines.length - 1]].flatMap((line) => askLine(line, gap, vietnamese))
+  }))
+
+// Dai gau truc: nghe ca chuyen de doan y, nghe tung cau kem nghia, nghe lai, roi tra loi mieng mot cau hoi
+export const radioQueue = (parts, startKey, { gap, vietnamese }) =>
+  rounds(parts, startKey, ({ icon, title, lines, ask, answer }) => {
+    const pitch = (line) => (line.speaker === 'B' ? 0.8 : 1.2)
+    const through = (rate) => lines.flatMap((line) => [{ zh: line.hanzi, rate, pitch: pitch(line), view: line, show: true }, { wait: 450 }])
+    const tell = (vi) => (vietnamese ? [{ vi }, { wait: 500 }] : [{ wait: 900 }])
+    return {
+      view: { hanzi: icon, meaning: title, big: true },
+      steps: [
+        ...(vietnamese ? [{ vi: `${title}${/[?!]$/.test(title) ? '' : '.'} Nghe thử một lượt nhé.`, show: true }] : [{ zh: '我们开始吧。', show: true }]),
+        { wait: 600 },
+        ...through(0.75),
+        ...tell('Giờ nghe từng câu.'),
+        ...lines.flatMap((line) => [
+          { zh: line.hanzi, rate: 0.65, pitch: pitch(line), view: line },
+          { wait: 400 },
+          ...(vietnamese ? [{ vi: line.meaning }, { wait: 400 }] : []),
+          { zh: line.hanzi, rate: 0.85, pitch: pitch(line) },
+          { wait: 1000 + line.hanzi.length * 200 }
+        ]),
+        ...tell('Nghe lại cả chuyện.'),
+        ...through(0.85),
+        ...tell('Câu hỏi. Bạn trả lời bằng tiếng Trung nhé.'),
+        { zh: ask.hanzi, rate: 0.7, view: ask },
+        { wait: 800 },
+        { zh: ask.hanzi, rate: 0.7 },
+        { wait: gap * 1000 + 2500 },
+        { zh: answer.hanzi, rate: 0.7, view: answer },
+        ...(vietnamese ? [{ wait: 300 }, { vi: answer.meaning }] : []),
+        { wait: 600 },
+        { zh: answer.hanzi, rate: 0.85 },
+        { wait: 2000 }
+      ]
+    }
+  })

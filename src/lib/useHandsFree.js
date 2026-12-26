@@ -76,6 +76,7 @@ export function useHandsFree({ minutes, onItem, onMinute, onDone }) {
       setShown(false)
       for (const step of now.steps) {
         if (step.view) setView(step.view)
+        if (step.hide) setShown(false)
         if (step.show) setShown(true)
         if (step.wait) {
           setWaiting(true)
