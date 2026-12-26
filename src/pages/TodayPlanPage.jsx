@@ -2,9 +2,9 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { LEVELS } from '../data/levels'
-import { DIALOGUE_GROUPS } from '../data/dialogues'
 import { useProgress } from '../store/ProgressContext'
 import { todayKey } from '../lib/date'
+import { getNextTalk } from '../lib/talkPath'
 import { getLeftoverWriting, getNextVocabCombo, getComboByUnitKey } from '../lib/curriculum'
 import {
   SESSION_STEP_META,
@@ -48,8 +48,8 @@ export default function TodayPlanPage() {
   const allSteps = buildSessionSteps({ srsState, reviewsToday, lessonStages, combo })
   const steps = allSteps.filter((s) => !s.optional)
   const extras = allSteps.filter((s) => s.optional)
-  // Phien chi co on the va hoc tu, khong co phan noi, nen luon moi san mot doan de dong vai
-  const talk = DIALOGUE_GROUPS.flatMap((g) => g.items).find((d) => !spokenDialogues.includes(d.key))
+  // Phien chi co on the va hoc tu, khong co phan noi, nen moi san mot doan dong vai vua suc
+  const talk = getNextTalk(completedUnits, spokenDialogues)
   const currentStep = getCurrentStep(steps)
   const currentIndex = currentStep ? steps.findIndex((s) => s.key === currentStep.key) : -1
   const allDone = currentIndex === -1
@@ -149,7 +149,8 @@ export default function TodayPlanPage() {
                 <span className="flex-1">
                   <span className="block text-sm text-gray-800">Tập nói</span>
                   <span className="block text-xs text-gray-500">
-                    {talk.level} · {talk.title}
+                    {talk.level} · {talk.unit ? `Bài ${talk.unit} · ` : ''}
+                    {talk.title}
                   </span>
                 </span>
                 <ArrowRightIcon width={20} height={20} className="shrink-0 text-gray-400" />

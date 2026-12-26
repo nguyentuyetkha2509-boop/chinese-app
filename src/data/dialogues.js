@@ -1,4 +1,5 @@
 import { BROKER_DIALOGUES } from './dialoguesBroker'
+import { PATH_DIALOGUES } from './dialoguesPath'
 
 // Hoi thoai ngan theo tinh huong thuc te, tu soan va kiem tra pinyin/thanh dieu
 // thu cong (giong cach lam vi du cau da co), giup thay tieng Trung duoc dung
@@ -275,7 +276,8 @@ const DIALOGUES = [
 
 // Xep tu de den kho trong tung nhom. Bai khong ghi group thi thuoc nhom doi song.
 export const DIALOGUE_GROUPS = [
-  { key: 'realestate', label: '🏠 Nghề môi giới', items: [...BROKER_DIALOGUES, ...DIALOGUES.filter((d) => d.group === 'realestate')] },
+  { key: 'path', label: '📚 Theo bài', items: PATH_DIALOGUES },
+  { key: 'realestate', label: '🏠 Môi giới', items: [...BROKER_DIALOGUES, ...DIALOGUES.filter((d) => d.group === 'realestate')] },
   { key: 'life', label: '☕ Đời sống', items: DIALOGUES.filter((d) => d.group !== 'realestate') }
 ]
 const ALL_DIALOGUES = DIALOGUE_GROUPS.flatMap((g) => g.items)

@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { DIALOGUE_GROUPS } from '../data/dialogues'
+import { isTalkReady } from '../lib/talkPath'
 import { useProgress } from '../store/ProgressContext'
 import { accentFor } from '../lib/colors'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons'
@@ -8,13 +9,16 @@ import { useScrollRestoration } from '../lib/useScrollRestoration'
 
 export default function DialoguesPage() {
   useScrollRestoration('dialogues')
-  const { completedDialogues, spokenDialogues } = useProgress()
+  const { completedDialogues, spokenDialogues, completedUnits } = useProgress()
   const [params, setParams] = useSearchParams()
   const group = DIALOGUE_GROUPS.find((g) => g.key === params.get('muc')) ?? DIALOGUE_GROUPS[0]
   const { items } = group
-  const doneCount = items.filter((d) => completedDialogues.includes(d.key)).length
+  // Muc theo bai la de tap noi nen tinh theo so doan da dong vai; hai muc kia tinh theo da nghe.
+  const isPath = group.key === 'path'
+  const finished = isPath ? spokenDialogues : completedDialogues
+  const doneCount = items.filter((d) => finished.includes(d.key)).length
   // Trong tung nhom bai da xep tu de den kho, danh dau "Tiep theo" de biet dang nghe den dau.
-  const nextKey = items.find((d) => !completedDialogues.includes(d.key))?.key
+  const nextKey = items.find((d) => !finished.includes(d.key) && (!isPath || isTalkReady(d, completedUnits)))?.key
 
   return (
     <div className="px-4 pt-6">
@@ -23,10 +27,12 @@ export default function DialoguesPage() {
         <h1 className="text-2xl text-brand-800">Hội thoại</h1>
       </div>
       <p className="mb-4 text-sm text-gray-500">
-        Xem tiếng Trung được dùng thế nào trong tình huống thật. Đã nghe {doneCount}/{items.length}.
+        {isPath
+          ? `Học tới bài nào, tập nói đoạn đó: chỉ dùng từ bạn đã học. Đã nói ${doneCount}/${items.length}.`
+          : `Xem tiếng Trung được dùng thế nào trong tình huống thật. Đã nghe ${doneCount}/${items.length}.`}
       </p>
 
-      <div className="mb-4 grid grid-cols-2 gap-2">
+      <div className="mb-4 grid grid-cols-3 gap-2">
         {DIALOGUE_GROUPS.map((g) => (
           <button
             key={g.key}
@@ -42,7 +48,9 @@ export default function DialoguesPage() {
       <div className="grid grid-cols-2 gap-3">
         {items.map((d, i) => {
           const accent = accentFor(i)
-          const done = completedDialogues.includes(d.key)
+          const done = finished.includes(d.key)
+          // Van bam vao duoc: chi nhac la chua hoc du tu, khong cam nguoi muon xem truoc
+          const early = isPath && !isTalkReady(d, completedUnits)
           const isNext = !done && d.key === nextKey
           return (
             <Link
@@ -61,10 +69,11 @@ export default function DialoguesPage() {
                   <CheckIcon width={16} height={16} />
                 </span>
               )}
-              <span className="mt-4 block text-3xl">{d.icon}</span>
-              <p className="mt-2 text-base text-gray-800">{d.title}</p>
+              <span className={`mt-4 block text-3xl ${early ? 'opacity-40' : ''}`}>{d.icon}</span>
+              <p className={`mt-2 text-base ${early ? 'text-gray-500' : 'text-gray-800'}`}>{d.title}</p>
               <div className="flex items-center justify-between">
-                <p className={`text-xs ${accent.text}`}>{d.level ? `${d.level} · ` : ''}{d.lines.length} câu{spokenDialogues.includes(d.key) ? ' · 🎭 ✓' : ''}</p>
+                <p className={`text-xs ${accent.text}`}>{early ? `Học xong Bài ${d.unit}` : `${d.unit ? `Bài ${d.unit}` : d.level} · ${d.lines.length} câu`}
+                  {!isPath && spokenDialogues.includes(d.key) ? ' · 🎭 ✓' : ''}</p>
                 {isNext && (
                   <span className="flex items-center gap-1 text-[10px] font-semibold text-brand-600">
                     <ArrowRightIcon width={18} height={18} /> Tiếp theo
