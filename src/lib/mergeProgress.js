@@ -70,7 +70,7 @@ export function mergePet(a, b) {
     shop: furtherGame(a.shop, b.shop, base.shop, income),
     magic: furtherGame(a.magic, b.magic, base.magic, spells)
   }
-  for (const k of ['best', 'trips', 'school', 'aloud', 'cases']) out[k] = maxMap(a[k], b[k])
+  for (const k of ['best', 'trips', 'school', 'aloud', 'cases', 'films', 'songs']) out[k] = maxMap(a[k], b[k])
   // La truc tinh tu startXp, spent, bonus nen ba so nay phai di cung mot con gau
   if (same) Object.assign(out, { spent: max(a.spent, b.spent), bonus: max(a.bonus, b.bonus) })
   return out

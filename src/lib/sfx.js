@@ -38,6 +38,12 @@ function getBus(audioCtx) {
   return bus
 }
 
+// Cho may phat nhac (songPlayer.js) dung chung ngu canh va muc to voi cac tieng khac
+export function getAudio() {
+  const audioCtx = getCtx()
+  return audioCtx && { ctx: audioCtx, out: getBus(audioCtx) }
+}
+
 // "level" la muc to MONG MUON (cung don vi cho moi loai song), khong phai bien
 // do dinh. Song sin co RMS chi bang ~0,71 bien do dinh, song vuong bang 1,0 -
 // truoc day dat cung kieu "gain" nen am dung (sin, 0,18) va am sai (vuong, 0,1)

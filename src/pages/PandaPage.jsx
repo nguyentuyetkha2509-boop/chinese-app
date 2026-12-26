@@ -11,8 +11,10 @@ import PandaMagic from '../components/PandaMagic'
 import PandaMergeGame from '../components/PandaMergeGame'
 import PandaMeal from '../components/PandaMeal'
 import PandaDetective from '../components/PandaDetective'
+import PandaCinema from '../components/PandaCinema'
 import PandaDanceGame from '../components/PandaDanceGame'
 import PandaFindGame from '../components/PandaFindGame'
+import PandaMusic from '../components/PandaMusic'
 import PandaPark from '../components/PandaPark'
 import ParkArt from '../components/map/parkArt'
 import PandaHideGame from '../components/PandaHideGame'
@@ -27,6 +29,8 @@ import { ALL_WORDS, getLevel } from '../data/levels'
 import { ADVENTURES } from '../data/adventures'
 import { GAMES, LINES, STAGES } from '../data/pet'
 import { CASES } from '../data/cases'
+import { FILMS } from '../data/films'
+import { SONGS } from '../data/songs'
 import { GRADES } from '../data/school'
 import { useProgress } from '../store/ProgressContext'
 import { todayKey } from '../lib/date'
@@ -44,6 +48,7 @@ import {
   finishAloud,
   finishCase,
   finishLesson,
+  finishShow,
   finishTrip,
   gameLeavesLeft,
   giftsReady,
@@ -138,6 +143,7 @@ export default function PandaPage() {
   const [adventure, setAdventure] = useState(false)
   const [school, setSchool] = useState(false)
   const [detective, setDetective] = useState(false)
+  const [show, setShow] = useState(null) // films | songs
   const [bigGame, setBigGame] = useState(null) // tycoon | magic | shop
   const [game, setGame] = useState(null) // { key, id, words } khi dang choi
   const [notice, setNotice] = useState(null)
@@ -251,6 +257,14 @@ export default function PandaPage() {
     return { leaves: got, first, xp: gained }
   }
 
+  function handleShow(key, correct) {
+    const { pet: next, leaves: got, first } = finishShow(pet, show, key, correct)
+    commit(next)
+    const gained = first ? (show === 'films' ? XP_REWARDS.storyComplete : XP_REWARDS.songLearned) + correct * XP_REWARDS.storyQuizCorrect : 0
+    if (gained) addXp(gained)
+    return { leaves: got, first, xp: gained }
+  }
+
   // Tro lon tu tinh thuong, o day chi ghi tien trinh kem thuong trong mot lan luu
   function saveBig(state, gotLeaves = 0, gotXp = 0) {
     commit(saveBigGame(pet, bigGame, state, gotLeaves))
@@ -345,6 +359,8 @@ export default function PandaPage() {
   const places = [
     { key: 'adventure', big: true, hanzi: '去冒险', meaning: 'Phiêu lưu', note: openTrip ? 'Có nơi mới!' : `${souvenirs.length}/${ADVENTURES.length} nơi`, hot: Boolean(openTrip), run: () => setAdventure(true) },
     { key: 'school', big: true, hanzi: '去上学', meaning: 'Đi học', note: `${Object.keys(pet.school ?? {}).length}/${LESSON_COUNT} bài`, run: () => setSchool(true) },
+    { key: 'cinema', big: true, hanzi: '看电影', meaning: 'Rạp phim', note: `${Object.keys(pet.films ?? {}).length}/${FILMS.length} phim`, run: () => setShow('films') },
+    { key: 'music', big: true, hanzi: '听音乐', meaning: 'Phòng nhạc', note: `${Object.keys(pet.songs ?? {}).length}/${SONGS.length} bài`, run: () => setShow('songs') },
     { key: 'shop', big: true, hanzi: '熊猫商店', meaning: 'Gấu mở tiệm', note: STAGES_OF_SHOP[pet.shop?.stage ?? 0].name[2], run: () => setBigGame('shop') },
     { key: 'tycoon', big: true, hanzi: '房产大亨', meaning: 'Trùm nhà đất', note: `${pet.tycoon?.deals ?? 0} khách`, run: () => setBigGame('tycoon') },
     { key: 'detective', big: true, hanzi: '去破案', meaning: 'Thám tử', note: `${Object.keys(pet.cases ?? {}).length}/${CASES.length} vụ`, run: () => setDetective(true) },
@@ -540,6 +556,8 @@ export default function PandaPage() {
       {detective && (
         <PandaDetective pet={pet} stage={stage} worn={pet.worn} onSolved={handleCase} onExit={() => setDetective(false)} />
       )}
+      {show === 'films' && <PandaCinema pet={pet} stage={stage} worn={pet.worn} onDone={handleShow} onExit={() => setShow(null)} />}
+      {show === 'songs' && <PandaMusic pet={pet} stage={stage} worn={pet.worn} onDone={handleShow} onExit={() => setShow(null)} />}
       {BigGame && (
         <BigGame pet={pet} stage={stage} worn={pet.worn} saved={pet[bigGame] ?? null} onSave={saveBig} onExit={() => setBigGame(null)} />
       )}

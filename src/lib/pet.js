@@ -44,6 +44,8 @@ export function adoptPet(name, xp, now = Date.now()) {
     school: {},
     aloud: {},
     cases: {},
+    films: {},
+    songs: {},
     tycoon: null,
     magic: null,
     shop: null
@@ -221,6 +223,25 @@ export function finishAloud(raw, key, score, now = Date.now()) {
       love: pet.love + (first ? 5 : 0),
       needs: { ...pet.needs, joy: clamp(pet.needs.joy + 15) },
       aloud: { ...aloud, [key]: Math.max(aloud[key] ?? 0, score) }
+    }
+  }
+}
+
+// Xem xong phim (shelf 'films') hoac thuoc loi bai hat (shelf 'songs'). correct: so cau tra loi dung.
+export function finishShow(raw, shelf, key, correct, now = Date.now()) {
+  const pet = settle(raw, now)
+  const done = pet[shelf] ?? {}
+  const first = done[key] === undefined
+  const leaves = first ? 5 + correct : 0
+  return {
+    leaves,
+    first,
+    pet: {
+      ...pet,
+      bonus: pet.bonus + leaves,
+      love: pet.love + (first ? 5 : 1),
+      needs: { ...pet.needs, joy: clamp(pet.needs.joy + 25) },
+      [shelf]: { ...done, [key]: Math.max(done[key] ?? 0, correct) }
     }
   }
 }

@@ -20,6 +20,25 @@ const ART = {
       <path d="M38 0 V-26 M28 -26 h22 l6 5 l-6 5 h-22z" fill="#ffe9cf" {...E} />
     </>
   ),
+  cinema: () => (
+    <>
+      <rect x="-54" y="-58" width="108" height="58" rx="4" fill="#ef4444" {...E} />
+      <path d="M-60 -58 L-46 -84 H46 L60 -58z" fill="#8f1d3f" {...E} />
+      <rect x="-36" y="-48" width="72" height="30" rx="3" fill="#1f1a3d" {...E} /><path d="M-7 -41 L9 -33 L-7 -25z" fill="#ffd95e" />
+      <Sign y={-71} text="电影院" w={62} fill="#ffd95e" />
+      {[-48, -28, 28, 48].map((x) => <circle key={x} className="pet-hint" cx={x} cy="-56" r="3.5" fill="#ffd95e" {...T} />)}
+      <text x="-32" y="-1" textAnchor="middle" fontSize="18">🍿</text><path d="M-9 0 V-13 H9 V0z" fill="#ffd95e" {...T} /><text x="33" y="-1" textAnchor="middle" fontSize="18">🎬</text>
+    </>
+  ),
+  music: () => (
+    <>
+      <path d="M-48 0 V-44 Q-48 -86 0 -86 Q48 -86 48 -44 V0z" fill="#8b5cf6" {...E} />
+      <path d="M-34 0 V-40 Q-34 -70 0 -70 Q34 -70 34 -40 V0z" fill="#fbcfe8" {...E} />
+      <Sign y={-60} text="音乐房" w={56} fill="#ffd95e" />
+      <rect x="-26" y="-20" width="52" height="16" rx="2" fill="#fff" {...T} /><path d="M-16 -20 v16 M-6 -20 v16 M4 -20 v16 M14 -20 v16" {...T} /><path d="M-19 -20 h6 v9 h-6z M-9 -20 h6 v9 h-6z M11 -20 h6 v9 h-6z" fill={INK} />
+      <text className="pet-bubble" x="-54" y="-52" fontSize="22">🎵</text><text className="pet-bubble" x="38" y="-66" fontSize="22">🎶</text>
+    </>
+  ),
   school: () => <Landmark trip={{ key: 'school' }} />,
   shop: () => <Shop c="#f0882b" sign="熊猫商店" icon="🐼" />,
   tycoon: () => <Tower c="#5fc0b0" sign="房产" icon="🔑" />,
