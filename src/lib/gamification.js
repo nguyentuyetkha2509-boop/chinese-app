@@ -41,6 +41,7 @@ export const XP_REWARDS = {
   storyComplete: 15,
   readAloud: 15,
   songLearned: 10,
+  listenMinute: 2,
   dialogueSpoken: 20,
   caseSolved: 20,
   caseStar: 5,

@@ -232,6 +232,44 @@ export function speakChinese(text, { rate = 0.85, pitch = 1, onError, onEnd } = 
   return true
 }
 
+// Giong Viet: de doc nghia khi nguoi hoc khong nhin man hinh. Uu tien giong tai san trong may vi doc duoc ca
+// khi mat mang.
+const vietnameseVoice = () => {
+  const found = (window.speechSynthesis?.getVoices?.() || []).filter((v) => /^vi\b/i.test(v.lang || ''))
+  return found.find((v) => v.localService) ?? found[0]
+}
+
+// Danh sach giong rong thi chua ket luan duoc (Android co may khong liet ke), cu thu doc theo lang.
+export function hasVietnameseVoice() {
+  if (!isTtsSupported()) return false
+  return window.speechSynthesis.getVoices().length === 0 || Boolean(vietnameseVoice())
+}
+
+// Dung chung `generation` voi speakChinese de stopSpeaking va cau doc sau huy duoc cau nay.
+export function speakVietnamese(text, { rate = 1, onError, onEnd } = {}) {
+  if (!hasVietnameseVoice()) {
+    onError?.('missing-voice')
+    return false
+  }
+  enablePlaybackAudio()
+  const synth = window.speechSynthesis
+  const gen = ++generation
+  const utter = new SpeechSynthesisUtterance(text)
+  const voice = vietnameseVoice()
+  utter.lang = 'vi-VN'
+  utter.rate = rate
+  utter.volume = 1
+  if (voice) utter.voice = voice
+  utter.onend = () => gen === generation && onEnd?.()
+  utter.onerror = (e) => gen === generation && onError?.(e?.error || 'unknown')
+  currentUtterance = utter
+  const busy = synth.speaking || synth.pending
+  if (busy) synth.cancel()
+  if (busy) setTimeout(() => gen === generation && synth.speak(utter), CANCEL_GAP_MS)
+  else synth.speak(utter)
+  return true
+}
+
 // Huy moi tieng dang doc hoac dang cho doc. Goi khi roi trang (unmount) hoac khi
 // nguoi dung dung lai giua chung.
 //

@@ -50,6 +50,7 @@ function emojiIcon(emoji) {
 const MapIcon = emojiIcon('🗺️')
 const BrainIcon = emojiIcon('🧠')
 const ExamIcon = emojiIcon('💯')
+const HeadphoneIcon = emojiIcon('🎧')
 
 // Bai hoc, On tap, Phat am, Viet chu KHONG dat o day vi da luon co o thanh duoi (BottomNav).
 // Moi nhom so the chan de khong hang nao bi le; hai the ke nhau khong trung tong mau.
@@ -86,7 +87,8 @@ const EXTRA_GROUPS = [
     cards: [
       { to: '/hoi-thoai', icon: ChatIcon, title: 'Hội thoại', className: 'bg-gradient-to-br from-emerald-500 to-sky-600' },
       { to: '/tro-chuyen-ai', icon: AiChatIcon, title: 'Trò chuyện AI', className: 'bg-gradient-to-br from-brand-600 to-candy-500' },
-      { to: '/nghe-chep-chinh-ta', icon: EarIcon, title: 'Nghe chép chính tả', className: 'col-span-2 bg-gradient-to-br from-teal-500 to-sky-600' }
+      { to: '/nghe-chep-chinh-ta', icon: EarIcon, title: 'Nghe chép chính tả', className: 'bg-gradient-to-br from-teal-500 to-sky-600' },
+      { to: '/ranh-tay', icon: HeadphoneIcon, title: 'Học rảnh tay', className: 'bg-gradient-to-br from-sun-500 to-candy-600' }
     ]
   },
   {
