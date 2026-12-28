@@ -18,6 +18,8 @@ RATE = 24000
 # Thu o toc do thuong roi keo cham sau: bat mo hinh doc cham thi no them am thua ("a", "o") vao dau va cuoi cau.
 # (toc do cua mo hinh, bo dau cau cuoi, doi mau giong); cau nao nghe lai chua khop thi thu cach ke tiep.
 TRIES = [(1.0, False, 0), (1.0, True, 0), (1.1, False, 0), (1.1, True, 0), (1.0, False, 50), (1.1, False, 25), (1.2, True, 0), (1.2, False, 10), (0.95, True, 5), (0.9, False, 0), (1.15, True, 30), (1.0, False, 100)]
+# Duoi muc nay thi nghe qua loa dien thoai la nho hon han cac giong khac
+PHONE_MIN = -24.5
 # Giong gan giong nhat, chi dung khi giong chinh thu cach nao cung khong ro
 SPARE = {'narrator': 52, 'woman': 42, 'girl': 40, 'youngman': 94, 'kidboy': 23, 'cub': 26, 'boy': 68}
 # Chon giong theo tuoi nghe ra (do bang mo hinh doan tuoi), dung chi nhin cao do: giong so 75 cao nhat trong cac giong nam
@@ -149,6 +151,29 @@ def load(folder):
     return ort.InferenceSession(f'{folder}/model.onnx', opt), ids, np.fromfile(f'{folder}/voices.bin', np.float32).reshape(103, 510, 1, 256)
 
 
+def phone_level(x):
+    """Do to (dB) khi nghe qua loa dien thoai: loa nho hau nhu khong phat duoc am duoi 450Hz."""
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    y = np.fft.irfft(np.fft.rfft(x) / np.sqrt(1 + (450 / np.maximum(f, 1)) ** 8) * np.where(f > 1500, 1.58, 1), len(x))
+    e = np.array([np.mean(y[i:i + 2400] ** 2) for i in range(0, max(1, len(y) - 2400), 1200)])
+    return 10 * np.log10(e[e > e.max() * 0.03].mean() + 1e-12)
+
+
+def level(x):
+    """Cho cac giong to bang nhau. Giong tram do tong am luong thi du to nhung qua loa dien thoai lai mat tieng,
+    nen nang dan dai am tren cho toi khi loa nho cung nghe ro."""
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    shape = np.clip(np.log2(np.maximum(f, 1) / 300) / np.log2(900 / 300), 0, 1)
+    low = 1 / np.sqrt(1 + (110 / np.maximum(f, 1)) ** 4)
+    for boost in range(0, 19, 2):
+        y = np.fft.irfft(np.fft.rfft(x) * low * 10 ** (boost * shape / 20), len(x)) if boost else x
+        rms = np.sqrt((y[np.abs(y) > np.abs(y).max() * 0.04] ** 2).mean())
+        y = np.tanh(y * 0.15 / rms * 1.05) / 1.05
+        if phone_level(y) > PHONE_MIN:
+            break
+    return y.astype(np.float32)
+
+
 def speak(model, text, voice, how, spare=False):
     net, ids, styles = model
     sid, shift, speed, fx = VOICES[voice]
@@ -162,9 +187,7 @@ def speak(model, text, voice, how, spare=False):
         x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af', chain, '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-'], input=x.tobytes(), capture_output=True, check=True).stdout, np.float32)
     loud = np.flatnonzero(np.abs(x) > 0.012)
     x = x[max(0, loud[0] - 2400):loud[-1] + 2900]
-    rms = np.sqrt((x[np.abs(x) > 0.02] ** 2).mean())
-    x = x * min(0.15 / rms, 3)
-    return np.tanh(x * 1.05) / 1.05
+    return level(x)
 
 
 def plain(p):
