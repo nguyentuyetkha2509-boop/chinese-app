@@ -204,7 +204,8 @@ def job(args):
     bad = []
     han = lambda t: ''.join(re.findall(r'[\u4e00-\u9fff]', t))
     # Bo 儿 vi may nghe hay ghi thieu chu nay
-    sound = lambda t: plain(' '.join(lazy_pinyin(han(t).replace('儿', ''))))
+    # 地, 得 doc nhe thanh "de" nhung bang tra ghi "di", con 弹 hay bi tra thanh "dan": dua ve chu cung am de khoi loai nham
+    sound = lambda t: plain(' '.join(lazy_pinyin(han(t).translate(str.maketrans('地得弹', '的的谈', '儿')))))
     quiet = np.zeros(16800, np.float32)
     for line in part:
         first = None
