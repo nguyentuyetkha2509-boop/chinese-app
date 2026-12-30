@@ -5,19 +5,39 @@
 import { STORIES } from '../data/stories'
 import { DIALOGUE_GROUPS } from '../data/dialogues'
 import { EPISODES, LADDERS } from '../data/listening'
-import { NARRATOR, radioVoice } from '../data/voiceCast'
+import { shotLine, TALES } from '../data/tales'
+import { dialogueVoice, NARRATOR, radioVoice } from '../data/voiceCast'
 import { parseLevelRank } from './contentLevel'
 
 // Truyen va hoi thoai doi thuong cua mot cap, chia thanh tung phan. Khong lay nhom moi gioi.
 export function storyParts(rank) {
   const stories = STORIES.filter((s) => parseLevelRank(s.level) === rank).flatMap((s) =>
-    s.chapters.map((c, i) => ({ key: `${s.key}#${i}`, icon: s.icon, name: s.title, part: c.title, lines: c.lines }))
+    s.chapters.map((c, i) => ({ key: `${s.key}#${i}`, icon: s.icon, name: s.title, part: c.title, lines: c.lines.map((l) => ({ ...l, voice: NARRATOR })) }))
   )
   const talks = DIALOGUE_GROUPS.filter((g) => g.key !== 'realestate')
     .flatMap((g) => g.items)
     .filter((d) => parseLevelRank(d.level) === rank)
-    .map((d) => ({ key: d.key, icon: d.icon, name: d.title, part: 'Hội thoại', lines: d.lines }))
+    .map((d) => ({ key: d.key, icon: d.icon, name: d.title, part: 'Hội thoại', lines: d.lines.map((l) => ({ ...l, voice: dialogueVoice(d, l.speaker) })) }))
   return [...stories, ...talks]
+}
+
+// Moi tap phim la mot phan, bat dau tu phim da chon roi sang phim ke tiep
+export function taleParts(rank) {
+  const from = rank - 1
+  return [...TALES.slice(from), ...TALES.slice(0, from)].flatMap((tale) =>
+    tale.episodes.map((e, i) => ({
+      key: `${tale.key}#${i}`,
+      icon: '🎬',
+      name: tale.title[2],
+      part: `Tập ${i + 1}: ${e.title[2]}`,
+      lines: e.shots.map((shot) => {
+        // Tho tieng Viet: doc mot lan o luot dau
+        if (shot.verse) return { meaning: shot.verse.join(' ') }
+        const [voice, hanzi, pinyin] = shotLine(tale, shot)
+        return { voice, hanzi, pinyin, meaning: shot.poem ? shot.poem.meaning : shot.line[2] }
+      })
+    }))
+  )
 }
 
 // Moi phan: tung cau doc cham, nghia, doc lai; xong nghe lien mach ca phan khong kem nghia.
@@ -35,16 +55,16 @@ export function* storyQueue(parts, startKey, { vietnamese }) {
       steps: [
         ...(vietnamese ? [{ vi: `${part.name}. ${part.part}`, show: true }] : [{ zh: '我们开始吧。', show: true }]),
         { wait: 700 },
-        ...part.lines.flatMap((line) => [
-          { zh: line.hanzi, rate: 0.65, pitch: pitch(line), view: line },
+        ...part.lines.flatMap((line) => !line.hanzi ? (vietnamese ? [{ vi: line.meaning, view: { hanzi: part.icon, meaning: line.meaning, big: true } }, { wait: 800 }] : []) : [
+          { zh: line.hanzi, voice: line.voice, rate: 0.65, pitch: pitch(line), view: line },
           { wait: 500 },
           ...(vietnamese ? [{ vi: line.meaning }, { wait: 400 }] : []),
-          { zh: line.hanzi, rate: 0.85, pitch: pitch(line) },
+          { zh: line.hanzi, voice: line.voice, rate: 0.85, pitch: pitch(line) },
           { wait: 1500 }
         ]),
         ...(vietnamese ? [{ vi: 'Nghe lại cả đoạn nhé.' }] : []),
         { wait: 500 },
-        ...part.lines.flatMap((line) => [{ zh: line.hanzi, rate: 0.85, pitch: pitch(line), view: line }, { wait: 350 }]),
+        ...part.lines.filter((l) => l.hanzi).flatMap((line) => [{ zh: line.hanzi, voice: line.voice, rate: 0.85, pitch: pitch(line), view: line }, { wait: 350 }]),
         { wait: 2000 }
       ]
     }
@@ -69,9 +89,9 @@ const askLine = (line, gap, vietnamese) => [
   ...(vietnamese
     ? [{ vi: line.meaning, view: line, hide: true }, { wait: gap * 1000 + line.hanzi.length * 250 }]
     : []),
-  { zh: line.hanzi, rate: 0.65, view: line, show: true },
+  { zh: line.hanzi, voice: NARRATOR, rate: 0.65, view: line, show: true },
   { wait: 1000 + line.hanzi.length * 200 },
-  { zh: line.hanzi, rate: 0.85 },
+  { zh: line.hanzi, voice: NARRATOR, rate: 0.85 },
   { wait: 1200 + line.hanzi.length * 200 }
 ]
 

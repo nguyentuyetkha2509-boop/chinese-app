@@ -5,6 +5,8 @@
 //   "5:1" = not son dai 1 phach; "1'" cao mot quang tam; "5," thap mot quang tam; "3:.5~5:.5" la mot chu ngan hai not.
 // chords: hop am ca bai, moi hop am dai `step` phach, bat dau sau `pickup` phach lay da.
 // gaps: cau dien tu [so dong, tu dung, hai tu sai].
+import { SONGS_MORE } from './songsMore'
+
 const line = (hanzi, pinyin, meaning, notes) => ({ hanzi, pinyin, meaning, notes })
 
 const T1 = '1:1 1:1 5:1 5:1 6:1 6:1 5:2'
@@ -121,5 +123,6 @@ export const SONGS = [
       line('明天早上再见吧', 'Míngtiān zǎoshang zàijiàn ba', 'Sáng mai gặp lại nhé', "2:.5 4:.5 7:.5 6:.5 5:1 7:1 1':2")
     ],
     gaps: [[1, '星星', '小鸟', '白云'], [2, '眼', '门', '灯'], [3, '早上', '晚上', '中午']]
-  }
+  },
+  ...SONGS_MORE
 ]

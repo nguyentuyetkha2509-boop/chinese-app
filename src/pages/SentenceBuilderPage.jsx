@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BackButton from '../components/BackButton'
-import { SENTENCES } from '../data/sentenceBuilder'
+import LevelTabs from '../components/LevelTabs'
+import { LEVELS } from '../data/levels'
+import { sentencesOf } from '../lib/sentences'
+import { currentLevelIndex } from '../lib/unitProgress'
 import { useProgress } from '../store/ProgressContext'
 import { speakChinese } from '../lib/tts'
 import { shuffle } from '../lib/quiz'
@@ -12,8 +15,11 @@ import { VolumeIcon } from '../components/Icons'
 
 const ROUND_SIZE = 10
 
-function buildRound() {
-  return shuffle(SENTENCES).slice(0, Math.min(ROUND_SIZE, SENTENCES.length))
+// HSK7-9 chua co cau vi du
+const TABS = LEVELS.slice(0, 6)
+
+function buildRound(levelId) {
+  return shuffle(sentencesOf(LEVELS.findIndex((l) => l.id === levelId) + 1)).slice(0, ROUND_SIZE)
 }
 
 function makeTokens(chunks) {
@@ -21,8 +27,9 @@ function makeTokens(chunks) {
 }
 
 export default function SentenceBuilderPage() {
-  const { addXp } = useProgress()
-  const [round, setRound] = useState(buildRound)
+  const { addXp, completedUnits } = useProgress()
+  const [levelId, setLevelId] = useState(() => TABS[Math.min(currentLevelIndex(completedUnits), TABS.length - 1)].id)
+  const [round, setRound] = useState(() => buildRound(levelId))
   const [index, setIndex] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [bank, setBank] = useState(() => makeTokens(round[0].chunks))
@@ -37,7 +44,7 @@ export default function SentenceBuilderPage() {
     setAssembled([])
     setChecked(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index])
+  }, [round, index])
 
   function pick(token) {
     if (checked !== null) return
@@ -72,8 +79,9 @@ export default function SentenceBuilderPage() {
     }
   }
 
-  function restart() {
-    const fresh = buildRound()
+  function restart(id = levelId) {
+    setLevelId(id)
+    const fresh = buildRound(id)
     setRound(fresh)
     setIndex(0)
     setCorrectCount(0)
@@ -94,7 +102,7 @@ export default function SentenceBuilderPage() {
             Đúng {correctCount}/{round.length} câu
           </p>
           <div className="mt-4 flex gap-2">
-            <button onClick={restart} className="flex-1 rounded-xl bg-white/20 py-2.5 font-semibold text-white">
+            <button onClick={() => restart()} className="flex-1 rounded-xl bg-white/20 py-2.5 font-semibold text-white">
               Luyện lại
             </button>
             <Link to="/" className="flex-1 rounded-xl bg-white py-2.5 font-semibold text-brand-700">
@@ -112,9 +120,8 @@ export default function SentenceBuilderPage() {
         <BackButton />
         <h1 className="text-2xl text-brand-800">Sắp xếp câu</h1>
       </div>
-      <p className="mb-4 text-sm text-gray-500">
-        Chạm các từ theo đúng thứ tự để ghép thành câu. Câu {index + 1}/{round.length}
-      </p>
+      <LevelTabs levels={TABS} value={levelId} onChange={restart} />
+      <p className="mb-4 text-sm text-gray-600">Câu {index + 1}/{round.length}</p>
 
       <div className="mb-4 rounded-2xl bg-brand-50 p-4 text-center">
         <p className="text-xs font-semibold text-brand-600">Dịch câu này sang tiếng Trung:</p>

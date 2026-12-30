@@ -1,3 +1,6 @@
+import { parseLevelRank } from '../lib/contentLevel'
+import { LIFE_DIALOGUES } from './dialoguesLife'
+import { PATH_DIALOGUES_2 } from './dialoguesPath2'
 import { BROKER_DIALOGUES } from './dialoguesBroker'
 import { PATH_DIALOGUES } from './dialoguesPath'
 import { TRAVEL_DIALOGUES } from './dialoguesTravel'
@@ -296,10 +299,12 @@ const DIALOGUES = [
   }
 ]
 
+const EVERYDAY = DIALOGUES.filter((d) => d.group !== 'realestate')
+
 // Xep tu de den kho trong tung nhom. Bai khong ghi group thi thuoc nhom doi song.
 export const DIALOGUE_GROUPS = [
-  { key: 'path', label: '📚 Theo bài', items: PATH_DIALOGUES },
-  { key: 'life', label: '☕ Đời sống', items: DIALOGUES.filter((d) => d.group !== 'realestate') },
+  { key: 'path', label: '📚 Theo bài', items: [...PATH_DIALOGUES, ...PATH_DIALOGUES_2] },
+  { key: 'life', label: '☕ Đời sống', items: [...EVERYDAY.filter((d) => parseLevelRank(d.level) < 7), ...LIFE_DIALOGUES, ...EVERYDAY.filter((d) => parseLevelRank(d.level) >= 7)] },
   { key: 'travel', label: '✈️ Du lịch', items: [...TRAVEL_DIALOGUES, ...CITY_DIALOGUES] },
   { key: 'realestate', label: '🏠 Môi giới', items: [...BROKER_DIALOGUES, ...DIALOGUES.filter((d) => d.group === 'realestate')] }
 ]

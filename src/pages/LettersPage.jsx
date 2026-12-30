@@ -13,11 +13,10 @@ export default function LettersPage() {
     <div className="px-4 pt-6">
       <div className="mb-1 flex items-center gap-2">
         <BackButton />
-        <h1 className="text-2xl text-brand-800">Thư gửi chính mình</h1>
+        <h1 className="text-2xl text-brand-800">Những lá thư</h1>
       </div>
       <p className="mb-4 text-sm text-gray-500">
-        Đọc lá thư tiếng Trung bạn “gửi” cho chính mình, tự dịch ra tiếng Việt rồi mới xem phiên âm và nghĩa để đối chiếu. Đã xong {doneCount}/
-        {LETTERS.length}.
+        Đã xong {doneCount}/{LETTERS.length}
       </p>
 
       <div className="space-y-3">

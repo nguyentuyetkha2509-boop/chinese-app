@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { speakChinese, stopSpeaking } from './tts'
+import { preloadVoices } from './recorded'
+import { stopSpeaking } from './tts'
+import { speakLine } from './voiceLine'
 
 // Moc thoi gian toi da cho mot cau, tinh theo do dai cau. Rong rai de khong cat
 // ngang cau nao dang doc binh thuong.
@@ -20,7 +22,8 @@ const WATCHDOG_MS_PER_CHAR = 900
 //   - Roi trang giua chung thi dung doc, va khong ghi "da nghe xong" nua.
 //   - Doi sang phan khac thi dung ngay chuoi phat cua phan cu, khong de no chay
 //     tiep bang du lieu cu.
-export function useSequencePlayer({ lines, onFinish, onFirstLine, onFailed }) {
+// voiceOf(line): giong da thu san cua cau do, khong co thi doc bang giong may.
+export function useSequencePlayer({ lines, voiceOf, onFinish, onFirstLine, onFailed }) {
   const [playingAll, setPlayingAll] = useState(false)
   const [activeLine, setActiveLine] = useState(null)
   const [failed, setFailed] = useState(false)
@@ -38,10 +41,12 @@ export function useSequencePlayer({ lines, onFinish, onFirstLine, onFailed }) {
   // neu khong, ham se doi danh tinh moi lan render va cac callback phia sau se
   // giu nham ban cu (dung loi "phat sai phan" da gap).
   const linesRef = useRef(lines)
+  const voiceOfRef = useRef(voiceOf)
   const onFinishRef = useRef(onFinish)
   const onFirstLineRef = useRef(onFirstLine)
   const onFailedRef = useRef(onFailed)
   linesRef.current = lines
+  voiceOfRef.current = voiceOf
   onFinishRef.current = onFinish
   onFirstLineRef.current = onFirstLine
   onFailedRef.current = onFailed
@@ -89,7 +94,7 @@ export function useSequencePlayer({ lines, onFinish, onFirstLine, onFailed }) {
         setActiveLine(null)
       }, WATCHDOG_MIN_MS + text.length * WATCHDOG_MS_PER_CHAR)
 
-      speakChinese(text, {
+      speakLine(voiceOfRef.current?.(list[index]), text, {
         pitch: list[index].pitch,
         onEnd: () => {
           clearTimeout(watchdogRef.current)
@@ -119,6 +124,12 @@ export function useSequencePlayer({ lines, onFinish, onFirstLine, onFailed }) {
     },
     []
   )
+
+  // Tai truoc de cau sau noi lien cau truoc
+  useEffect(() => {
+    const voice = voiceOfRef.current
+    return voice && lines ? preloadVoices(lines.map((l) => [voice(l), l.hanzi])) : undefined
+  }, [lines])
 
   // Roi trang (bam Back, dieu huong sang bai khac): dung doc ngay va chan viec
   // ghi "da nghe xong" tu mot lan phat da bi bo do.

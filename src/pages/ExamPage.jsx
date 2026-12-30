@@ -4,7 +4,7 @@ import BackButton from '../components/BackButton'
 import ExamQuestion, { Lines } from '../components/ExamQuestion'
 import Zh from '../components/Zh'
 import { getExam } from '../data/exams'
-import { audioLines, buildPaper, countQuestions, gradePaper, isAnswered, isHand, isRight, isSelfGraded, needsSelf, pointsOf, totalMinutes } from '../lib/exam'
+import { audioLines, buildPaper, countQuestions, gradePaper, isAnswered, isHand, isRight, isSelfGraded, needsSelf, orderRow, pointsOf, samePassage, totalMinutes } from '../lib/exam'
 import { XP_REWARDS } from '../lib/gamification'
 import { playCelebrate, playPop, playWrong, playCorrect } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
@@ -154,13 +154,19 @@ function ExamRunner({ exam, initial, onFinish, onExit }) {
   // May khong co giong tieng Trung thi hien loi, neu khong ca phan nghe thanh vo ich
   const [mute, setMute] = useState(false)
   useEffect(() => subscribeTtsFailure(() => setMute(true)), [])
-  const playsLeft = practice ? Infinity : EXAM_PLAYS - (state.plays[question.no] ?? 0)
+  // Bai nghe chung cho nhieu cau thi luot nghe tinh theo bai, rieng cau hoi nghe lai bao nhieu cung duoc
+  const shared = Boolean(question.say && question.textVi)
+  const playKey = shared ? question.lead : question.no
+  const playsLeft = practice ? Infinity : EXAM_PLAYS - (state.plays[playKey] ?? 0)
 
   useEffect(() => saveJSON(DRAFT, state), [state])
+  const before = useRef(null)
   useEffect(() => {
-    box.current?.scrollTo(0, 0)
+    // Sang cau khac cua cung doan van thi dung yen, khoi phai keo lai qua ca doan
+    if (!samePassage(before.current, question)) box.current?.scrollTo(0, 0)
+    before.current = question
     current.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
-  }, [state.index, state.section])
+  }, [question])
 
   // Dem giay con lai thay vi moc gio, nen roi app giua chung thi dong ho cung dung
   useEffect(() => {
@@ -204,7 +210,7 @@ function ExamRunner({ exam, initial, onFinish, onExit }) {
 
   function listen() {
     if (playingAll || playsLeft <= 0) return
-    if (!practice) setState((s) => ({ ...s, plays: { ...s.plays, [question.no]: (s.plays[question.no] ?? 0) + 1 } }))
+    if (!practice) setState((s) => ({ ...s, plays: { ...s.plays, [playKey]: (s.plays[playKey] ?? 0) + 1 } }))
     playAll(0)
   }
 
@@ -233,11 +239,12 @@ function ExamRunner({ exam, initial, onFinish, onExit }) {
             <button onClick={listen} disabled={playingAll || playsLeft <= 0} className="flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 text-lg text-white shadow-md transition active:scale-[0.98] disabled:bg-gray-500">
               {playingAll ? '🔊 Đang đọc...' : playsLeft <= 0 ? 'Đã hết lượt nghe' : `🔊 Nghe${practice ? '' : ` (còn ${playsLeft} lượt)`}`}
             </button>
+            {shared && <button onClick={() => !playingAll && playAll(lines.length - 1)} disabled={playingAll} className="mt-2 min-h-[48px] w-full rounded-2xl bg-white text-base text-sky-700 shadow-sm disabled:opacity-40">🔊 Nghe câu hỏi</button>}
             {mute && !shown && <div className="mt-2 w-full rounded-2xl bg-sun-100 p-3 text-sm text-sun-700">Máy chưa đọc được tiếng Trung nên hiện lời để bạn vẫn làm được bài:<Lines text={question.say} pinyin={exam.pinyin} className="text-lg" />{question.q && <p className="text-lg text-gray-900">问：<Zh text={question.q} pinyin={exam.pinyin} /></p>}</div>}
           </div>
         )}
         <div className={question.say ? 'mt-1' : ''}>
-          <ExamQuestion key={question.no} question={question} answer={answer} shown={shown} pinyin={exam.pinyin} used={used} onAnswer={choose} />
+          <ExamQuestion key={question.no} question={question} answer={answer} shown={shown} pinyin={exam.pinyin} used={used} row={orderRow(section.questions, state.answers, question)} onAnswer={choose} />
         </div>
         {practice && !shown && isHand(question) && <button onClick={check} disabled={!isAnswered(question, answer)} className="mt-3 min-h-[50px] w-full rounded-2xl bg-teal-700 text-base text-white disabled:opacity-40">Kiểm tra</button>}
         {shown && <Explain question={question} answer={answer} pinyin={exam.pinyin} onSelf={selfGrade} />}
@@ -265,7 +272,8 @@ function ExamRunner({ exam, initial, onFinish, onExit }) {
 const SENTENCE_MARKS = [[1, 'Đúng hết'], [0.5, 'Sai chút'], [0, 'Chưa được']]
 const ESSAY_MARKS = [[1, 'Tốt'], [0.5, 'Tạm được'], [0, 'Chưa được']]
 
-function Explain({ question, answer, pinyin, onSelf }) {
+// quiet: doan van da hien phien am o cho khac nen khong lap lai. brief: ca ban dich cung da co o cau truoc.
+function Explain({ question, answer, pinyin, quiet = false, brief = false, onSelf }) {
   const points = pointsOf(question, answer)
   const pending = needsSelf(question, answer)
   const { type } = question.part
@@ -275,10 +283,13 @@ function Explain({ question, answer, pinyin, onSelf }) {
   return (
     <div className={`animate-pop-in mt-4 rounded-2xl p-4 ${good ? 'bg-teal-100' : 'bg-gold-100'}`} role="status">
       <p className={`text-base ${good ? 'text-teal-700' : 'text-gold-700'}`}>{title}</p>
-      {question.say && <div className="mt-1"><Lines text={question.say} pinyin className="text-lg" />{question.q && <p className="text-lg text-gray-900">问：<Zh text={question.q} pinyin /></p>}</div>}
-      {question.text && (!pinyin || question.text.includes('___')) && <div className="mt-1"><Lines text={question.text} pinyin blank={question.text.includes('___') ? (question.o?.[0] ?? question.a) : null} blankPinyin={question.py} className="text-lg" /></div>}
+      {question.textVi && <p className="mt-1 text-base text-gray-800">{question.vi}</p>}
+      {question.say && <div className="mt-1">{!brief && <Lines text={question.say} pinyin className="text-lg" />}{question.q && <p className="text-lg text-gray-900">问：<Zh text={question.q} pinyin /></p>}</div>}
+      {question.part.kind === 'para' && <p className="mt-1 text-lg text-gray-900"><Zh text={question.a} pinyin /></p>}
+      {question.textVi && question.text && !quiet && !brief && <div className="mt-1"><Lines text={question.done ?? question.text} pinyin className="text-lg" /></div>}
+      {question.text && !question.textVi && (!pinyin || question.text.includes('___')) && <div className="mt-1"><Lines text={question.text} pinyin blank={question.text.includes('___') ? (question.o?.[0] ?? question.a) : null} blankPinyin={question.py} className="text-lg" /></div>}
       {self && <div className="mt-1 text-lg text-gray-900"><p className="text-sm text-gray-700">{type === 'essay' ? 'Bài mẫu, bài của bạn khác vẫn có thể hay:' : 'Câu mẫu, câu của bạn khác vẫn có thể đúng:'}</p>{question.a.map((s) => <p key={s}><Zh text={s} pinyin /></p>)}</div>}
-      <p className="mt-1 text-base text-gray-800">{question.vi}</p>
+      {(!question.textVi || !brief) && <p className="mt-1 text-base text-gray-800">{question.textVi ?? question.vi}</p>}
       {self && isAnswered(question, answer) && (
         <div className="mt-3">
           <p className="text-sm text-gray-800">{type === 'essay' ? `Có đủ ${question.part.min} chữ, đúng đề, câu rõ ý không?` : 'Có dùng từ đã cho, đủ ý và viết đúng chữ không?'}</p>
@@ -337,13 +348,18 @@ function ExamResult({ exam, result, onSelf, onAgain }) {
       </div>
       {list.length === 0 && <p className="mt-4 rounded-2xl bg-teal-100 p-4 text-center text-lg text-teal-700">Không sai câu nào, giỏi quá! 🐼</p>}
       <div className="mt-3 space-y-5">
-        {list.map((q) => (
+        {list.map((q, i) => {
+          const brief = samePassage(list[i - 1], q)
+          // Doan van dai: xem lai thi hien phien am ngay tren doan van thay vi in hai lan
+          const inline = Boolean(q.textVi && q.text && !q.done)
+          return (
           <section key={q.no} id={`cau-${q.no}`} className="scroll-mt-4 rounded-2xl border border-gray-200 bg-white p-3">
             <p className="mb-2 text-base text-brand-800">Câu {q.no} · {q.section}</p>
-            <ExamQuestion question={q} answer={answers[q.no]} shown pinyin={exam.pinyin} onAnswer={() => {}} />
-            <Explain question={q} answer={answers[q.no]} pinyin={exam.pinyin} onSelf={onSelf} />
+            <ExamQuestion question={q} answer={answers[q.no]} shown pinyin={exam.pinyin || inline} brief={brief && Boolean(q.textVi)} row={orderRow(questions.filter((x) => x.section === q.section), answers, q)} onAnswer={() => {}} />
+            <Explain question={q} answer={answers[q.no]} pinyin={exam.pinyin} quiet={inline} brief={brief} onSelf={onSelf} />
           </section>
-        ))}
+          )
+        })}
       </div>
       <div className="mt-5 flex gap-2">
         <button onClick={onAgain} className="min-h-[50px] flex-1 rounded-2xl bg-brand-700 text-base text-white">Làm lại đề này</button>

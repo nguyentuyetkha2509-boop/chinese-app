@@ -6,12 +6,16 @@
 // Tien do luu theo key (pet.school) nen khong doi key.
 import { GRADE_1, GRADE_2 } from './schoolA'
 import { GRADE_3, GRADE_4 } from './schoolB'
+import { GRADE_5, GRADE_6 } from './schoolC'
+import { TRUTHS_5, TRUTHS_6 } from './schoolTruths'
 
 export const GRADES = [
   { key: 1, hanzi: '一年级', pinyin: 'yī niánjí', label: 'Lớp 1', level: 'HSK1', lessons: GRADE_1 },
   { key: 2, hanzi: '二年级', pinyin: 'èr niánjí', label: 'Lớp 2', level: 'HSK2', lessons: GRADE_2 },
   { key: 3, hanzi: '三年级', pinyin: 'sān niánjí', label: 'Lớp 3', level: 'HSK3', lessons: GRADE_3 },
-  { key: 4, hanzi: '四年级', pinyin: 'sì niánjí', label: 'Lớp 4', level: 'HSK4', lessons: GRADE_4 }
+  { key: 4, hanzi: '四年级', pinyin: 'sì niánjí', label: 'Lớp 4', level: 'HSK4', lessons: GRADE_4 },
+  { key: 5, hanzi: '五年级', pinyin: 'wǔ niánjí', label: 'Lớp 5', level: 'HSK5', lessons: GRADE_5 },
+  { key: 6, hanzi: '六年级', pinyin: 'liù niánjí', label: 'Lớp 6', level: 'HSK6', lessons: GRADE_6 }
 ]
 
 // Tro Tim ban: dac diem cua tung ban gau. key trung voi key trong tu do de dung lai hinh ve.
@@ -204,5 +208,7 @@ export const TRUTHS = [
     ['降价就是把价格提高。', 'Jiàngjià jiùshì bǎ jiàgé tígāo.', 'Giảm giá là nâng giá lên.', false],
     ['为了省钱，他每天都买最贵的东西。', 'Wèile shěng qián, tā měi tiān dōu mǎi zuì guì de dōngxi.', 'Để tiết kiệm, ngày nào anh ấy cũng mua đồ đắt nhất.', false],
     ['没电的手机也能一直打电话。', 'Méi diàn de shǒujī yě néng yìzhí dǎ diànhuà.', 'Điện thoại hết pin vẫn gọi mãi được.', false]
-  ]
+  ],
+  TRUTHS_5,
+  TRUTHS_6
 ]

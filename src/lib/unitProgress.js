@@ -26,3 +26,9 @@ export function loadCompletedUnits(srsState) {
   const saved = loadJSON(COMPLETED_UNITS_KEY, null)
   return Array.isArray(saved) ? saved : deriveCompletedUnits(srsState)
 }
+
+// Cap dang hoc: cap dau tien con bai chua xong; xong het thi la cap cuoi
+export function currentLevelIndex(completedUnits) {
+  const i = LEVELS.findIndex((l) => l.units.some((u) => !completedUnits.includes(`${l.id}:${u.id}`)))
+  return i < 0 ? LEVELS.length - 1 : i
+}

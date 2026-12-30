@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import BackButton from '../components/BackButton'
 import PandaPet from '../components/PandaPet'
 import { LEVELS } from '../data/levels'
+import { TALES } from '../data/tales'
 import { todayKey } from '../lib/date'
 import { XP_REWARDS } from '../lib/gamification'
-import { ladderParts, ladderQueue, radioParts, radioQueue, storyParts, storyQueue } from '../lib/handsFree'
+import { ladderParts, ladderQueue, radioParts, radioQueue, storyParts, storyQueue, taleParts } from '../lib/handsFree'
 import { stageIndex, usePet } from '../lib/pet'
 import { playCelebrate, playPop } from '../lib/sfx'
 import { loadJSON, saveJSON } from '../lib/storage'
 import { hasVietnameseVoice } from '../lib/tts'
+import { currentLevelIndex } from '../lib/unitProgress'
 import { useHandsFree } from '../lib/useHandsFree'
 import { useProgress } from '../store/ProgressContext'
 
@@ -26,13 +28,15 @@ const GAPS = [
 const MODES = [
   { key: 'ladder', icon: '🧱', title: 'Ghép câu' },
   { key: 'radio', icon: '📻', title: 'Đài gấu trúc' },
-  { key: 'story', icon: '📖', title: 'Nghe truyện' }
+  { key: 'story', icon: '📖', title: 'Nghe truyện' },
+  { key: 'tale', icon: '🎬', title: 'Nghe phim' }
 ]
 // Che do nghe theo danh sach bai: bai lay o dau, doc theo kich ban nao
 const LISTS = {
-  ladder: { parts: ladderParts, queue: ladderQueue, levels: 2 },
-  radio: { parts: radioParts, queue: radioQueue, levels: 2 },
-  story: { parts: storyParts, queue: storyQueue, levels: LEVELS.length }
+  ladder: { parts: ladderParts, queue: ladderQueue, levels: 6 },
+  radio: { parts: radioParts, queue: radioQueue, levels: 6 },
+  story: { parts: storyParts, queue: storyQueue, levels: LEVELS.length },
+  tale: { parts: taleParts, queue: storyQueue, levels: TALES.length }
 }
 
 const clockText = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -54,23 +58,21 @@ function Choice({ label, options, value, onChange }) {
 export default function HandsFreePage() {
   const { completedUnits, addXp } = useProgress()
   const [pet] = usePet()
-  const myLevel = useMemo(() => {
-    const i = LEVELS.findIndex((l) => l.units.some((u) => !completedUnits.includes(`${l.id}:${u.id}`)))
-    return i < 0 ? LEVELS.length : i + 1
-  }, [completedUnits])
+  const myLevel = useMemo(() => currentLevelIndex(completedUnits) + 1, [completedUnits])
   const [options, setOptions] = useState(() => {
     const saved = { mode: 'ladder', minutes: 10, gap: 4, ...loadJSON(OPTIONS_KEY, {}) }
     // Che do On tu da bo, may tung chon no thi ve Ghep cau
     return LISTS[saved.mode] ? saved : { ...saved, mode: 'ladder' }
   })
   const [wantRank, setRank] = useState(myLevel)
+  const [wantTale, setTale] = useState(() => loadJSON(OPTIONS_KEY, {}).tale ?? 1)
   const [stage, setStage] = useState('setup') // setup | play | done
   const [heard, setHeard] = useState([]) // muc da nghe tron
   const [xp, setXp] = useState(0)
   const vietnamese = hasVietnameseVoice()
   const { mode, minutes, gap } = options
   const list = LISTS[mode]
-  const rank = Math.min(wantRank, list.levels)
+  const rank = mode === 'tale' ? Math.min(wantTale, list.levels) : Math.min(wantRank, list.levels)
   // Moi che do nho cho nghe do rieng
   const spot = mode === 'story' ? rank : `${mode}${rank}`
   const parts = useMemo(() => LISTS[mode].parts(rank), [mode, rank])
@@ -184,7 +186,7 @@ export default function HandsFreePage() {
         <BackButton />
         <h1 className="text-2xl text-brand-800">Học rảnh tay</h1>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {MODES.map((m) => (
           <button key={m.key} onClick={() => { playPop(); set({ mode: m.key }) }} aria-pressed={mode === m.key} className={`rounded-2xl border-2 bg-white px-1 py-3 text-center shadow-sm ${mode === m.key ? 'border-brand-700' : 'border-transparent'}`}>
             <span className="block text-4xl" aria-hidden="true">{m.icon}</span>
@@ -196,8 +198,10 @@ export default function HandsFreePage() {
       <button onClick={begin} className="mt-4 w-full rounded-2xl bg-brand-700 py-4 text-xl text-white shadow-md">▶ Bắt đầu nghe {minutes} phút</button>
 
       <Choice label="Nghe bao lâu" options={MINUTES.map((m) => ({ value: m, label: `${m} phút` }))} value={minutes} onChange={(v) => set({ minutes: v })} />
-      {mode !== 'story' && <Choice label="Khoảng chờ" options={GAPS} value={gap} onChange={(v) => set({ gap: v })} />}
-      <Choice label="Cấp độ" options={LEVELS.slice(0, list.levels).map((l, i) => ({ value: i + 1, label: l.label }))} value={rank} onChange={setRank} />
+      {(mode === 'ladder' || mode === 'radio') && <Choice label="Khoảng chờ" options={GAPS} value={gap} onChange={(v) => set({ gap: v })} />}
+      {mode === 'tale'
+        ? <Choice label="Phim" options={TALES.map((t, i) => ({ value: i + 1, label: t.title[2] }))} value={rank} onChange={(v) => { setTale(v); set({ tale: v }) }} />
+        : <Choice label="Cấp độ" options={LEVELS.slice(0, list.levels).map((l, i) => ({ value: i + 1, label: l.label }))} value={rank} onChange={setRank} />}
       <p className="mt-3 text-sm text-gray-600">Nghe tiếp: {next.icon} {next.name ?? next.title}</p>
 
       {!vietnamese && <p className="mt-3 rounded-2xl bg-amber-100 p-3 text-sm text-amber-800">Máy chưa có giọng đọc tiếng Việt nên app chỉ đọc tiếng Trung. Muốn nghe cả nghĩa, bạn thêm giọng Tiếng Việt trong Cài đặt máy, phần Đọc nội dung hoặc Chuyển văn bản thành giọng nói.</p>}

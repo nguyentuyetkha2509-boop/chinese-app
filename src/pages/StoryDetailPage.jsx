@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { getStory } from '../data/stories'
 import { useProgress } from '../store/ProgressContext'
-import { speakChinese } from '../lib/tts'
+import { NARRATOR } from '../data/voiceCast'
+import { speakLine } from '../lib/voiceLine'
 import { useSequencePlayer } from '../lib/useSequencePlayer'
 import { playCelebrate, playTryAgain } from '../lib/sfx'
 import { XP_REWARDS } from '../lib/gamification'
@@ -41,6 +42,7 @@ function StoryDetailPageInner() {
 
   const { playingAll, activeLine, failed, playAll, stop, setActiveLine } = useSequencePlayer({
     lines: chapter?.lines,
+    voiceOf: () => NARRATOR,
     // Chi ghi "da doc xong" khi chuoi phat di het that su. Neu may khong doc
     // duoc thi hook dung lai va khong goi onFinish, nen truyen khong bi danh dau
     // oan la da nghe.
@@ -165,7 +167,7 @@ function StoryDetailPageInner() {
                     setActiveLine(i)
                     // Phai co onError: neu may khong doc duoc thi onEnd khong
                     // chay va vien sang quanh cau se mac mai o do.
-                    speakChinese(line.hanzi, {
+                    speakLine(NARRATOR, line.hanzi, {
                       onEnd: () => setActiveLine(null),
                       onError: () => setActiveLine(null)
                     })

@@ -12,6 +12,7 @@ import { CASES_A } from './casesA'
 import { CASES_B } from './casesB'
 import { CASES_C } from './casesC'
 import { CASES_D } from './casesD'
+import { CASES_E } from './casesE'
 
 const CASES_FIRST = [
   {
@@ -412,7 +413,8 @@ export const SEASONS = [
   { key: 'oldtown', emoji: '🏮', name: 'Phố cổ', level: 'HSK1-2', who: '花先生', whoMeaning: 'Ông Hoa', cases: CASES_C },
   { key: 'train', emoji: '🚄', name: 'Chuyến tàu đêm', level: 'HSK2-3', who: '夜行客', whoMeaning: 'Dạ Hành Khách', cases: CASES_B },
   { key: 'homes', emoji: '🏢', name: 'Khu Ánh Trăng', level: 'HSK3-4', who: '灯下人', whoMeaning: 'Người Dưới Đèn', cases: CASES_A },
-  { key: 'office', emoji: '🔐', name: 'Mật mã công ty', level: 'HSK4-5', who: '墨先生', whoMeaning: 'Mặc tiên sinh', cases: CASES_D }
+  { key: 'office', emoji: '🔐', name: 'Mật mã công ty', level: 'HSK4-5', who: '墨先生', whoMeaning: 'Mặc tiên sinh', cases: CASES_D },
+  { key: 'library', emoji: '📚', name: 'Thư viện trăm năm', level: 'HSK6', who: '无名氏', whoMeaning: 'Vô Danh Thị', cases: CASES_E }
 ].filter((s) => s.cases.length > 0)
 
 export const CASES = SEASONS.flatMap((s) => s.cases)

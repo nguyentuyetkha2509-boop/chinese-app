@@ -96,7 +96,7 @@ const EXTRA_GROUPS = [
     title: 'Đọc viết',
     cards: [
       { to: '/truyen', icon: StoryIcon, title: 'Truyện dài', className: 'bg-gradient-to-br from-brand-600 to-sky-500' },
-      { to: '/thu', icon: LetterIcon, title: 'Thư gửi chính mình', className: 'bg-gradient-to-br from-candy-500 to-brand-600' },
+      { to: '/thu', icon: LetterIcon, title: 'Những lá thư', className: 'bg-gradient-to-br from-candy-500 to-brand-600' },
       { to: '/so-do-chu', icon: BrainIcon, title: 'Sơ đồ chữ', className: 'bg-gradient-to-br from-emerald-500 to-teal-600' },
       { to: '/cham-bai-viet', icon: WritingCheckIcon, title: 'Chấm bài viết AI', className: 'bg-gradient-to-br from-sun-500 to-candy-600' }
     ]

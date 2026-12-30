@@ -27,9 +27,7 @@ export default function DialoguesPage() {
         <h1 className="text-2xl text-brand-800">Hội thoại</h1>
       </div>
       <p className="mb-4 text-sm text-gray-500">
-        {isPath
-          ? `Học tới bài nào, tập nói đoạn đó: chỉ dùng từ bạn đã học. Đã nói ${doneCount}/${items.length}.`
-          : `Xem tiếng Trung được dùng thế nào trong tình huống thật. Đã nghe ${doneCount}/${items.length}.`}
+        {isPath ? 'Đã nói' : 'Đã nghe'} {doneCount}/{items.length}
       </p>
 
       <div className="mb-4 grid grid-cols-2 gap-2">

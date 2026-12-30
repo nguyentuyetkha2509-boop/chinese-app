@@ -3,7 +3,8 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { getDialogue } from '../data/dialogues'
 import { useProgress } from '../store/ProgressContext'
-import { speakChinese } from '../lib/tts'
+import { dialogueVoice } from '../data/voiceCast'
+import { speakLine } from '../lib/voiceLine'
 import { useSequencePlayer } from '../lib/useSequencePlayer'
 import { playFlip } from '../lib/sfx'
 import { XP_REWARDS } from '../lib/gamification'
@@ -28,6 +29,7 @@ function DialogueDetailPageInner() {
 
   const { playingAll, activeLine, failed, playAll, stop, setActiveLine } = useSequencePlayer({
     lines: dialogue?.lines,
+    voiceOf: (line) => dialogueVoice(dialogue, line.speaker),
     // Chi ghi "da nghe" khi chuoi phat di het that su. Neu may khong doc duoc thi
     // hook dung lai va khong goi onFinish, nen hoi thoai khong bi danh dau oan.
     onFinish: () => markDialogueComplete(dialogue.key),
@@ -122,7 +124,7 @@ function DialogueDetailPageInner() {
                   setActiveLine(i)
                   // Phai co onError: neu may khong doc duoc thi onEnd khong chay
                   // va vien sang bo quanh cau se mac mai o do.
-                  speakChinese(line.hanzi, {
+                  speakLine(dialogueVoice(dialogue, line.speaker), line.hanzi, {
                     onEnd: () => setActiveLine(null),
                     onError: () => setActiveLine(null)
                   })

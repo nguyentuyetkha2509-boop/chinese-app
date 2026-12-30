@@ -11,6 +11,7 @@ import { ADVENTURES_D } from './adventuresD'
 import { ADVENTURES_E } from './adventuresE'
 import { ADVENTURES_F } from './adventuresF'
 import { ADVENTURES_G } from './adventuresG'
+import { ADVENTURES_H } from './adventuresH'
 
 const PARK = {
   key: 'park',
@@ -76,13 +77,18 @@ const PARK = {
 const weave = (a, b) => a.flatMap((trip, i) => [trip, b[i]])
 
 const BASE = [PARK, ...ADVENTURES_A, ...ADVENTURES_B]
+const ofLevel = (list, level) => list.filter((a) => a.level === level)
 
 // Mo khoa theo thu tu nay, cap do tang dan. Thanh Do la ve que nen luon o cuoi.
 // Them noi moi thi chen truoc Thanh Do; noi da di luu theo key nen doi thu tu khong mat tien do.
 export const ADVENTURES = [
-  ...BASE.filter((a) => a.key !== 'chengdu'),
+  ...ofLevel(BASE, 'HSK1'),
+  ...ofLevel(ADVENTURES_H, 'HSK1'),
+  ...BASE.filter((a) => a.level !== 'HSK1' && a.key !== 'chengdu'),
   ...ADVENTURES_C,
   ...weave(ADVENTURES_D, ADVENTURES_E),
   ...weave(ADVENTURES_F, ADVENTURES_G),
+  ...ofLevel(ADVENTURES_H, 'HSK5'),
+  ...ofLevel(ADVENTURES_H, 'HSK6'),
   ...BASE.filter((a) => a.key === 'chengdu')
 ]

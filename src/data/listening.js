@@ -4,6 +4,11 @@
 // LADDERS (Ghep cau): 4 cau, cau sau dai hon cau truoc mot chut, nguoi hoc nghe nghia roi tu noi.
 // EPISODES (Dai gau truc): hai nguoi noi chuyen, co cau chot vui; ask/answer la cau hoi tra loi mieng.
 import { episode, ladder } from './listeningKit'
+import { EPISODES_2B, LADDERS_2B } from './listening2b'
+import { EPISODES_3, LADDERS_3 } from './listening3'
+import { EPISODES_4, LADDERS_4 } from './listening4'
+import { EPISODES_5, LADDERS_5 } from './listening5'
+import { EPISODES_6, LADDERS_6 } from './listening6'
 import { MORE_EPISODES, MORE_LADDERS } from './listeningMore'
 
 export const LADDERS = [
@@ -87,7 +92,7 @@ export const LADDERS = [
     ['如果下雨，我就不去了。', 'Rúguǒ xià yǔ, wǒ jiù bú qù le.', 'Nếu mưa thì tôi không đi nữa.'],
     ['如果明天下雨，我就在家看书。', 'Rúguǒ míngtiān xià yǔ, wǒ jiù zài jiā kàn shū.', 'Nếu mai mưa thì tôi ở nhà đọc sách.'],
     ['虽然下雨了，但是我很高兴。', 'Suīrán xià yǔ le, dànshì wǒ hěn gāoxìng.', 'Tuy trời mưa nhưng tôi rất vui.']),
-  ...MORE_LADDERS
+  ...MORE_LADDERS, ...LADDERS_2B, ...LADDERS_3, ...LADDERS_4, ...LADDERS_5, ...LADDERS_6
 ]
 
 export const EPISODES = [
@@ -219,5 +224,5 @@ export const EPISODES = [
     ['B', '你今天做了什么运动？', 'Nǐ jīntiān zuòle shénme yùndòng?', 'Hôm nay bạn đã vận động gì chưa?'],
     ['A', '我说了很多话，嘴很累！', 'Wǒ shuōle hěn duō huà, zuǐ hěn lèi!', 'Mình nói nhiều lắm, mỏi cả miệng!']
   ], ['医生说他应该做什么？', 'Yīshēng shuō tā yīnggāi zuò shénme?', 'Bác sĩ nói bạn ấy nên làm gì?'], ['他应该多运动。', 'Tā yīnggāi duō yùndòng.', 'Bạn ấy nên vận động nhiều.']),
-  ...MORE_EPISODES
+  ...MORE_EPISODES, ...EPISODES_2B, ...EPISODES_3, ...EPISODES_4, ...EPISODES_5, ...EPISODES_6
 ]

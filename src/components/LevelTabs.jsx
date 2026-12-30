@@ -1,9 +1,9 @@
 import { LEVELS } from '../data/levels'
 
-export default function LevelTabs({ value, onChange }) {
+export default function LevelTabs({ value, onChange, levels = LEVELS }) {
   return (
     <div className="mb-4 flex gap-2 overflow-x-auto">
-      {LEVELS.map((level) => (
+      {levels.map((level) => (
         <button
           key={level.id}
           onClick={() => onChange(level.id)}

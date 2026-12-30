@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import { getLetter } from '../data/letters'
 import { useProgress } from '../store/ProgressContext'
-import { speakChinese } from '../lib/tts'
+import { NARRATOR } from '../data/voiceCast'
+import { speakLine } from '../lib/voiceLine'
 import { useSequencePlayer } from '../lib/useSequencePlayer'
 import { playCelebrate } from '../lib/sfx'
 import { XP_REWARDS } from '../lib/gamification'
@@ -33,7 +34,8 @@ function LetterDetailPageInner() {
   const [revealed, setRevealed] = useState(done)
 
   const { playingAll, activeLine, failed, playAll, stop, setActiveLine } = useSequencePlayer({
-    lines: letter?.paragraphs
+    lines: letter?.paragraphs,
+    voiceOf: () => NARRATOR
   })
 
   if (!letter) {
@@ -104,7 +106,7 @@ function LetterDetailPageInner() {
               onClick={() => {
                 stop()
                 setActiveLine(i)
-                speakChinese(p.hanzi, {
+                speakLine(NARRATOR, p.hanzi, {
                   onEnd: () => setActiveLine(null),
                   onError: () => setActiveLine(null)
                 })

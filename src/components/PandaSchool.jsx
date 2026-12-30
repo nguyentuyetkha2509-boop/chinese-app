@@ -243,7 +243,7 @@ function SchoolYard({ pet, stage, worn, notice, onPick, onGame, onExit }) {
       <div className="min-h-0 flex-1 overflow-y-auto pb-8">
         <Classroom stage={stage} worn={worn} mood="happy" speech={TEACHER.hello} onSpeech={() => speakChinese(TEACHER.hello.hanzi)} />
 
-        <div className="grid grid-cols-4 gap-2 px-4 pt-3" role="group" aria-label="Chọn lớp">
+        <div className="grid grid-cols-3 gap-2 px-4 pt-3" role="group" aria-label="Chọn lớp">
           {GRADES.map((g) => (
             <button
               key={g.key}

@@ -28,8 +28,7 @@ export default function StoriesPage() {
         <h1 className="text-2xl text-brand-800">Truyện dài</h1>
       </div>
       <p className="mb-4 text-sm text-gray-500">
-        Đọc truyện nhiều chương, luyện nghe và làm bài đọc hiểu, xếp từ dễ đến khó. Đã xong {doneCount}/
-        {sortedStories.length}.
+        Đã xong {doneCount}/{sortedStories.length}
       </p>
 
       <div className="space-y-3">

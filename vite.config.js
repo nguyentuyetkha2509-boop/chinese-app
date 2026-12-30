@@ -32,12 +32,12 @@ export default defineConfig({
         // trang hoan toan khi offline - trai voi chinh muc dich PWA cua app.
         runtimeCaching: [
           {
-            // Loi thoai thu san (public/voices, hon 10MB): nghe toi dau luu toi do. Ten file doi theo noi dung nen khong bao gio cu.
+            // Loi thoai thu san (public/voices, khoang 60MB): nghe toi dau luu toi do. Ten file doi theo noi dung nen khong bao gio cu.
             urlPattern: /\/(voices|music)\/.+\.mp3$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'voices',
-              expiration: { maxEntries: 3000 },
+              expiration: { maxEntries: 6000 },
               cacheableResponse: { statuses: [200] }
             }
           },

@@ -3,7 +3,7 @@ import { askDeepseek, DeepseekError, hasDeepseekKey } from '../lib/deepseek'
 import { countHan, essayOf, plain } from '../lib/exam'
 import MarkdownLite from './MarkdownLite'
 
-const PROMPT = `Bạn là giám khảo chấm phần viết HSK4 cho người Việt. Trả lời bằng tiếng Việt, ngắn gọn, theo thứ tự:
+const promptFor = (hsk) => `Bạn là giám khảo chấm phần viết HSK${hsk} cho người Việt. Trả lời bằng tiếng Việt, ngắn gọn, theo thứ tự:
 1. "Mức": chọn một trong ba: Tốt, Tạm được, Chưa được.
 2. "Lỗi cần sửa": từng lỗi và lý do (không có thì ghi "Không có lỗi").
 3. "Bài đã sửa": viết lại bằng tiếng Trung.`
@@ -18,7 +18,7 @@ export default function ExamEssay({ question, answer, shown, onAnswer }) {
   async function ask() {
     setAi({ busy: true })
     try {
-      setAi({ text: await askDeepseek([{ role: 'system', content: PROMPT }, { role: 'user', content: `Đề: ${plain(question.text)}\nBài viết: ${text}` }]) })
+      setAi({ text: await askDeepseek([{ role: 'system', content: promptFor(question.hsk) }, { role: 'user', content: `Đề: ${plain(question.text)}\n${question.pics ? `Nội dung tranh: ${question.vi}\n` : ''}Bài viết: ${text}` }]) })
     } catch (e) {
       setAi({ error: e instanceof DeepseekError ? e.message : 'Có lỗi xảy ra, thử lại sau.' })
     }
@@ -42,7 +42,7 @@ export default function ExamEssay({ question, answer, shown, onAnswer }) {
       <textarea
         value={text}
         onChange={(e) => onAnswer({ text: e.target.value })}
-        rows={7}
+        rows={min >= 200 ? 11 : 7}
         lang="zh-CN"
         aria-label="Bài viết của bạn"
         placeholder="在这里写……"

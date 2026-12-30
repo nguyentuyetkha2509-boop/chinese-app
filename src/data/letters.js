@@ -1,8 +1,13 @@
+import { parseLevelRank } from '../lib/contentLevel'
+import { LETTERS_MORE } from './lettersMore'
+
 // Thu gui chinh minh bang tieng Trung, TU SOAN (khong lay tu sach nao). Nguoi
 // hoc tu dich ca la thu ra tieng Viet truoc, bam xac nhan thi app moi hien
 // phien am va nghia tung doan (xem LetterDetailPage). Moi doan gom nhieu cau
 // lien nhau; doan cuoi la loi ky ten.
-export const LETTERS = [
+
+
+const BASE_LETTERS = [
   {
     key: 'thu-gui-chinh-minh',
     icon: '💌',
@@ -462,6 +467,9 @@ export const LETTERS = [
     ]
   }
 ]
+
+// Xep tu de den kho de trang danh sach khong phai xep lai
+export const LETTERS = [...BASE_LETTERS, ...LETTERS_MORE].sort((a, b) => parseLevelRank(a.level) - parseLevelRank(b.level))
 
 export function getLetter(key) {
   return LETTERS.find((l) => l.key === key)

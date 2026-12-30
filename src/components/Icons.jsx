@@ -233,7 +233,7 @@ export function LetterIcon({ width = 38, height = 38, ...props }) {
       src={letterIconImg}
       width={width}
       height={height}
-      alt="Thư gửi chính mình"
+      alt="Những lá thư"
       style={{ display: 'inline-block', borderRadius: '22%' }}
       draggable={false}
       {...props}

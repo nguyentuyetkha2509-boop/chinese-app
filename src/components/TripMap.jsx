@@ -20,8 +20,8 @@ const LANDS = {
   space: ['#2a2758', '#3a3570']
 }
 const LAND_OF = {
-  beach: 'sea', snow: 'snow', hotspring: 'snow', harbin: 'snow', lijiang: 'green', dunhuang: 'sand', terracotta: 'sand', wuxiainn: 'sand', dragonpalace: 'sea',
-  nightmarket: 'night', bund: 'night', midautumn: 'night', camping: 'night', robotcity: 'night', moon: 'space',
+  beach: 'sea', snow: 'snow', hotspring: 'snow', harbin: 'snow', lijiang: 'green', dunhuang: 'sand', terracotta: 'sand', wuxiainn: 'sand', dragonpalace: 'sea', dragonboat: 'sea',
+  nightmarket: 'night', bund: 'night', midautumn: 'night', camping: 'night', robotcity: 'night', timeshop: 'night', changan: 'night', moon: 'space', dreampost: 'space',
   airport: 'city', salesoffice: 'city', hotel: 'city', showflat: 'city', subway: 'city', office: 'city', bank: 'city', contract: 'city', housingfair: 'city', propertymgmt: 'city'
 }
 const landOf = (i) => LAND_OF[ADVENTURES[i]?.key] ?? 'green'
@@ -72,7 +72,8 @@ export default function TripMap({ pet, dailyXp, stage, worn, at, onArrive, onExi
 
   const found = ADVENTURES.findIndex((a) => pet.trips?.[a.key] === undefined)
   const nextIndex = found === -1 ? ADVENTURES.length : found
-  const count = Math.min(ADVENTURES.length, nextIndex + 1 + PREVIEW)
+  const lastDone = ADVENTURES.reduce((last, a, i) => (pet.trips?.[a.key] !== undefined ? i : last), -1)
+  const count = Math.min(ADVENTURES.length, Math.max(nextIndex, lastDone) + 1 + PREVIEW)
   const hidden = ADVENTURES.length - count
   const doneCount = ADVENTURES.filter((a) => pet.trips?.[a.key] !== undefined).length
   const height = heightOf(count)
@@ -169,7 +170,7 @@ export default function TripMap({ pet, dailyXp, stage, worn, at, onArrive, onExi
         {ADVENTURES.slice(0, count).map((a, i) => (
           <g key={a.key}>
             <Stone i={i} state={states[i]} height={height} />
-            <g transform={`translate(${artX(i)} ${stopAt(i, height).y + 22})`} opacity={i <= nextIndex ? 1 : 0.55}><Landmark trip={a} /></g>
+            <g transform={`translate(${artX(i)} ${stopAt(i, height).y + 22})`} opacity={i <= nextIndex || states[i] === 'done' ? 1 : 0.55}><Landmark trip={a} /></g>
           </g>
         ))}
         {hidden > 0

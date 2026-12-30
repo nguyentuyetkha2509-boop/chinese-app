@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { SpeechRecognitionCtor, useListener } from '../lib/mic'
 import { matchSpeech } from '../lib/speechMatch'
 import { playCelebrate, playCorrect, playFlip, playWrong } from '../lib/sfx'
-import { speakChinese, stopSpeaking } from '../lib/tts'
+import { stopSpeaking } from '../lib/tts'
+import { speakLine } from '../lib/voiceLine'
+import { dialogueVoice } from '../data/voiceCast'
 import CelebrationBadge from './CelebrationBadge'
 
 const PASS = 60
@@ -27,14 +29,15 @@ export default function DialogueRoleplay({ dialogue, role, onDone, onExit }) {
 
   const line = lines[index]
   const mine = line.speaker === role
+  const voice = dialogueVoice(dialogue, line.speaker)
   const partner = role === 'A' ? 'B' : 'A'
   const myTurns = lines.filter((l) => l.speaker === role).length
 
   // iPhone chi cho phat tieng ngay sau cu cham, nen luot dau co the im: van con nut nghe lai
   useEffect(() => {
-    if (!finished && !mine) speakChinese(line.hanzi)
+    if (!finished && !mine) speakLine(voice, line.hanzi)
     return () => stopSpeaking()
-  }, [finished, mine, line])
+  }, [finished, mine, line, voice])
 
   const listener = useListener({
     onHeard(text, options) {
@@ -58,8 +61,8 @@ export default function DialogueRoleplay({ dialogue, role, onDone, onExit }) {
   const reveal = useCallback(() => {
     playFlip()
     setShown(true)
-    speakChinese(line.hanzi)
-  }, [line])
+    speakLine(voice, line.hanzi)
+  }, [line, voice])
 
   function selfGrade(kind) {
     next({ ...scores, [index]: kind })
@@ -196,7 +199,7 @@ export default function DialogueRoleplay({ dialogue, role, onDone, onExit }) {
             <p className="mt-2 text-base text-gray-700">Nghe xem họ nói gì 👂</p>
           )}
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <button onClick={() => speakChinese(line.hanzi, { rate: 0.75 })} className="rounded-xl bg-gray-100 py-3 text-base text-gray-700">
+            <button onClick={() => speakLine(voice, line.hanzi, { rate: 0.75 })} className="rounded-xl bg-gray-100 py-3 text-base text-gray-700">
               🔊 Nghe lại
             </button>
             <button onClick={() => setShown(true)} disabled={shown} className="rounded-xl bg-gray-100 py-3 text-base text-gray-700 disabled:opacity-40">

@@ -16,7 +16,6 @@ export default function ExamsPage() {
         <BackButton />
         <h1 className="text-2xl text-brand-800">Thi thử HSK</h1>
       </div>
-      <p className="mb-4 text-sm text-gray-600">Đề tự soạn, dựng theo cấu trúc HSK 3.0 mới. Làm xong app chấm điểm và giải thích từng câu.</p>
       <div className="space-y-3">
         {EXAMS.map((e, i) => {
           const r = results[e.key]

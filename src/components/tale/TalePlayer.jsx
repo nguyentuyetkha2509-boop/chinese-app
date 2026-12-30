@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { taleVoice } from '../../data/tales'
+import { shotLine } from '../../data/tales'
 import { startMusic, stopMusic } from '../../lib/filmMusic'
 import { preloadVoices } from '../../lib/recorded'
 import { playFilmSound, playPop } from '../../lib/sfx'
@@ -14,6 +14,7 @@ const SUBS = ['汉字', '+ Phiên âm', '+ Nghĩa']
 const LEAD_MS = 500
 const GAP_MS = 1000
 const VERSE_MS = 6500
+const POEM_GAP_MS = 2200
 const EMPTY_SCENE_MS = 1200 // canh vua doi thi cho nguoi xem ngam mot nhip
 const readMs = (text) => 1400 + [...text].length * 260
 const CAMERA = ['film-zoom', 'film-pan', 'film-zoom-out']
@@ -42,11 +43,12 @@ export default function TalePlayer({ film, episode, index: number, onExit, onFin
   const shot = shots[index]
   const stage = useMemo(() => stageAt(shots, index), [shots, index])
 
-  useEffect(() => preloadVoices(shots.filter((s) => s.line).map((s) => [taleVoice(film, s.who), s.line[0]])), [film, shots])
+  useEffect(() => preloadVoices(shots.map((s) => shotLine(film, s)).filter(Boolean)), [film, shots])
 
   useEffect(() => {
     if (!playing) return undefined
-    const { line, verse, who, sfx, scene } = shots[index]
+    const { verse, sfx, scene } = shots[index]
+    const line = shotLine(film, shots[index])
     let timer = null
     let ended = false
     const advance = (wait) => {
@@ -61,9 +63,9 @@ export default function TalePlayer({ film, episode, index: number, onExit, onFin
     else {
       timer = setTimeout(() => {
         // Phong khi giong khong bao da doc xong, phim khong duoc dung hinh
-        timer = setTimeout(() => advance(0), readMs(line[0]) * 2.5)
+        timer = setTimeout(() => advance(0), readMs(line[1]) * 2.5)
         setTalking(true)
-        speakLine(taleVoice(film, who), line[0], { onEnd: () => advance(GAP_MS), onError: () => advance(readMs(line[0])) })
+        speakLine(line[0], line[1], { onEnd: () => advance(shots[index].poem ? POEM_GAP_MS : GAP_MS), onError: () => advance(readMs(line[1])) })
       }, scene ? EMPTY_SCENE_MS : LEAD_MS)
     }
     return () => {
@@ -116,6 +118,20 @@ export default function TalePlayer({ film, episode, index: number, onExit, onFin
       {shot.verse && (
         <div key={`v${index}`} className="film-fade pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#0b0820]/65 px-2">
           <p className="film-rise text-center font-serif text-[min(5.4vw,23px)] italic leading-loose text-[#fff3d0]">{shot.verse[0]}<br />{shot.verse[1]}</p>
+        </div>
+      )}
+
+      {shot.poem && (
+        <div key={`p${index}`} className="film-fade pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#0b0820]/65 px-3">
+          <div className="film-rise text-center">
+            {shot.poem.lines.map((l, i) => (
+              <div key={l} className="mb-3">
+                <p className="font-serif text-[min(8.4vw,36px)] leading-snug text-[#fff3d0]" lang="zh-CN">{l}</p>
+                {(subs >= 1 || !playing) && <p className="text-sm leading-snug text-brand-200">{shot.poem.pinyin[i]}</p>}
+              </div>
+            ))}
+            {(subs >= 2 || !playing) && <p className="text-base leading-snug text-white [text-wrap:balance]">{shot.poem.meaning}</p>}
+          </div>
         </div>
       )}
 

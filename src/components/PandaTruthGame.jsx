@@ -10,7 +10,7 @@ const SECONDS = 60
 const TICK_MS = 100
 const PER_LEVEL = 6
 
-// Moi cap lay vai cau roi len cap kho hon; het bon cap thi dung tiep phan con lai.
+// Moi cap lay vai cau roi len cap kho hon; het cac cap thi dung tiep phan con lai.
 function buildDeck() {
   const levels = TRUTHS.map((list) => shuffle(list))
   return [...levels.flatMap((list) => list.slice(0, PER_LEVEL)), ...shuffle(levels.flatMap((list) => list.slice(PER_LEVEL)))]

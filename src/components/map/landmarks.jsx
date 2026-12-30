@@ -1,5 +1,7 @@
 // Hinh ve dia danh tren ban do phieu luu. Moi hinh dung quanh goc (0,0) o giua chan, y am la len
 // cao, nam gon trong khung rong 124 va cao 88 de khong de len con duong ben canh.
+import { ART_H } from './landmarksH'
+
 export const INK = '#33284a'
 export const E = { stroke: INK, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }
 export const T = { stroke: INK, strokeWidth: 1.3, strokeLinejoin: 'round', strokeLinecap: 'round' }
@@ -195,7 +197,7 @@ export const PandaHome = () => (
 
 // Noi moi them ma chua co hinh ve rieng thi van hien duoc bang bieu tuong cua no
 export default function Landmark({ trip }) {
-  const Art = ART[trip.key]
+  const Art = ART[trip.key] ?? ART_H[trip.key]
   return Art ? <Art /> : <><path d="M-54 0 Q0 -30 54 0z" fill="#8fc27a" {...E} /><text x="0" y="-12" textAnchor="middle" fontSize="50">{trip.emoji}</text></>
 }
 export const DRAWN = Object.keys(ART)

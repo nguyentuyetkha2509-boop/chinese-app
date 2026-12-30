@@ -7,6 +7,8 @@
 //        id khong co trong cast la dao cu, ghi emoji. do la lop dong tac pet-*, chi chay trong canh do.
 //   who: nguoi noi, bo trong la loi dan. feel: net mat gau khan gia.
 // quiz: dung 3 cau, moi cau 3 dap an, dap an dau tien la dung (se xao khi hien).
+import { FILMS_MORE } from './filmsMore'
+
 const NAMES = {
   panda: ['小熊猫', 'Xiǎo Xióngmāo', 'Gấu Trúc'],
   bunny: ['小兔', 'Xiǎotù', 'Thỏ'],
@@ -179,5 +181,6 @@ export const FILMS = [
       { q: ['小狗几天没吃东西了？', 'Xiǎogǒu jǐ tiān méi chī dōngxi le?', 'Cún mấy ngày chưa ăn gì?'], options: [['两天', 'liǎng tiān', 'hai ngày'], ['三天', 'sān tiān', 'ba ngày'], ['五天', 'wǔ tiān', 'năm ngày']] },
       { q: ['最后，小红怎么还钱？', 'Zuìhòu, Xiǎohóng zěnme huán qián?', 'Cuối cùng Tiểu Hồng trả tiền bằng cách nào?'], options: [['在店里工作', 'zài diàn li gōngzuò', 'làm việc trong tiệm'], ['问妈妈要钱', 'wèn māma yào qián', 'xin tiền mẹ'], ['卖小狗', 'mài Xiǎogǒu', 'bán Cún']] }
     ]
-  }
+  },
+  ...FILMS_MORE
 ]
