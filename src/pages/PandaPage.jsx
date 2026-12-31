@@ -40,7 +40,7 @@ import { playCelebrate, playPop } from '../lib/sfx'
 import { speakChinese } from '../lib/tts'
 import {
   adoptPet,
-  applyItem,
+  applyItem, applySet,
   bathe,
   cravingOf,
   cuddle,
@@ -147,7 +147,7 @@ export default function PandaPage() {
   const [bigGame, setBigGame] = useState(null) // tycoon | magic | shop
   const [game, setGame] = useState(null) // { key, id, words } khi dang choi
   const [notice, setNotice] = useState(null)
-  const [fitting, setFitting] = useState(null) // mon dang mac thu, chua mua
+  const [fitting, setFitting] = useState(null) // mon hoac ca bo (co items) dang mac thu, chua mua
   const [grown, setGrown] = useState(null)
   const actTimer = useRef(null)
   const heartId = useRef(0)
@@ -312,8 +312,23 @@ export default function PandaPage() {
     setLine({ hanzi: item.hanzi, pinyin: item.pinyin, meaning: item.meaning })
   }
 
+  function handleSet(set) {
+    speakChinese(set.hanzi)
+    playPop()
+    const { pet: next, result } = applySet(pet, set.items, xp)
+    if (set.items.every((it) => pet.owned.includes(it.key)) && result === 'on') {
+      setFitting(null)
+      commit(next)
+      perform({ mood: 'love', trick: 'pet-spin' }, 1200)
+      burst('✨', 7)
+      return
+    }
+    setFitting(set)
+    perform({ mood: 'love', trick: 'pet-jump' }, 1100)
+  }
+
   function handleBuy() {
-    const { pet: next, result } = applyItem(pet, fitting, xp)
+    const { pet: next, result } = fitting.items ? applySet(pet, fitting.items, xp) : applyItem(pet, fitting, xp)
     if (result !== 'bought') return
     commit(next)
     setFitting(null)
@@ -355,7 +370,9 @@ export default function PandaPage() {
   const cravingLine = { hanzi: `我想吃${craving.hanzi}！`, pinyin: `Wǒ xiǎng chī ${craving.pinyin}!`, meaning: null }
   const openTrip = ADVENTURES.find((_, i) => tripState(pet, i, ADVENTURES, dailyXp) === 'open')
   const souvenirs = ADVENTURES.filter((a) => pet.trips?.[a.key] !== undefined).map((a) => a.souvenir)
-  const dressed = fitting ? { ...pet.worn, [fitting.slot]: fitting.key } : pet.worn
+  const dressed = fitting?.items
+    ? Object.fromEntries(fitting.items.map((it) => [it.slot, it.key]))
+    : fitting ? { ...pet.worn, [fitting.slot]: fitting.key } : pet.worn
   const BigGame = BIG_GAMES[bigGame]
   const Game = game && GAME_COMPONENTS[game.key]
   const places = [
@@ -523,7 +540,7 @@ export default function PandaPage() {
       </Link>
 
       {closet && (
-        <PetCloset pet={pet} stage={stage} worn={dressed} leaves={leaves} act={act} fitting={fitting} onPick={handlePick} onBuy={handleBuy} onCancel={() => setFitting(null)} onExit={() => toggleCloset(false)}>
+        <PetCloset pet={pet} stage={stage} worn={dressed} leaves={leaves} act={act} fitting={fitting} onPick={handlePick} onSet={handleSet} onBuy={handleBuy} onCancel={() => setFitting(null)} onExit={() => toggleCloset(false)}>
           {floating}
         </PetCloset>
       )}

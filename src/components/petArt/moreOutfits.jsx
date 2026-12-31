@@ -1,6 +1,7 @@
 // Dot trang phuc thu hai. Toa do theo gau trong PandaPet: dau la elip tam (100, 88), bung tam (100, 168),
 // tay phai cam do quanh (150, 185), ban nho dung goc trai duoi. Khung ve tu y = -8 den 224.
 import { band, face, FULL, paw, top } from './body'
+import { SET_ITEMS } from './setOutfits'
 import { mirrored, starPoints } from './wear'
 
 const HEART = 'M0 9 q-14 -9 -10 -16 q5 -6 10 1 q5 -7 10 -1 q4 7 -10 16z'
@@ -393,4 +394,4 @@ const PAL = {
   )
 }
 
-export const MORE_ITEMS = { ...HEAD, ...FACE, ...NECK, ...BODY, ...BACK, ...HAND, ...PAL }
+export const MORE_ITEMS = { ...HEAD, ...FACE, ...NECK, ...BODY, ...BACK, ...HAND, ...PAL, ...SET_ITEMS }

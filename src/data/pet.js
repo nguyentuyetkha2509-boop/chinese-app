@@ -2,6 +2,7 @@ import { BODY_WARDROBE } from './wardrobeBody'
 import { HEAD_WARDROBE } from './wardrobeHead'
 import { MORE_WARDROBE } from './wardrobeMore'
 import { ROOM_WARDROBE } from './wardrobeRooms'
+import { OUTFIT_SETS, SET_WARDROBE } from './wardrobeSets'
 import { WEAR_WARDROBE } from './wardrobeWear'
 
 // Noi dung tro choi Nuoi gau truc: mon an, do dung, cau noi. Ten nao cung co chu Han va
@@ -33,7 +34,8 @@ export const SLOTS = [
   { key: 'pal', label: 'Bạn nhỏ', hanzi: '朋友' },
   { key: 'room', label: 'Cảnh', hanzi: '地方' }
 ]
-export const ITEMS = [...HEAD_WARDROBE, ...WEAR_WARDROBE, ...BODY_WARDROBE, ...ROOM_WARDROBE, ...MORE_WARDROBE]
+export const ITEMS = [...HEAD_WARDROBE, ...WEAR_WARDROBE, ...BODY_WARDROBE, ...ROOM_WARDROBE, ...MORE_WARDROBE, ...SET_WARDROBE]
+export const SETS = OUTFIT_SETS.map((s) => ({ ...s, items: s.items.map((k) => ITEMS.find((it) => it.key === k)) }))
 
 export const STAGES = [
   { min: 0, name: 'Gấu sơ sinh' },

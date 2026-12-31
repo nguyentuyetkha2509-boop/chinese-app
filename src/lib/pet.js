@@ -311,6 +311,24 @@ export function applyItem(raw, item, xp, now = Date.now()) {
   }
 }
 
+// Mac tron mot bo: mua nhung mon con thieu roi thay het do dang deo, khung canh cung doi theo bo.
+export function applySet(raw, items, xp, now = Date.now()) {
+  const pet = settle(raw, now)
+  const missing = items.filter((it) => !pet.owned.includes(it.key))
+  const cost = missing.reduce((sum, it) => sum + it.cost, 0)
+  if (leavesOf(pet, xp) < cost) return { pet, result: 'poor' }
+  return {
+    result: missing.length > 0 ? 'bought' : 'on',
+    pet: {
+      ...pet,
+      spent: pet.spent + cost,
+      love: pet.love + missing.length * 5,
+      owned: [...pet.owned, ...missing.map((it) => it.key)],
+      worn: { room: pet.worn.room, ...Object.fromEntries(items.map((it) => [it.slot, it.key])) }
+    }
+  }
+}
+
 export function isNight(now = new Date()) {
   const h = now.getHours()
   return h >= 22 || h < 6
