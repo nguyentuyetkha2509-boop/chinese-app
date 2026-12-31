@@ -133,7 +133,7 @@ function Adopt({ onAdopt }) {
 export default function PandaPage() {
   const { xp, dailyXp, srsState, addXp } = useProgress()
   const [pet, save] = usePet()
-  const [tab, setTab] = useState(null) // null | closet
+  const [closet, setCloset] = useState(false)
   const [line, setLine] = useState(null)
   const [act, setAct] = useState(null) // { mood, trick }
   const [hearts, setHearts] = useState([])
@@ -209,9 +209,11 @@ export default function PandaPage() {
     save(next)
   }
 
-  function openTab(next) {
-    setTab(tab === next ? null : next)
+  function toggleCloset(open) {
+    setCloset(open)
+    setLine(null)
     setFitting(null)
+    setNotice(null)
   }
 
   function handlePet() {
@@ -370,6 +372,18 @@ export default function PandaPage() {
   const leavesLeft = GAMES.reduce((sum, g) => sum + gameLeavesLeft(pet, g.key), 0)
   const shown = line || (need ? LINES[NEED_LINE[need]][0] : night ? LINES.sleepy[0] : cravingLine)
 
+  const floating = hearts.map((h) => (
+    <span
+      key={h.id}
+      onAnimationEnd={() => setHearts((list) => list.filter((x) => x.id !== h.id))}
+      className="pet-float pointer-events-none absolute bottom-24 text-2xl"
+      style={{ left: `${h.left}%`, animationDelay: `${h.delay}s` }}
+      aria-hidden="true"
+    >
+      {h.emoji}
+    </span>
+  ))
+
   return (
     <div className="px-4 pt-6">
       <div className="mb-3 flex items-center gap-2">
@@ -389,9 +403,7 @@ export default function PandaPage() {
 
         <button
           onClick={() => say(shown)}
-          className={`absolute top-2 z-10 rounded-2xl bg-white/95 py-1.5 text-center shadow-md ${
-            fitting ? 'left-2 max-w-[34%] px-2' : 'left-1/2 max-w-[70%] -translate-x-1/2 px-4'
-          }`}
+          className="absolute left-1/2 top-2 z-10 max-w-[70%] -translate-x-1/2 rounded-2xl bg-white/95 px-4 py-1.5 text-center shadow-md"
         >
           <span className="block whitespace-nowrap text-lg leading-tight text-gray-800">{shown.hanzi}</span>
           <span className="block text-xs text-brand-600">{shown.pinyin}</span>
@@ -413,17 +425,7 @@ export default function PandaPage() {
           )}
         </button>
 
-        {hearts.map((h) => (
-          <span
-            key={h.id}
-            onAnimationEnd={() => setHearts((list) => list.filter((x) => x.id !== h.id))}
-            className="pet-float pointer-events-none absolute bottom-24 text-2xl"
-            style={{ left: `${h.left}%`, animationDelay: `${h.delay}s` }}
-            aria-hidden="true"
-          >
-            {h.emoji}
-          </span>
-        ))}
+        {floating}
 
         {gifts > 0 && (
           <button onClick={handleGift} aria-label={`Mở hộp quà, còn ${gifts} hộp`} className="absolute bottom-3 right-3 z-10 h-16 w-16 text-5xl">
@@ -441,22 +443,6 @@ export default function PandaPage() {
         </p>
       )}
 
-      {fitting && (
-        <div className="animate-pop-in mt-3 flex items-center gap-2 rounded-2xl bg-sun-100 p-2 pl-4">
-          <p className="min-w-0 flex-1 text-sm text-sun-700">
-            {leaves >= fitting.cost ? 'Đang mặc thử' : `Mặc thử, còn thiếu ${fitting.cost - leaves} lá`}
-          </p>
-          <button onClick={() => setFitting(null)} className="shrink-0 rounded-full bg-white px-3 py-2 text-sm text-gray-700">
-            Thôi
-          </button>
-          {leaves >= fitting.cost && (
-            <button onClick={handleBuy} className="shrink-0 rounded-full bg-brand-700 px-4 py-2 text-sm text-white">
-              Mua 🎋 {fitting.cost}
-            </button>
-          )}
-        </div>
-      )}
-
       {/* Chi so nam sat gau: day la thu can liec thay dau tien de biet nen cham gi */}
       <div className="mt-2 grid grid-cols-3 gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm">
         {NEEDS.map((n) => (
@@ -471,15 +457,14 @@ export default function PandaPage() {
 
       <div className="mt-2 grid grid-cols-3 gap-2">
         {[
-          { key: 'food', icon: '🍚', label: 'Cho ăn', on: false, run: () => setMeal(true) },
-          { key: 'bath', icon: '🛁', label: 'Tắm', on: false, run: () => setBath(true) },
-          { key: 'closet', icon: '👕', label: 'Tủ đồ', on: tab === 'closet', run: () => openTab('closet') }
+          { key: 'food', icon: '🍚', label: 'Cho ăn', run: () => setMeal(true) },
+          { key: 'bath', icon: '🛁', label: 'Tắm', run: () => setBath(true) },
+          { key: 'closet', icon: '👕', label: 'Tủ đồ', run: () => toggleCloset(true) }
         ].map((b) => (
           <button
             key={b.key}
             onClick={b.run}
-            aria-pressed={b.on}
-            className={`flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl px-1 text-center shadow-sm transition active:scale-95 ${b.on ? 'bg-brand-700 text-white' : 'bg-white text-gray-700'}`}
+            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl bg-white px-1 text-center text-gray-700 shadow-sm transition active:scale-95"
           >
             <span className="text-2xl">{b.icon}</span>
             <span className="whitespace-nowrap text-sm">{b.label}</span>
@@ -487,22 +472,17 @@ export default function PandaPage() {
         ))}
       </div>
 
-      {/* Tu do nam ngay duoi gau, de thay do xong thay gau phan ung ma khong phai cuon len */}
-      {tab === 'closet' ? (
-        <PetCloset pet={pet} stage={stage} leaves={leaves} fitting={fitting} onPick={handlePick} />
-      ) : (
-        <button onClick={() => { setNotice(null); setPark(true) }} className="relative mt-2 block h-24 w-full overflow-hidden rounded-2xl border-2 border-teal-600 bg-[#c4eaa6] text-left shadow-md transition active:scale-[0.98] [@media(max-height:620px)]:h-20">
-          <svg viewBox="0 0 210 96" preserveAspectRatio="xMaxYMax meet" className="absolute bottom-0 right-0 h-full" aria-hidden="true">
-            <ellipse cx="120" cy="100" rx="130" ry="30" fill="#8fd07a" />
-            {[['shop', 52, 90, 0.62], ['adventure', 112, 88, 0.86], ['magic', 170, 90, 0.72]].map(([k, x, y, z]) => <g key={k} transform={`translate(${x} ${y}) scale(${z})`}><ParkArt name={k} /></g>)}
-          </svg>
-          <span className="absolute left-3 top-1/2 -translate-y-1/2">
-            <span className="block text-xl leading-tight text-gray-900" lang="zh-CN">熊猫乐园</span>
-            <span className="block text-base leading-tight text-gray-800">Khu vui chơi</span>
-            <span className="mt-1 inline-block rounded-full bg-teal-700 px-2.5 py-0.5 text-xs text-white">{openTrip ? 'Có nơi mới!' : `${places.length} trò chơi`} →</span>
-          </span>
-        </button>
-      )}
+      <button onClick={() => { setNotice(null); setPark(true) }} className="relative mt-2 block h-24 w-full overflow-hidden rounded-2xl border-2 border-teal-600 bg-[#c4eaa6] text-left shadow-md transition active:scale-[0.98] [@media(max-height:620px)]:h-20">
+        <svg viewBox="0 0 210 96" preserveAspectRatio="xMaxYMax meet" className="absolute bottom-0 right-0 h-full" aria-hidden="true">
+          <ellipse cx="120" cy="100" rx="130" ry="30" fill="#8fd07a" />
+          {[['shop', 52, 90, 0.62], ['adventure', 112, 88, 0.86], ['magic', 170, 90, 0.72]].map(([k, x, y, z]) => <g key={k} transform={`translate(${x} ${y}) scale(${z})`}><ParkArt name={k} /></g>)}
+        </svg>
+        <span className="absolute left-3 top-1/2 -translate-y-1/2">
+          <span className="block text-xl leading-tight text-gray-900" lang="zh-CN">熊猫乐园</span>
+          <span className="block text-base leading-tight text-gray-800">Khu vui chơi</span>
+          <span className="mt-1 inline-block rounded-full bg-teal-700 px-2.5 py-0.5 text-xs text-white">{openTrip ? 'Có nơi mới!' : `${places.length} trò chơi`} →</span>
+        </span>
+      </button>
 
       <div className="mt-3 rounded-2xl bg-white p-3 shadow-sm">
         <p className="flex justify-between text-xs text-gray-600">
@@ -542,6 +522,11 @@ export default function PandaPage() {
         </span>
       </Link>
 
+      {closet && (
+        <PetCloset pet={pet} stage={stage} worn={dressed} leaves={leaves} act={act} fitting={fitting} onPick={handlePick} onBuy={handleBuy} onCancel={() => setFitting(null)} onExit={() => toggleCloset(false)}>
+          {floating}
+        </PetCloset>
+      )}
       {meal && (
         <PandaMeal pet={pet} leaves={leaves} stage={stage} worn={pet.worn} onFeed={handleFeed} onExit={() => setMeal(false)} />
       )}

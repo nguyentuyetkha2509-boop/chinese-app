@@ -31,7 +31,7 @@ export const SLOTS = [
   { key: 'back', label: 'Lưng', hanzi: '后背' },
   { key: 'hand', label: 'Cầm tay', hanzi: '手里' },
   { key: 'pal', label: 'Bạn nhỏ', hanzi: '朋友' },
-  { key: 'room', label: 'Khung cảnh', hanzi: '地方' }
+  { key: 'room', label: 'Cảnh', hanzi: '地方' }
 ]
 export const ITEMS = [...HEAD_WARDROBE, ...WEAR_WARDROBE, ...BODY_WARDROBE, ...ROOM_WARDROBE, ...MORE_WARDROBE]
 
