@@ -1,0 +1,22 @@
+# Sổ tay: nuôi gấu trúc (`/nuoi-gau-truc`)
+
+Lời thoại rạp phim gấu trúc có giọng thu sẵn: thêm hay sửa thì đọc phần giọng trong `phim-va-giong.md`.
+
+- **Khung chung:** trang gấu chỉ để chăm gấu, mọi trò chơi nằm trong Khu vui chơi `PandaPark.jsx` (thêm trò thì thêm vào `places` trong `PandaPage.jsx` và hình ở `src/components/map/parkArt.jsx`, đừng thêm nút vào trang gấu); nội dung ở `src/data/pet.js`, luật ở `src/lib/pet.js` (hàm thuần), gấu vẽ bằng SVG ở `PandaPet.jsx`, cảnh nền `PetScene.jsx`.
+- **Tủ đồ:** tủ đồ 8 ngăn `PetCloset.jsx` (`SLOTS`; dữ liệu `src/data/wardrobe*.js`, hình `src/components/petArt/`, tra theo `key` không được trùng, 100+ món; đợt thêm sau ở `wardrobeMore.js`, `moreOutfits.jsx`, `moreRooms.jsx`; chạm để mặc thử, mua là nút riêng).
+- **Trường học:** trường học `PandaSchool.jsx` (bài đọc theo 6 lớp HSK1-6 ở `src/data/school.js` gộp `schoolA.js`, `schoolB.js`, `schoolC.js`, tiến độ ở `pet.school`; bài đọc chỉ hiện chữ Hán, chạm câu mới hiện phiên âm; đọc to cho gấu nghe `PandaListen.jsx`, tiến độ `pet.aloud`, micro ở `src/lib/mic.js`, so giọng theo phiên âm ở `src/lib/speechMatch.js`, không bao giờ vừa nhận giọng vừa thu âm cùng lúc).
+- **Trò chơi nhỏ:** các trò chơi khai báo ở `GAMES` (3 trò luyện đọc có cờ `school`: `PandaFindGame.jsx`, `PandaTidyGame.jsx`, `PandaTruthGame.jsx`, khung chung `ReadingGameShell.jsx`, sinh đề ở `src/lib/readingGames.js`; `PandaCatchGame.jsx` Hứng trúc, `PandaHideGame.jsx` Trốn tìm, `PandaDanceGame.jsx` Nhảy theo gấu, màn kết thúc chung `PetGameOver.jsx`), mỗi trò có mức lá tối đa mỗi ngày nhưng chơi không giới hạn.
+- **Ghép chữ:** trò Ghép chữ `PandaMergeGame.jsx` (`src/lib/mergeGame.js`, `src/data/mergeChars.js`).
+- **Thám tử:** thám tử gấu `PandaDetective.jsx` (33 vụ án tự soạn chia 6 mùa `SEASONS` ở `src/data/cases.js` gộp `casesA.js` đến `casesE.js`: tìm manh mối, vạch lời nói dối, phá án; luật soạn ghi đầu file, tiến độ `pet.cases`, vụ dở lưu ở khoá `caseDraft` không đồng bộ).
+- **Ba trò lớn:** ba trò lớn giữ tiến trình riêng khai báo ở `BIG_GAMES`, lưu qua `saveBigGame`.
+- **Trùm nhà đất:** Trùm nhà đất `PandaTycoon.jsx` (`src/lib/tycoon.js` sinh đơn khách, luôn đúng một tin khớp; `src/data/tycoon.js`; tiến trình `pet.tycoon`).
+- **Chữ thần:** Chữ thần `PandaMagic.jsx` (nhận dạng chữ viết tay `src/lib/magicWrite.js`, luật phản ứng `src/lib/magic.js`, nét chữ `src/data/magicStrokes.js`; tiến trình `pet.magic`).
+- **Gấu mở tiệm:** Gấu mở tiệm `PandaShop.jsx` (`src/lib/shop.js`, `src/data/shop.js`, hình `src/components/shop/Storefront.jsx`: 5 chặng từ quầy nhỏ đến đại siêu thị, vốn đầu 30 tệ, nhập hàng giá sỉ theo thùng rồi bán lẻ (`stock`), tự chọn đầu tư kệ hàng hoặc công trình `BUILDS`, mua đủ 3 kệ thì lên chặng; tiếng xu `playCoins` mỗi lần thu tiền; tên hàng ẩn dần khi đã bán đúng 2 lần; tiến trình `pet.shop`).
+- **Rạp phim:** rạp phim `PandaCinema.jsx` (13 phim hoạt hình tự viết HSK1-6 ở `src/data/films.js` gộp `filmsMore.js`, luật soạn ghi đầu file, sân khấu `film/FilmStage.jsx`, tiến độ `pet.films`).
+- **Phòng nhạc:** phòng nhạc `PandaMusic.jsx` (12 bài HSK1-6 ở `src/data/songs.js` gộp `songsMore.js`: giai điệu phải hết bản quyền, lời tự đặt, mỗi chữ Hán một cụm nốt; máy phát `src/lib/songPlayer.js` dựng cả bài thành WAV rồi phát bằng thẻ audio, đừng phát trực tiếp bằng Web Audio vì iPhone hay ngắt tiếng; tập hát từng câu `PandaSing.jsx`; tiến độ `pet.songs`).
+- **Thưởng của rạp phim và phòng nhạc:** thưởng chung qua `finishShow`.
+- **Bữa ăn:** bữa ăn kéo món vào miệng `PandaMeal.jsx`.
+- **Phiêu lưu:** phiêu lưu `PandaAdventure.jsx` (nội dung `src/data/adventures.js` gộp `adventuresA.js` đến `adventuresH.js`, 76 nơi từ HSK1 đến HSK6, nhóm E là nghề môi giới bất động sản, Thành Đô luôn ở cuối; mỗi chuyến 5 cảnh, mỗi cảnh 3 lựa chọn và lựa chọn đầu tiên là đúng; mỗi ngày mở một chuyến mới; bản đồ vẽ `TripMap.jsx`, hình học đường đi `src/lib/tripMap.js`, địa danh vẽ tay `src/components/map/landmarks.jsx` tra theo `key`, nơi mới chưa có hình thì hiện emoji).
+- **Tắm:** màn tắm 3 bước `PandaBath.jsx` (vùng cơ thể tính ở `petBath.js`, tỉ lệ thân dùng chung với hình vẽ ở `petShape.js`).
+- **Lá trúc và quà:** Lá trúc suy từ XP kể từ ngày nhận nuôi (5 XP = 1 lá) chứ không lưu số dư. Mỗi mốc XP trong ngày (`DAILY_MILESTONES`: 60, 150, 300, 500) tặng một hộp quà, mốc 150 mở thêm một nơi phiêu lưu.
+- **Luật bất biến:** Gấu không bao giờ chết. Lưu ở khoá `pandaPet`, có đồng bộ.
