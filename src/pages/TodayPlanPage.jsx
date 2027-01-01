@@ -47,7 +47,8 @@ export default function TodayPlanPage() {
   // man hinh hoan thanh cua tung buoc, de bon noi khong lech nhau ve thu tu.
   const allSteps = buildSessionSteps({ srsState, reviewsToday, lessonStages, combo })
   const steps = allSteps.filter((s) => !s.optional)
-  const extras = allSteps.filter((s) => s.optional)
+  // Phan them da xong thi khong hien nua, de lai trong muc "hoc them" de bi hieu la chua ghi nhan
+  const extras = allSteps.filter((s) => s.optional && !s.done)
   // Phien chi co on the va hoc tu, khong co phan noi, nen moi san mot doan dong vai vua suc
   const talk = getNextTalk(completedUnits, spokenDialogues)
   const currentStep = getCurrentStep(steps)
@@ -165,12 +166,8 @@ export default function TodayPlanPage() {
                   to={stepLink(step)}
                   className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm"
                 >
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white ${
-                      step.done ? 'bg-teal-500' : SESSION_STEP_STYLE[meta.color].dot
-                    }`}
-                  >
-                    {step.done ? <CheckIcon width={20} height={20} /> : <Icon width={20} height={20} />}
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white ${SESSION_STEP_STYLE[meta.color].dot}`}>
+                    <Icon width={20} height={20} />
                   </span>
                   <span className="flex-1">
                     <span className="block text-sm text-gray-800">{meta.full}</span>

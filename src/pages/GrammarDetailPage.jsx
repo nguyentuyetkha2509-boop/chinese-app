@@ -104,11 +104,10 @@ function GrammarDetailPageInner() {
   const { pointKey } = useParams()
   const point = getGrammarPoint(pointKey)
   const { addXp, markGrammarComplete, completedGrammar } = useProgress()
-  // Chi tinh la "dang trong phien" khi diem ngu phap nay DUNG LA diem cua bai
-  // hom nay - nguoi dung tu mo mot diem khac tu danh muc thi khong hien thanh
-  // tien trinh cua phien.
-  const { active, steps, combo } = useSessionSteps()
-  const inSession = active && combo?.grammar?.key === pointKey
+  // Chi duong dan tu phien hoc moi mang co ?phien=1, nen mo mot diem tu danh muc thi
+  // khong hien thanh tien trinh cua phien.
+  const { active, steps, combo } = useSessionSteps(null, pointKey)
+  const inSession = active && Boolean(combo)
   const nextStep = getNextStep(steps, 'grammar')
   const [phase, setPhase] = useState('learn') // learn | quiz | done
   const [result, setResult] = useState({ correct: 0, total: 0 })

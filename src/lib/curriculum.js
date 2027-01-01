@@ -6,6 +6,7 @@ import { GRAMMAR_POINTS } from '../data/grammar'
 const LIMIT_KEY = 'dailyNewWordLimit'
 export const NEW_WORD_LIMIT_OPTIONS = [5, 10, 15, 20]
 const DEFAULT_NEW_WORD_LIMIT = 10
+const LEVEL_ORDER = [...new Set(GRAMMAR_POINTS.map((g) => g.level))]
 
 export function getDailyNewWordLimit() {
   return loadJSON(LIMIT_KEY, DEFAULT_NEW_WORD_LIMIT)
@@ -20,8 +21,8 @@ export function setDailyNewWordLimit(n) {
 // Tra ve null khi khong diem nao cua cap do do chia se chu Han nao voi tu vung
 // cua bai - luc do phien hoc VANG MAT han buoc ngu phap, chu khong phai mot buoc
 // rong. (Moi cap HSK1-6 deu CO du lieu ngu phap; khong phai HSK5/6 thieu.)
-export function getRelatedGrammarForUnit(levelLabel, unit) {
-  const points = GRAMMAR_POINTS.filter((g) => g.level === levelLabel)
+export function getRelatedGrammarForUnit(levelLabel, unit, skip = []) {
+  const points = GRAMMAR_POINTS.filter((g) => g.level === levelLabel && !skip.includes(g.key))
   if (points.length === 0) return null
 
   const unitChars = new Set()
@@ -44,6 +45,21 @@ export function getRelatedGrammarForUnit(levelLabel, unit) {
     }
   }
   return bestScore > 0 ? best : null
+}
+
+// Diem ngu phap nen hoc tiep: CHUA HOC va gan voi bai nhat; bai khong dinh diem nao thi lay
+// diem chua hoc dau tien cua cap do, roi toi cac cap duoi con sot. Chi cham theo chu trung nhau
+// thi mot diem lap lai o hon chuc bai, hoc roi van bi dua ra lai.
+export function getNextGrammar(level, unit, completedGrammar) {
+  const related = getRelatedGrammarForUnit(level.label, unit, completedGrammar)
+  if (related) return related
+  const fresh = GRAMMAR_POINTS.filter((g) => !completedGrammar.includes(g.key))
+  const lower = LEVEL_ORDER.slice(0, LEVEL_ORDER.indexOf(level.label) + 1).reverse()
+  for (const label of lower) {
+    const point = fresh.find((g) => g.level === label)
+    if (point) return point
+  }
+  return null
 }
 
 // "Combo" cua 1 bai: tu vung + diem ngu phap lien quan (neu co) + cac chu Han
@@ -119,13 +135,22 @@ export function getLeftoverWriting(levels, excludeUnitKey, completedUnits, writi
 // "khoa" cho hom nay (xem ghi chu o dailyCombo trong ProgressContext) thay vi
 // luon lay combo moi nhat, tranh muc tieu hom nay tu nhien doi sang bai khac
 // ngay khi vua hoan thanh xong.
-export function getComboByUnitKey(levels, unitKey, completedUnits, completedGrammar, writingStats) {
+//
+// Phan ngu phap la diem chua hoc ke tiep, khac getUnitCombo (diem gan voi bai, de danh dau bai
+// da du phan hay chua). grammarKey: trang Ngu phap ghim dung diem dang mo, neu khong vua lam xong
+// la phien nhay sang diem khac ngay tren man hinh hoan thanh.
+export function getComboByUnitKey(levels, unitKey, completedUnits, completedGrammar, writingStats, grammarKey = null) {
   if (!unitKey) return null
   const [levelId, unitIdStr] = unitKey.split(':')
   const level = levels.find((l) => l.id === levelId)
   const unit = level?.units.find((u) => u.id === Number(unitIdStr))
   if (!level || !unit) return null
-  return getUnitCombo(level, unit, completedUnits, completedGrammar, writingStats)
+  const grammar = (grammarKey && GRAMMAR_POINTS.find((g) => g.key === grammarKey)) || getNextGrammar(level, unit, completedGrammar)
+  return {
+    ...getUnitCombo(level, unit, completedUnits, completedGrammar, writingStats),
+    grammar,
+    grammarDone: !grammar || completedGrammar.includes(grammar.key)
+  }
 }
 
 // Tien do "Viet chu" cua 1 cap: ty le chu Han rieng biet (trong tu vung cap

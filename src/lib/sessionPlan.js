@@ -196,7 +196,7 @@ export function resolveSessionUnitKey({ dailyCombo, completedUnits, completedGra
 //
 // Thu tu uu tien: duong dan -> &bai= tren URL -> bai khoa hom nay -> bai som
 // nhat con thieu.
-export function useSessionSteps(pathUnitKey = null) {
+export function useSessionSteps(pathUnitKey = null, grammarKey = null) {
   const [searchParams] = useSearchParams()
   const { srsState, completedUnits, completedGrammar, writingStats, reviewsToday, lessonStages, dailyCombo } =
     useProgress()
@@ -206,7 +206,7 @@ export function useSessionSteps(pathUnitKey = null) {
   const unitKey =
     pathUnitKey || paramUnitKey || resolveSessionUnitKey({ dailyCombo, completedUnits, completedGrammar, writingStats })
 
-  const combo = getComboByUnitKey(LEVELS, unitKey, completedUnits, completedGrammar, writingStats)
+  const combo = getComboByUnitKey(LEVELS, unitKey, completedUnits, completedGrammar, writingStats, grammarKey)
   const steps = buildSessionSteps({ srsState, reviewsToday, lessonStages, combo })
   return { active, steps, combo, unitKey }
 }

@@ -6,7 +6,7 @@ import { useProgress } from '../store/ProgressContext'
 import { playCelebrate } from '../lib/sfx'
 import { speakChinese } from '../lib/tts'
 import { XP_REWARDS } from '../lib/gamification'
-import { getRelatedGrammarForUnit } from '../lib/curriculum'
+import { getNextGrammar } from '../lib/curriculum'
 import { splitStages, starsForAccuracy } from '../lib/lessonGame'
 import CelebrationBadge from '../components/CelebrationBadge'
 import { GrammarIcon } from '../components/Icons'
@@ -31,14 +31,14 @@ function LessonDetailPageInner() {
   const unit = level?.units.find((u) => u.id === Number(unitId))
   const nextUnit = level?.units.find((u) => u.id === Number(unitId) + 1)
   const unitKey = `${levelId}:${unitId}`
-  const { completedUnits, lessonStages, markStageComplete, addXp } = useProgress()
+  const { completedUnits, completedGrammar, lessonStages, markStageComplete, addXp } = useProgress()
   // Bai nay tuong ung buoc "Tu vung" cua phien. Duong dan da co san cap do/bai
   // nen khong phu thuoc vao bai khoa hom nay.
   const { active: inSession, steps } = useSessionSteps(unitKey)
   const stages = useMemo(() => (unit ? splitStages(unit.words) : []), [unit])
   const relatedGrammar = useMemo(
-    () => (unit && level ? getRelatedGrammarForUnit(level.label, unit) : null),
-    [unit, level]
+    () => (unit && level ? getNextGrammar(level, unit, completedGrammar) : null),
+    [unit, level, completedGrammar]
   )
 
   // Bai da xong thi choi lai tu dau; bai dang do thi vao thang chang ke tiep.
@@ -132,7 +132,7 @@ function LessonDetailPageInner() {
                 <GrammarIcon width={22} height={22} />
               </span>
               <div className="flex-1">
-                <p className="text-xs text-gold-600">Ngữ pháp liên quan</p>
+                <p className="text-xs text-gold-600">Ngữ pháp nên học</p>
                 <p className="text-sm font-semibold text-gray-800">{relatedGrammar.title}</p>
               </div>
             </Link>
